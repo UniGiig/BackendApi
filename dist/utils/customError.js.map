@@ -1,0 +1,1 @@
+{"version":3,"file":"customError.js","sourceRoot":"","sources":["../../src/utils/customError.ts"],"names":[],"mappings":";;AAAA,MAAM,WAAY,SAAQ,KAAK;IAG3B,YAAY,OAAe,EAAE,UAAkB;QAC3C,KAAK,CAAC,OAAO,CAAC,CAAA;QACd,IAAI,CAAC,MAAM,GAAI,UAAU,CAAC;QAC1B,IAAI,CAAC,OAAO,GAAG,OAAO,CAAC;IAE3B,CAAC;CAEJ;AAED,kBAAe,WAAW,CAAA"}

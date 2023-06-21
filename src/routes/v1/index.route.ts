@@ -1,0 +1,37 @@
+import { BaseRoute } from '../routes';
+import { handleError } from '../../utils/response';
+
+import { AdminUserRoute } from "../../modules/v1/adminUser/index.routes";
+import { UserRoute } from "../../modules/v1/user/index.routes";
+
+export class ApiRoutes extends BaseRoute {
+    public static path = '/api/v1';
+    private static instance: ApiRoutes;
+
+    private constructor() {
+        super();
+        this.init();
+    }
+
+    static get router() {
+        //applying singleton method to create only one instance of the router class
+        if (!ApiRoutes.instance) {
+            ApiRoutes.instance = new ApiRoutes();
+        }
+        return ApiRoutes.instance.router;
+    }
+
+    private init() {
+
+        this.router.use(AdminUserRoute.path, AdminUserRoute.router);
+        this.router.use(UserRoute.path, UserRoute.router);
+
+        this.router.use(function (err: any, req: any, res: any, next: any) {
+            try {
+                return handleError(res, err);
+            } catch (err) {
+                return handleError(res, err);
+            }
+        });
+    }
+}

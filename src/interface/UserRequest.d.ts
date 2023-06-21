@@ -1,0 +1,150 @@
+import { Device, TokenData, UserId } from "./Shared";
+export declare namespace UserRequest {
+
+	interface Signup extends Device {
+		address?: object;
+		addresses?: Array<object>;
+		email?: string;
+		password: string;
+		countryCode?: string;
+		mobileNo?: string;
+		fullMobileNo: string;
+		name: string;
+		verifyEmailToken: string;
+		created?: number;
+		role?: string[];
+	}
+
+	declare interface UserSetting extends TokenData {
+		isPushNotification?: boolean;
+	}
+
+	declare interface UserDetailsWithOrders {
+		userId: string;
+		storeId?: string;
+		jmartId?: string;
+	}
+	interface UpdateMobileNumber extends UserId {
+		otp?: string;
+		created?: number;
+		mobileNo?: string;
+		countryCode?: string;
+	}
+	interface Login extends Device {
+		address?: object;
+		addresses?: Array<object>;
+		email?: string;
+		password: string;
+		countryCode?: string;
+		mobileNo?: string;
+		fullMobileNo?: string;
+		created?: number;
+		hash?: string;
+	}
+
+	interface LoginWithOtp extends Device {
+		otp?: string;
+		countryCode?: string;
+		mobileNo?: string;
+		fullMobileNo?: string;
+		created?: number;
+	}
+
+	interface SocialLogin extends Device {
+		socialId?: string;
+		socialLoginType?: string;
+	}
+
+	interface SocialSignup extends Device {
+		email?: string;
+		agreeMerge?: number;
+		countryCode?: string;
+		isEmailVerified ?: boolean;
+		mobileNo?: string;
+		fullMobileNo?: string;
+		name: string;
+		socialLoginType: string;
+		facebookId: string;
+		isFacebookLogin: boolean;
+		googleId: string;
+		isGoogleLogin: boolean;
+		appleId?: string;
+		isAppleLogin?: boolean;
+		socialId: string;
+		dob: number;
+		age: number;
+		actionType: string;
+		created: number;
+	}
+
+	interface AppleSignup extends Device {
+		appleId: string;
+		email?: string;
+		isAppleLogin?: boolean;
+		created: number;
+		name?: string;
+	}
+
+	interface MultiBlock {
+		userIds?: string[];
+		status: string;
+		userId: string;
+	}
+
+	interface ImportUsers {
+		file: any;
+	}
+
+	interface Otp extends UserId {
+		otp?: string;
+		actionType: string;
+		actionId?: string;
+		isForgotPassword?: boolean;
+		created?: number;
+		token?: string;
+	}
+	interface UpdateMobileNumber extends UserId {
+		otp?: string;
+		created?: number;
+		mobileNo?: string;
+		countryCode?: string;
+	}
+
+	interface AddAddress extends TokenData {
+		userData?: any;
+		address?: string;
+		landmark?: string;
+		longitude?: number;
+		latitude?: number;
+		city?: string;
+		state?: string;
+		houseNo?: string;
+		pincode?: number;
+		mobileNumber?: string;
+		countryCode?: string;
+		addressType?: string;
+		defaultAddress?: boolean;
+		coordinates?: number[];
+	}
+
+	interface AddPrefferedDemo extends TokenData {
+		storeId?: string;
+		DemoId?: string;
+	}
+
+	interface AddOrders extends TokenData {
+		storeId?: string;
+		jMartId?: string;
+	}
+
+	interface DeleteAddress extends TokenData {
+		userData?: any;
+		addressId?: number;
+	}
+
+	interface EditAddress extends DeleteAddress, AddAddress { }
+
+	interface VerifyEmail {
+		token: string;
+	}
+}

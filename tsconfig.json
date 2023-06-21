@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+     "allowJs": true,
+     "target": "es2017",
+     "module": "commonjs",
+     "skipLibCheck": true,
+     "removeComments": false,
+     "emitDecoratorMetadata": true,
+     "experimentalDecorators": true,
+     "sourceMap": true,
+     "noImplicitAny": false,
+     "resolveJsonModule": true,
+     "baseUrl": ".",
+     "paths": {},
+     "outDir": "dist",
+     "moduleResolution": "node",
+     "types": [
+        "@types/jest", "node"
+     ],
+    "typeRoots": [
+        "src/interface/*"
+    ]
+  },
+  "filesGlob": [
+      "./src/**/*.ts",
+      "./src/**/*.js"
+
+  ],
+  "include": [
+      "src/**/*.ts"
+  ],
+  "exclude": ["node_modules", "dist"]
+}

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Information</title>
+    <link rel="stylesheet" type="text/css" href="//fonts.googleapis.com/css?family=Open+Sans" />
+    <style>
+        *{
+            margin: 0px;
+            line-height: 2;
+        }
+        .img-cover {
+            width: 120px;
+            margin: auto;
+        }
+
+        .img-cover img {
+            width: 100%;
+            height: auto;
+        }
+        .information-body{
+            margin-top: 20px;
+        }
+        p {
+            margin-top: 0px;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+
+<body
+    style="width: 800px; max-width: 90%; margin: 20px auto; padding: 20px; font-family: 'Open Sans'; box-shadow: 0px 0px 2px 2px rgba(0,0,0,0.2); box-sizing: border-box;">
+    <div class="information-head">
+        <div class="img-cover">
+            <img src="{{ appUrl }}/images/logo.png" alt="VegEase-logo">
+        </div>
+    </div>
+    <div class="information-body">
+        <h3>Dear {{userName}}</h3><br>
+        <p>Thank you for verifying your email. We are super excited to have you as a member of VegEase.</p><br>
+        <h4>With Love,</h4>
+        <h4>VegEase Team</h4>
+
+    </div>
+</body>
+
+</html>

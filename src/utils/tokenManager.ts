@@ -1,0 +1,81 @@
+"use strict";
+
+import * as _ from "lodash";
+import * as Jwt from "jsonwebtoken";
+
+import { CONSTANT } from "../config/constant";
+import { CustomException } from "../config/customException";
+import { SERVER } from "./../config/environment";
+
+let customException = new CustomException();
+
+export let generateAdminToken = async function (params) {
+	try {
+		if (params.type === "CREATE_ADMIN" || params.type === "FORGOT_PASSWORD") {
+			return await Jwt.sign(params.object, SERVER.JWT_CERT_KEY, { algorithm: SERVER.JWT_ALGO, expiresIn: "10m" }); // 10 min
+		} else if (params.type === "ADMIN_LOGIN") {
+			return await Jwt.sign(params.object, SERVER.JWT_CERT_KEY, { algorithm: SERVER.JWT_ALGO, expiresIn: SERVER.LOGIN_TOKEN_EXPIRATION_TIME / 1000 }); // 180 days (in secs)
+		}
+	} catch (error) {
+		throw customException.tokenGenerateException(error);
+	}
+};
+
+export let generateUserToken = async function (params) {
+	try {
+		if (params.type === "USER_SIGNUP" || params.type === "USER_LOGIN") {
+			return await Jwt.sign(params.object, params.salt, { algorithm: SERVER.JWT_ALGO, expiresIn: SERVER.LOGIN_TOKEN_EXPIRATION_TIME / 1000 }); // 180 days
+		} else if (params.type === "FORGOT_PASSWORD") {
+			return await Jwt.sign(params.object, SERVER.JWT_CERT_KEY, { algorithm: SERVER.JWT_ALGO, expiresIn: "10m" }); // 10 min
+		} else if (params.type === "VERIFY_OTP") {
+			return await Jwt.sign(params.object, SERVER.JWT_CERT_KEY, { algorithm: SERVER.JWT_ALGO, expiresIn: "60m" }); // 10 min
+		}
+	} catch (error) {
+		throw customException.tokenGenerateException(error);
+	}
+};
+
+export let verifyToken = async function (params, accountLevel) {
+	try {
+		switch (accountLevel) {
+			case "common":
+				return await Jwt.verify(params.accessToken, SERVER.JWT_CERT_KEY, { algorithms: [SERVER.JWT_ALGO] });
+			case CONSTANT.ACCOUNT_LEVEL.ADMIN:
+				return await Jwt.verify(params.accessToken, SERVER.JWT_CERT_KEY, { algorithms: [SERVER.JWT_ALGO] });
+			case CONSTANT.ACCOUNT_LEVEL.USER:
+				return await Jwt.verify(params.accessToken, params.salt, { algorithms: [SERVER.JWT_ALGO] });
+		}
+		return await Jwt.verify(params.accessToken, SERVER.JWT_CERT_KEY, { algorithms: [SERVER.JWT_ALGO] });
+	} catch (error) {
+		console.log("verifyToken=======================>", error);
+		throw customException.invalidTokenException();
+	}
+};
+
+export let decodeToken = async function (params) {
+	try {
+		let jwtPayload = await Jwt.decode(params.accessToken, { complete: true });
+		if (!jwtPayload) {
+			throw customException.invalidTokenException();
+		} else {
+			return jwtPayload;
+		}
+	} catch (error) {
+		console.log("decodeToken=======================>", error);
+		throw customException.invalidTokenException();
+	}
+};
+
+// export let refreshToken = async function (params, accountLevel) {
+// 	try {
+// 		switch (accountLevel) {
+// 			case CONSTANT.ACCOUNT_LEVEL.ADMIN:
+// 				return await jwtRefresh.refresh(params, "180d", SERVER.JWT_CERT_KEY);
+// 			case CONSTANT.ACCOUNT_LEVEL.USER:
+// 				return await jwtRefresh.refresh(params.object, "180d", params.salt);
+// 		}
+// 	} catch (error) {
+// 		console.log("refreshToken=======================>", error);
+// 		throw customException.invalidTokenException();
+// 	}
+// };

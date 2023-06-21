@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Welcome {{ projectName }}</title>
+    <meta charset="utf-8">
+
+    <style>
+        html,
+        body {
+            height: 100%;
+        }
+        
+        img {
+            display: block;
+        }
+        
+        span {
+            font-weight: 600;
+        }
+        
+        .logo {
+                width: 150px;
+        }
+    </style>
+</head>
+
+<body style="padding: 0; margin: 0; background-color: #eaeaea;">
+    <table cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto; min-width:320px; max-width:600px; width:100%; font-family: Arial,sans-serif;color: #ffffff;">
+        
+        
+        <tr>
+            <td style="width: 100%">
+                <table cellpadding="0" cellspacing="0" border="0" class="tablecl" style="border-top-left-radius: 4px;border-top-right-radius: 4px;width:100%;background-color:#fff; margin:0; padding: 30px 50px 30px;">
+                    <tr>
+                        <td style="width: 100%">
+                            &nbsp;
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="width: 100%">
+                            &nbsp;
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="center" class="head" style=" padding: 0 0 20px; font-size: 45px; color: black;  font-weight: 600;">Welcome to {{ projectName }}</td>
+                    </tr>
+                    <tr>
+                        <td style="width: 100%">
+                            &nbsp;
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="center"><img src="{{ appUrl }}/images/logo.png" width="200" alt="Logo" class="logo"></td>
+                    </tr>
+                    <tr>
+                        <td class="subhead" style="padding: 40px 0 20px; font-size: 24px; font-weight: 600;color:#444444;">Hello {{ userName }}!</td>
+                    </tr>
+                    <tr>
+                        <td class="para" style="font-size: 19px; font-weight: 500; line-height: 1.9; color: #444444; letter-spacing: 0.4px; padding: 15px 0 10px;">
+                            Thanks for the signing up to keep in touch with {{ projectName }}. We are excited to have you get started.
+                        </td>
+                    </tr>
+                    <!-- <tr>
+                        <td class="para" style="font-size: 19px; font-weight: 500; line-height: 1.9; color: #444444; letter-spacing: 0.4px; padding: 5px 0 5px;">
+                            <b>Your Login Credentials</b></br>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="para" style="font-size: 19px; font-weight: 500; line-height: 1.9; color: #444444; letter-spacing: 0.4px; padding: 0px 0 0px;">
+                            <b>Mobile No: </b> {{ mobileNo }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="para" style="font-size: 19px; font-weight: 500; line-height: 1.9; color: #444444; letter-spacing: 0.4px; padding: 0px 0 0px;">
+                            <b>Password:</b> {{ password }}
+                        </td>
+                    </tr> -->
+                   
+                    <tr>
+                        <td class="title" style="padding: 20px 0 10px; font-size: 18px; font-weight: 600;color: #444;">Cheers,</td>
+                    </tr>
+                    <tr>
+                        <td class="title" style="padding: 0 0 20px; font-size: 18px; font-weight: 600;color: #444;">{{ projectName }} Team </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <td style="padding:0">
+                <table cellpadding="0" cellspacing="0" border="0" class="dwntbl" style="border-bottom-left-radius: 4px;border-bottom-right-radius: 4px;width:100%; padding: 14px 25px; background: #f4f7f8; ">
+                    <tr>
+                        <td class="copyrgt" style="font-size: 14px; color: #a0a9bd;">
+                            Copyright © 2019 {{ projectName }}.
+                        </td>
+                        <td align="right">
+                            <a href="{{ facebook }}" style="padding: 0 3px; display: inline-block "><img src="{{ appUrl }}/images/facebook.png " alt="image"></a>
+                            <a href="{{ instagram }}" style="padding: 0 3px; display: inline-block "><img src="{{ appUrl }}/images/instagram.png " alt="image"></a>
+                            <a href="{{ twitter }}" style="padding: 0 3px; display: inline-block "><img src="{{ appUrl }}/images/twitter.png " alt="image"></a>
+                            <!-- <a href=" javascript:void(0) " style="padding: 0 3px; display: inline-block "><img src="{{ appUrl }}/images/linkedin.png " alt="image"></a> -->
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+
+</html>

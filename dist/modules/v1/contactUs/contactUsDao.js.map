@@ -1,0 +1,1 @@
+{"version":3,"file":"contactUsDao.js","sourceRoot":"","sources":["../../../../src/modules/v1/contactUs/contactUsDao.ts"],"names":[],"mappings":"AAAA,YAAY,CAAC;;;AAIb,6CAA0C;AAM1C,MAAa,YAAa,SAAQ,iBAAO;IAExC,KAAK,CAAC,YAAY,CAAC,MAAM;QACxB,OAAO,MAAM,IAAI,CAAC,IAAI,CAAC,YAAY,EAAE,MAAM,CAAC,CAAC;IAC9C,CAAC;CAED;AAND,oCAMC;AAEY,QAAA,YAAY,GAAG,IAAI,YAAY,EAAE,CAAC"}
