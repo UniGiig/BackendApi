@@ -1,0 +1,51 @@
+import * as config from '../config'
+import * as appUtils from "../utils/appUtils";
+import { MESSAGES } from "../config/message.constant";
+
+let client;
+if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
+    client = require("twilio")(config.SERVER.TWILIO.ACCOUNT_SID, config.SERVER.TWILIO.AUTH_TOKEN);
+} else {
+    client = {}
+}
+
+function _validateNumber(countryCode, mobileNo) {
+	if (!appUtils.isValidMobileNumber(countryCode + "" + mobileNo)) {
+		return Promise.reject(MESSAGES.ERROR.INVALID_MOBILE_NUMBER);
+	}
+}
+
+export function sendEmailOTP(email: string) {
+    client.verify.v2.services(config.SERVER.TWILIO.TWILIO_NUMBER)
+        .verifications.create({
+            to: email,
+            channel: 'email'
+        })
+}
+
+export async function verifyEmailOTP(email: string, otp: number) {
+    const result = await client.verify.v2
+        .services(config.SERVER.TWILIO.TWILIO_NUMBER)
+        .verificationChecks.create({ 
+            to: email, 
+            code: otp 
+        })
+    return (result.status == 'approved')
+}
+
+export function sendOTP(phoneNumber: string, countryCode: string) {
+    _validateNumber(countryCode, phoneNumber)
+    client.verify.v2.services(config.SERVER.TWILIO.TWILIO_NUMBER)
+        .verifications.create({
+            to: '+' + countryCode + phoneNumber,
+            channel: 'sms'
+        })
+}
+
+export async function verifyOTP(phoneNumber: string, countryCode: string, otp: number) {
+    _validateNumber(countryCode, phoneNumber)
+    const result = await client.verify.v2
+        .services(config.SERVER.TWILIO.TWILIO_NUMBER)
+        .verificationChecks.create({ to: '+' + countryCode + otp, code: otp })
+    return (result.status == 'approved')
+}

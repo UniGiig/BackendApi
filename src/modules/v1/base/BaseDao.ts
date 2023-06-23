@@ -2,7 +2,7 @@
 
 /// <reference path="Model.d.ts"/>
 import * as _ from "lodash";
-import { QueryOptions } from "mongoose";
+import mongoose, { QueryOptions } from "mongoose";
 
 import * as models from "../models";
 import { ModelNames } from "../../../interface/Model";
@@ -10,7 +10,7 @@ export class BaseDao {
 
 	constructor() { }
 
-	async save(model: ModelNames, data: any) {
+	async save(model: ModelNames, data: any): Promise<mongoose.Document> {
 		try {
 			let ModelName: any = models[model];
 			return await new ModelName(data).save();

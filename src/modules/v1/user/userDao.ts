@@ -6,7 +6,8 @@ import { BaseDao } from "../base/BaseDao";
 import * as config from "../../../config";
 import * as mongoose from "mongoose";
 import * as appUtils from "../../../utils/appUtils";
-import { UserRequest, UserId, UserListingWithOrders, TokenData, ChangeForgotPasswordRequest, ChangePasswordRequest, ListingRequest, BlockRequest, AdminRequest } from "../../../interface";
+import { UserRequest, UserId, UserListingWithOrders, TokenData, ChangeForgotPasswordRequest, ChangePasswordRequest, ListingRequest, BlockRequest, AdminRequest, VerifyEmailOtp, VerifyOtp } from "../../../interface";
+import { UserType } from "./userModel";
 
 export class UserDao extends BaseDao {
 
@@ -129,7 +130,8 @@ export class UserDao extends BaseDao {
 		query._id = params.userId;
 		query.status = { "$ne": config.CONSTANT.STATUS.DELETED };
 
-		let projection = { updatedAt: 0 };
+		// let projection = { updatedAt: 0 };
+		let projection = {}
 
 		let options = { lean: true };
 
@@ -137,7 +139,7 @@ export class UserDao extends BaseDao {
 	}
 
 	/**
-	 * @function findUserById
+	 * @function addOtp
 	 */
 	async addOtp(params: UserRequest.Otp) {
 		let query: any = {};
@@ -229,9 +231,6 @@ export class UserDao extends BaseDao {
 		return await this.save("users", params);
 	}
 
-	/**
-	 * @function signup
-	 */
 	async updateSignup(params: UserRequest.Signup, userId: UserId) {
 
 		let query: any = {};
@@ -249,6 +248,54 @@ export class UserDao extends BaseDao {
 		params.created = Date.now();
 
 		return await this.updateOne("users", query, params, {});
+	}
+
+	async clientSignup(params: VerifyOtp): Promise<mongoose.Document<any, any, any>> {
+		return await this.save("users", { 
+			countryCode: params.countryCode,
+			mobileNo: params.mobileNo,
+			fullMobileNo: params.countryCode + params.mobileNo,
+			userType: UserType.client,
+			isMobileVerified: true
+		});
+	}
+
+	async finishClientSignup(params: UserRequest.ClientSignup, userId: UserId) {
+
+		let query: any = {};
+		query._id = userId;
+		query.countryCode = params.countryCode
+		query.mobileNo = params.mobileNo
+		query.fullMobileNo = params.countryCode + params.mobileNo
+		query.userType = UserType.client
+
+		return await this.updateOne("users", query, {
+			categories: params.categories
+		}, {});
+	}
+
+	async studentSignup(params: VerifyEmailOtp): Promise<mongoose.Document<any, any, any>> {
+		return await this.save("users", { 
+			email: params.email, 
+			userType: UserType.student, 
+			isEmailVerified: true
+		});
+	}
+
+	/**
+	 * @function signup
+	 */
+	async finishStudentSignup(params: UserRequest.StudentSignup, userId: UserId) {
+		// Making verbose queries for now, will only use user id later.
+
+		let query: any = {};
+		query._id = userId;
+		query.email = params.email,
+		query.userType = UserType.student
+
+		return await this.updateOne("users", query, {
+			categories: params.categories
+		}, {});
 	}
 
 	/**

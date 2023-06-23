@@ -15,6 +15,17 @@ export declare namespace UserRequest {
 		role?: string[];
 	}
 
+	interface ClientSignup {
+		countryCode: string;
+		mobileNo: string;
+		categories: [string]
+	}
+
+	interface StudentSignup {
+		email: string
+		categories: [string]
+	}
+
 	declare interface UserSetting extends TokenData {
 		isPushNotification?: boolean;
 	}

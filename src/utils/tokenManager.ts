@@ -21,7 +21,7 @@ export let generateAdminToken = async function (params) {
 	}
 };
 
-export let generateUserToken = async function (params) {
+export let generateUserToken = async function (params: { type: any; object: any; salt: any; }) {
 	try {
 		if (params.type === "USER_SIGNUP" || params.type === "USER_LOGIN") {
 			return await Jwt.sign(params.object, params.salt, { algorithm: SERVER.JWT_ALGO, expiresIn: SERVER.LOGIN_TOKEN_EXPIRATION_TIME / 1000 }); // 180 days

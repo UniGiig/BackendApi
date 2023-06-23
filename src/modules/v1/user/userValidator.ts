@@ -173,18 +173,48 @@ export const changePassword = celebrate({
     }
 });
 
+export const CreateEmailOtp = celebrate({
+    body: {
+        email: fieldsValidator.email['required'],
+    }
+})
+
+export const VerifyEmailOtp = celebrate({
+    body: {
+        email: fieldsValidator.email['required'],
+        otp: fieldsValidator.otp
+    }
+})
+
+export const validateFinishStudentSignup = celebrate({
+    body: {
+        email: fieldsValidator.email["required"],
+		categories: Joi.array().unique()
+    }
+})
+
+export const CreateOtp = celebrate({
+    body: {
+        countryCode: fieldsValidator.countryCode["required"],
+        mobileNo: fieldsValidator.mobileNo["required"]
+    }
+})
+
 export const VerifyOtp = celebrate({
     body: {
-        countryCode: fieldsValidator.countryCode["optional"],
-        mobileNo: fieldsValidator.mobileNo["optional"],
-        email: fieldsValidator.email["optional"],
+        countryCode: fieldsValidator.countryCode["required"],
+        mobileNo: fieldsValidator.mobileNo["required"],
         otp: fieldsValidator.otp,
-        actionType: fieldsValidator.actionType,
-        actionId: fieldsValidator.actionId,
-        deviceId: fieldsValidator.deviceId,
-        deviceToken: fieldsValidator.deviceToken
     }
 });
+
+export const validateFinishClientSignup = celebrate({
+    body: {
+        countryCode: fieldsValidator.countryCode["required"],
+		mobileNo: fieldsValidator.mobileNo["required"],
+		categories: Joi.array().unique()
+    }
+})
 
 export const commonVerifyOtp = celebrate({
     body: {

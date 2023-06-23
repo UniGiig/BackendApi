@@ -1,3 +1,5 @@
+import twilioCB = require('twilio')
+
 export const VALIDATION_CRITERIA = {
     FIRST_NAME_MIN_LENGTH: 3,
     FIRST_NAME_MAX_LENGTH: 10,
@@ -114,6 +116,7 @@ export const CONSTANT = {
     DB_MODEL_REF: {
         ADMIN: "admins",
         USERS: "users",
+        GIGS: "gigs",
         LOGIN_HISTORY: "login_history"
     },
     DEVICE_TYPE: {

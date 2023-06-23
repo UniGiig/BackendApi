@@ -136,19 +136,24 @@ declare interface UpdateProfile {
 	mailVerified?: boolean;
 }
 
+declare interface CreateEmailOtp {
+	email: string,
+}
+
+declare interface VerifyEmailOtp {
+	otp: number;
+	email: string;
+}
+
+declare interface CreateOtp {
+	countryCode: string,
+	phoneNumber: string
+}
+
 declare interface VerifyOtp {
-	otp?: string;
-	actionType?: string;
-	actionId?: string;
-	email?: string;
-	appType?: number;
-	userId?: string;
-	mobileNo?: string;
-	countryCode?: string;
-	platform?: number;
-	deviceId?: string;
-	deviceToken: string;
-	employeeId?: string;
+	otp: number;
+	mobileNo: string;
+	countryCode: string;
 }
 
 declare interface ContactUs extends TokenData {

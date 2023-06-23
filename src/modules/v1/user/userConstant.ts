@@ -101,13 +101,25 @@ export const MESSAGES = {
 				"data": data
 			};
 		},
-		OTP_VERIFIED: (data) => {
-			return {
-				"statusCode": config.CONSTANT.HTTP_STATUS_CODE.CREATED,
-				"message": "Otp verified successfully.",
-				"type": "OTP_VERIFIED",
-				"data": data
-			};
+		EMAIL_OTP_SENT: {
+			"statusCode": config.CONSTANT.HTTP_STATUS_CODE.CREATED,
+			"message": "OTP has been sent to the specified email address",
+			"type": "OTP_SENT"
+		},
+		EMAIL_OTP_VERIFIED: {
+			"statusCode": config.CONSTANT.HTTP_STATUS_CODE.OK,
+			"message": "Otp verified successfully.",
+			"type": "OTP_VERIFIED"
+		},
+		OTP_SENT: {
+			"statusCode": config.CONSTANT.HTTP_STATUS_CODE.CREATED,
+			"message": "OTP has been sent to the specified phone number",
+			"type": "OTP_SENT"
+		},
+		OTP_VERIFIED: {
+			"statusCode": config.CONSTANT.HTTP_STATUS_CODE.OK,
+			"message": "Otp verified successfully.",
+			"type": "OTP_VERIFIED"
 		},
 		CHANGE_PASSWORD: {
 			"statusCode": config.CONSTANT.HTTP_STATUS_CODE.OK,

@@ -124,7 +124,7 @@ export class AdminUserDao extends BaseDao {
 	}
 
 	/**
-	 * @function findUserById
+	 * @function addOtp
 	 */
 	async addOtp(params) {
 		let query: any = {};

@@ -227,6 +227,17 @@ const toFixedAmount = (amount) => {
 	return (amount).toFixed(3).slice(0, -1);
 };
 
+let smallClean = function (object) {
+	for (let propName in object) {
+		if (object[propName] === null || object[propName] === undefined || object[propName] === "") {
+			delete object[propName];
+		}
+	}
+	delete object["createdAt"];
+	delete object["updatedAt"];
+	return object;
+};
+
 let clean = function (object) {
 	for (let propName in object) {
 		if (object[propName] === null || object[propName] === undefined || object[propName] === "") {
@@ -477,6 +488,7 @@ export {
 	stringToBoolean,
 	stringReplace,
 	isValidMobileNumber,
+	smallClean,
 	clean,
 	convertMillisToEndOfTheDay,
 	captalizeFirstLetter,

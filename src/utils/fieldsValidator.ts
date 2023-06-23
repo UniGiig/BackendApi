@@ -1053,7 +1053,7 @@ const agreeMerge = {
 const currentVersion = Joi.boolean()
 	.required();
 
-const otp = Joi.string()
+const otp = Joi.number().integer().positive().max((10 ** 6) - 1).min(0)
 	.required();
 
 const actionType = Joi.string()

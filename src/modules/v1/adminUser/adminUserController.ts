@@ -3,7 +3,6 @@ import * as config from "../../../config/constant";
 import * as adminUserConstant from "./adminUserConstant";
 import { MESSAGES } from "./../../../config/message.constant";
 import * as appUtils  from "../../../utils/appUtils";
-import { loginHistoryDao } from "../loginHistory/LoginHistoryDao";
 import * as tokenManager from "../../../utils/tokenManager";
 import * as _ from "lodash";
 import { SERVER } from "../../../config/environment";
@@ -51,17 +50,6 @@ export class AdminUserController {
                     accessToken = await tokenManager.generateUserToken({ "type": config.CONSTANT.TOKEN_TYPE.USER_LOGIN, "object": userObject, "salt": salt });
     
                     let refreshToken = appUtils.encodeToBase64(appUtils.genRandomString(32));
-                    let step3;
-                    if (SERVER.IS_SINGLE_DEVICE_LOGIN) {
-                        let step2 = await loginHistoryDao.removeDeviceById({ "userId": step1._id });
-                        step3 = await loginHistoryDao.findDeviceLastLogin({ "userId": step1._id });
-                    } else {
-                        let step2 = await loginHistoryDao.removeDeviceById({ "userId": step1._id, "deviceId": params.deviceId });
-                        step3 = await loginHistoryDao.findDeviceLastLogin({ "userId": step1._id, "deviceId": params.deviceId });
-                    }
-                    params = _.extend(params, { "salt": salt, "refreshToken": refreshToken, "lastLogin": step3, platform: params.deviceType || 3 });
-                    loginHistoryDao.createUserLoginHistory(params);
-                            
                     const profile = await appUtils.userLoginResponse(step1);
                     profile.createdAt = appUtils.convertISODateToTimestamp(profile.createdAt);
                     
@@ -90,20 +78,6 @@ export class AdminUserController {
             return Promise.reject(error);
         }
     }
-
-    async logout (params) {
-        try {
-            loginHistoryDao.removeDeviceById(params.userData);
-    
-            // if (SERVER.IS_REDIS_ENABLE) {
-            //     redisClient.deleteKey(params.accessToken);
-            // }
-    
-            return adminUserConstant.MESSAGES.SUCCESS.LOGOUT;
-        } catch (error) {
-            return Promise.reject(error);
-        }
-    };
 
     async changePassword(params: any) {
         try {
