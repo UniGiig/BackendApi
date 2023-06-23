@@ -55,7 +55,6 @@ let adminSchema = new Schema({
                 "view_version", "add_version", "delete_version", "edit_version"
             ]
         }],
-    adminId: { type: mongoose.Schema.Types.ObjectId, required: false },
     status: {
         type: String,
         enum: [

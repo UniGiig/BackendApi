@@ -73,7 +73,7 @@ export class UserController {
                 }
                 if (params.email) {
                     // send welcome mail
-                    mailManager.sendWelcomeEmail({ "email": params.email, "name": step2.name, "otp": otp, "verifyToken": accessToken });
+                    //mailManager.sendWelcomeEmail({ "email": params.email, "name": step2.name, "otp": otp, "verifyToken": accessToken });
                 }
 
                 return userConstant.MESSAGES.SUCCESS.SIGNUP({});
