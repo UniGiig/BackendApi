@@ -12,32 +12,31 @@ import { UserRequest } from "../../../interface";
 // let elasticSearch = new Elasticsearch();
 let Schema = mongoose.Schema;
 
-export enum Requirement {
-
-}
-
 export enum Status {
-	Scheduled,
-	Past
+	Scheduled="scheduled",
+	Past="past"
 }
 
 export interface IGig extends mongoose.Document {
 	_id: string;
-	userId: string;
+
 	title: string;
 	description: string;
 	category: string;
 	
 	address: string;
-	
-	requirement: Requirement;
+
 	price: number;
-	isNegotiable: boolean;
+	isPriceNegotiable: boolean
+
 	isShowMobileNo: boolean;
 	isShowLocation: boolean;
-	location: string;
-	comment: string;
+
+	comment?: string;
 	
+	dateTime: Date
+    isDateTimeFlexible: boolean;
+
 	appliedUsers: number;
 	viewedUsers: number;
 	
@@ -48,20 +47,23 @@ export interface IGig extends mongoose.Document {
 
 const gigSchema = new Schema({
 	_id: { type: mongoose.Schema.Types.ObjectId, required: true, auto: true },
-	// userId: { type: mongoose.Schema.Types.ObjectId, required: true },
+
 	title: { type: String, required: true},
-	description: { type: String, required: true},
+	description: { type: String, required: true, default: ''},
 	category: { type: String, required: true},
 
 	address: { type: String, required: true},
 	
-	requirement: { type: Number, required: true},
 	price: { type: Number, required: true},
-	isNegotiable: { type: Boolean, required: true},
+	isPriceNegotiable: { type: Boolean, required: true, default: false},
+
 	isShowMobileNo: { type: Boolean, required: true},
 	isShowLocation: { type: Boolean, required: true},
-	location: { type: String, required: true},
-	comment: { type: String, required: true},
+
+	comment: { type: String, required: false, default: ''},
+
+	dateTime: { type: Date, required: true },
+	isDateTimeFlexible: { type: Boolean, required: true, default: true },
 	
 	appliedUsers: { type: Number, default: 0},
 	viewedUsers: { type: Number, default: 0},

@@ -4,56 +4,62 @@ exports.userDao = exports.UserDao = void 0;
 const BaseDao_1 = require("../base/BaseDao");
 const config = require("../../../config");
 const mongoose = require("mongoose");
+const userModel_1 = require("./userModel");
 class UserDao extends BaseDao_1.BaseDao {
     constructor() {
         super(...arguments);
         /**
          * @description this function is used for add address by user
-         */
-        this.addAddress = async (params) => {
-            let query = {};
-            let update = {};
-            query._id = params.userData.userId;
-            update["$push"] = {
-                addresses: {
-                    "address": params.address,
-                    "addressType": params.addressType,
-                    "landmark": params.landmark,
-                    "city": params.city,
-                    "houseNo": params.houseNo,
-                    "coordinates": params.coordinates,
-                    "state": params.state,
-                    "pincode": params.pincode,
-                    "mobileNo": params.mobileNo,
-                    "countryCode": params.countryCode,
-                    "defaultAddress": params.defaultAddress
-                }
-            };
-            let options = { new: true };
-            return this.findOneAndUpdate("users", query, update, options);
-        };
+         */ /*
+       addAddress = async (params: UserRequest.AddAddress) => {
+           let query: any = {};
+           let update: any = {};
+           query._id = params.userData.userId;
+   
+           update["$push"] = {
+               addresses: {
+                   "address": params.address,
+                   "addressType": params.addressType,
+                   "landmark": params.landmark,
+                   "city": params.city,
+                   "houseNo": params.houseNo,
+                   "coordinates": params.coordinates,
+                   "state": params.state,
+                   "pincode": params.pincode,
+                   "mobileNo": params.mobileNo,
+                   "countryCode": params.countryCode,
+                   "defaultAddress": params.defaultAddress
+               }
+           };
+   
+           let options = { new: true };
+   
+           return this.findOneAndUpdate("users", query, update, options);
+       }*/
         /**
          * @description this function is used for update address added by user
-         */
-        this.updateAddress = async (params) => {
-            let query = {};
-            let update = {};
-            query = { "_id": params.userData.userId, "addresses._id": params.addressId };
-            update["$set"] = {
-                "addresses.$.address": params.address,
-                "addresses.$.addressType": params.addressType,
-                "addresses.$.houseNo": params.houseNo,
-                "addresses.$.landmark": params.landmark,
-                "addresses.$.city": params.city,
-                "addresses.$.coordinates": params.coordinates,
-                "addresses.$.state": params.state,
-                "addresses.$.pincode": params.pincode,
-                "addresses.$.mobileNo": params.mobileNo,
-                "addresses.$.countryCode": params.countryCode,
-                "addresses.$.defaultAddress": params.defaultAddress
-            };
-            return this.updateOne("users", query, update, {});
-        };
+         */ /*
+       updateAddress = async (params: UserRequest.EditAddress) => {
+           let query: any = {};
+           let update: any = {};
+           query = { "_id": params.userData.userId, "addresses._id": params.addressId };
+   
+           update["$set"] = {
+               "addresses.$.address": params.address,
+               "addresses.$.addressType": params.addressType,
+               "addresses.$.houseNo": params.houseNo,
+               "addresses.$.landmark": params.landmark,
+               "addresses.$.city": params.city,
+               "addresses.$.coordinates": params.coordinates,
+               "addresses.$.state": params.state,
+               "addresses.$.pincode": params.pincode,
+               "addresses.$.mobileNo": params.mobileNo,
+               "addresses.$.countryCode": params.countryCode,
+               "addresses.$.defaultAddress": params.defaultAddress
+           };
+   
+           return this.updateOne("users", query, update, {});
+       }*/
         /**
          * @description this function is used for update address added by user
          */
@@ -68,32 +74,36 @@ class UserDao extends BaseDao_1.BaseDao {
         };
         /**
          * @description this function is used for get find users order
-         */
-        this.findOrders = async (params) => {
-            let query = {};
-            query = { "_id": params.userId, "orders.storeId": params.storeId };
-            return this.findOneLean("users", query, {}, {});
-        };
-        /**
-         * @description this function is used for add orders completed by users
-         */
-        this.addOrders = async (params) => {
-            console.log("****||||||||User Order Updates count |||||**********");
-            let query = {};
-            let update = {};
-            query._id = params.userId;
-            update["$push"] = {
-                orders: {
-                    "storeId": params.storeId,
-                    "jMartId": params.jMartId,
-                    "totalOrders": 1,
-                    "totalReturns": 0,
-                    "totalPurchase": 0,
-                }
-            };
-            let options = { new: true };
-            return this.findOneAndUpdate("users", query, update, options);
-        };
+         */ /*
+       findOrders = async (params: UserRequest.AddOrders) => {
+           let query: any = {};
+           query = { "_id": params.userId, "orders.storeId": params.storeId };
+   
+           return this.findOneLean("users", query, {}, {});
+       }
+   
+       /**
+        * @description this function is used for add orders completed by users
+        */ /*
+       addOrders = async (params: UserRequest.AddOrders) => {
+           console.log("****||||||||User Order Updates count |||||**********");
+           let query: any = {};
+           let update: any = {};
+           query._id = params.userId;
+   
+           update["$push"] = {
+               orders: {
+                   "storeId": params.storeId,
+                   "jMartId": params.jMartId,
+                   "totalOrders": 1,
+                   "totalReturns": 0,
+                   "totalPurchase": 0,
+               }
+           };
+   
+           let options = { new: true };
+           return this.findOneAndUpdate("users", query, update, options);
+       }*/
         /**
          * @description this function is used for update orders completed by user
          */
@@ -109,26 +119,29 @@ class UserDao extends BaseDao_1.BaseDao {
         };
         /**
          * @description this function is used for add purchase completed by user
-         */
-        this.addPurchase = async (params) => {
-            let query = {};
-            let update = {};
-            query._id = params.userId;
-            update["$push"] = {
-                orders: {
-                    "storeId": params.storeId,
-                    "jMartId": params.jMartId,
-                    "totalOrders": 0,
-                    "totalReturns": 0,
-                    "totalPurchase": 1,
-                }
-            };
-            let options = { new: true };
-            return this.findOneAndUpdate("users", query, update, options);
-        };
-        /**
-         * @description this function is used for update purchase completed by user
-         */
+         */ /*
+       addPurchase = async (params: UserRequest.AddOrders) => {
+           let query: any = {};
+           let update: any = {};
+           query._id = params.userId;
+   
+           update["$push"] = {
+               orders: {
+                   "storeId": params.storeId,
+                   "jMartId": params.jMartId,
+                   "totalOrders": 0,
+                   "totalReturns": 0,
+                   "totalPurchase": 1,
+               }
+           };
+   
+           let options = { new: true };
+           return this.findOneAndUpdate("users", query, update, options);
+       }
+   
+       /**
+        * @description this function is used for update purchase completed by user
+        */
         this.updatePurchase = async (params) => {
             let query = {};
             let update = {};
@@ -140,17 +153,18 @@ class UserDao extends BaseDao_1.BaseDao {
         };
         /**
          * @description this function is used for get the list of address added by user
-         */
-        this.getAddress = async (params) => {
-            const query = {};
-            query._id = params.userId;
-            const options = { lean: true };
-            const projection = { _id: 1, addresses: 1 };
-            return this.findOne("users", query, projection, options, {});
-        };
-        /**
-         * @description this function is used for delete address
-         */
+         */ /*
+       getAddress = async (params: TokenData) => {
+           const query: any = {};
+           query._id = params.userId;
+           const options = { lean: true };
+           const projection = { _id: 1, addresses: 1 };
+           return this.findOne("users", query, projection, options, {});
+       }
+   
+       /**
+        * @description this function is used for delete address
+        */
         this.deleteAddress = async (params, userData) => {
             let query = {};
             let update = {};
@@ -253,16 +267,18 @@ class UserDao extends BaseDao_1.BaseDao {
     }
     /**
      * @function changePassword
-     */
-    async changePassword(params, tokenData) {
-        let query = {};
-        query._id = tokenData.userId;
-        let update = {};
-        update["$set"] = {
-            "hash": params.hash
-        };
-        return await this.updateOne("users", query, update, {});
-    }
+     */ /*
+   async changePassword(params: ChangeForgotPasswordRequest | ChangePasswordRequest, tokenData: TokenData) {
+       let query: any = {};
+       query._id = tokenData.userId;
+
+       let update = {};
+       update["$set"] = {
+           "hash": params.hash
+       };
+
+       return await this.updateOne("users", query, update, {});
+   }*/
     /**
      * @function findUserById
      */
@@ -270,12 +286,13 @@ class UserDao extends BaseDao_1.BaseDao {
         let query = {};
         query._id = params.userId;
         query.status = { "$ne": config.CONSTANT.STATUS.DELETED };
-        let projection = { updatedAt: 0 };
+        // let projection = { updatedAt: 0 };
+        let projection = {};
         let options = { lean: true };
         return await this.findOne("users", query, projection, options, {});
     }
     /**
-     * @function findUserById
+     * @function addOtp
      */
     async addOtp(params) {
         let query = {};
@@ -351,9 +368,6 @@ class UserDao extends BaseDao_1.BaseDao {
         params.created = Date.now();
         return await this.save("users", params);
     }
-    /**
-     * @function signup
-     */
     async updateSignup(params, userId) {
         let query = {};
         query._id = userId;
@@ -366,6 +380,41 @@ class UserDao extends BaseDao_1.BaseDao {
         }
         params.created = Date.now();
         return await this.updateOne("users", query, params, {});
+    }
+    async updateUser(update, userData) {
+        this.update('users', { _id: userData._id }, update, {});
+    }
+    async clientSignup(params) {
+        return await this.save("users", {
+            countryCode: params.countryCode,
+            mobileNo: params.mobileNo,
+            fullMobileNo: params.countryCode + params.mobileNo,
+            userType: userModel_1.UserType.client,
+            isMobileVerified: true
+        });
+    }
+    async finishClientSignup(params, userId) {
+        let query = {};
+        query._id = userId;
+        return await this.updateOne("users", query, {
+            categories: params.categories
+        }, {});
+    }
+    async studentSignup(params) {
+        return await this.save("users", {
+            email: params.email,
+            userType: userModel_1.UserType.student
+        });
+    }
+    /**
+     * @function signup
+     */
+    async finishStudentSignup(params, userId) {
+        // let query: any = {};
+        // query._id = userId;
+        // return await this.updateOne("users", query, {
+        // 	categories: params.categories
+        // }, {});
     }
     /**
      * @function checkSocialId

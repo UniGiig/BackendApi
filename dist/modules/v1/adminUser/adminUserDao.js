@@ -95,7 +95,7 @@ class AdminUserDao extends BaseDao_1.BaseDao {
         return await this.findOne("admins", query, {}, options, {});
     }
     /**
-     * @function findUserById
+     * @function addOtp
      */
     async addOtp(params) {
         let query = {};

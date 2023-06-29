@@ -10,7 +10,7 @@ export class BaseDao {
 
 	constructor() { }
 
-	async save(model: ModelNames, data: any): Promise<mongoose.Document> {
+	async save(model: ModelNames, data: any): Promise<any> {
 		try {
 			let ModelName: any = models[model];
 			return await new ModelName(data).save();

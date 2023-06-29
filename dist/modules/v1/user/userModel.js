@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.users = void 0;
+exports.users = exports.UserType = void 0;
 // import * as bcrypt from "bcrypt";
 const mongoose = require("mongoose");
 const appUtils = require("../../../utils/appUtils");
@@ -8,33 +8,35 @@ const config = require("../../../config/index");
 // import { Elasticsearch } from "../../../lib/elasticsearch";
 // let elasticSearch = new Elasticsearch();
 let Schema = mongoose.Schema;
+var UserType;
+(function (UserType) {
+    UserType[UserType["client"] = 0] = "client";
+    UserType[UserType["student"] = 1] = "student";
+})(UserType = exports.UserType || (exports.UserType = {}));
 const userSchema = new Schema({
-    sno: { type: String, required: false },
     _id: { type: mongoose.Schema.Types.ObjectId, required: true, auto: true },
+    firstName: String,
+    lastName: String,
+    email: String,
+    countryCode: String,
+    mobileNo: String,
+    fullMobileNo: String,
+    isMobileVerified: { type: Boolean, default: false },
+    isEmailVerified: { type: Boolean, default: false },
+    userType: Number,
+    zipcode: Number,
+    isPushNotification: Boolean,
+    profilePicture: String,
     facebookId: { type: String, trim: true, index: true },
     isFacebookLogin: { type: Boolean, default: false },
     googleId: { type: String, trim: true, index: true },
     isGoogleLogin: { type: Boolean, default: false },
     appleId: { type: String, trim: true, index: true },
     isAppleLogin: { type: Boolean, default: false },
-    name: { type: String, trim: true, index: true, required: false, default: "User" },
-    email: { type: String, trim: true, index: true, lowercase: true, default: "" },
-    countryCode: { type: String, trim: true, index: true, default: "" },
-    mobileNo: { type: String, trim: true, index: true, default: "" },
-    isMobileVerified: { type: Boolean, default: false },
-    isEmailVerified: { type: Boolean, default: false },
-    fullMobileNo: { type: String, trim: true, index: true, default: "" },
-    salt: { type: String, required: false },
-    hash: { type: String, required: false },
-    isForgotPassword: { type: Boolean, default: false },
-    otp: { type: String, required: false },
-    otpCreated: { type: Number, required: false },
-    profilePicture: { type: String, default: "" },
-    action: {
-        actionId: { type: String, default: "" },
-        actionType: { type: String, default: "" },
-        isActionVerified: { type: Boolean, default: false },
-    },
+    services: { type: (Array), default: [] },
+    aboutYourSelf: String,
+    jobsCompleted: { type: (Array), default: [] },
+    jobsApplied: { type: (Array), default: [] },
     status: {
         type: String,
         enum: [
@@ -45,8 +47,6 @@ const userSchema = new Schema({
         ],
         default: config.CONSTANT.STATUS.PENDING
     },
-    // wallet: { type: Number, default: 0 },
-    created: { type: Number }
 }, {
     versionKey: false,
     timestamps: true

@@ -50,7 +50,7 @@ class AdminUserController {
                     };
                     let tokenData = _.extend(params, result);
                     let userObject = appUtils.buildToken(tokenData);
-                    accessToken = await tokenManager.generateUserToken({ "type": config.CONSTANT.TOKEN_TYPE.USER_LOGIN, "object": userObject, "salt": salt });
+                    accessToken = tokenManager.generateUserToken({ "type": config.CONSTANT.TOKEN_TYPE.USER_LOGIN, "object": userObject, "salt": salt });
                     let refreshToken = appUtils.encodeToBase64(appUtils.genRandomString(32));
                     let step3;
                     if (environment_1.SERVER.IS_SINGLE_DEVICE_LOGIN) {

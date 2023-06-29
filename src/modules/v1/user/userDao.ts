@@ -6,8 +6,9 @@ import { BaseDao } from "../base/BaseDao";
 import * as config from "../../../config";
 import * as mongoose from "mongoose";
 import * as appUtils from "../../../utils/appUtils";
-import { UserRequest, UserId, UserListingWithOrders, TokenData, ChangeForgotPasswordRequest, ChangePasswordRequest, ListingRequest, BlockRequest, AdminRequest, VerifyEmailOtp, VerifyOtp } from "../../../interface";
-import { UserType } from "./userModel";
+import { UserRequest, UserId, UserListingWithOrders, TokenData, ChangeForgotPasswordRequest, ChangePasswordRequest, ListingRequest, BlockRequest, AdminRequest, VerifyEmailOtp, VerifyOtp, UserData, AuthParams } from "../../../interface";
+import { IUser, UserType } from "./userModel";
+import { MESSAGES } from "./userConstant";
 
 export class UserDao extends BaseDao {
 
@@ -83,7 +84,7 @@ export class UserDao extends BaseDao {
 	/**
 	 * @function changePassword
 	 */
-	async updateSetting(params: UserRequest.UserSetting, tokenData: TokenData) {
+	async updateSetting(params: UserRequest.UserSetting, tokenData) {
 		let query: any = {};
 		query._id = tokenData.userId;
 
@@ -109,7 +110,7 @@ export class UserDao extends BaseDao {
 
 	/**
 	 * @function changePassword
-	 */
+	 *//*
 	async changePassword(params: ChangeForgotPasswordRequest | ChangePasswordRequest, tokenData: TokenData) {
 		let query: any = {};
 		query._id = tokenData.userId;
@@ -120,14 +121,14 @@ export class UserDao extends BaseDao {
 		};
 
 		return await this.updateOne("users", query, update, {});
-	}
+	}*/
 
 	/**
 	 * @function findUserById
 	 */
 	async findUserById(params: any) {
 		let query: any = {};
-		query._id = params.userId;
+		query._id = params._id;
 		query.status = { "$ne": config.CONSTANT.STATUS.DELETED };
 
 		// let projection = { updatedAt: 0 };
@@ -250,7 +251,11 @@ export class UserDao extends BaseDao {
 		return await this.updateOne("users", query, params, {});
 	}
 
-	async clientSignup(params: VerifyOtp): Promise<mongoose.Document<any, any, any>> {
+	async updateUser (update: object, userData: AuthParams) {
+		this.update('users', {_id: userData._id}, update, {})
+	}
+
+	async clientSignup(params: VerifyOtp): Promise<IUser> {
 		return await this.save("users", { 
 			countryCode: params.countryCode,
 			mobileNo: params.mobileNo,
@@ -260,42 +265,40 @@ export class UserDao extends BaseDao {
 		});
 	}
 
-	async finishClientSignup(params: UserRequest.ClientSignup, userId: UserId) {
-
-		let query: any = {};
-		query._id = userId;
-		query.countryCode = params.countryCode
-		query.mobileNo = params.mobileNo
-		query.fullMobileNo = params.countryCode + params.mobileNo
-		query.userType = UserType.client
-
-		return await this.updateOne("users", query, {
-			categories: params.categories
-		}, {});
-	}
-
-	async studentSignup(params: VerifyEmailOtp): Promise<mongoose.Document<any, any, any>> {
+	async studentSignup(params: UserRequest.StudentSignup): Promise<mongoose.Document<any, any, any>> {
+		const hash = await appUtils.encryptHashPassword(params.password)
 		return await this.save("users", { 
 			email: params.email, 
-			userType: UserType.student, 
-			isEmailVerified: true
+			userType: UserType.student,
+			password: hash
 		});
 	}
 
-	/**
-	 * @function signup
-	 */
-	async finishStudentSignup(params: UserRequest.StudentSignup, userId: UserId) {
-		// Making verbose queries for now, will only use user id later.
+	async finishStudentSignup(params: UserRequest.FinishStudentSignup) {
+		try {
+			let query: any = {};
+			query._id = params.userData._id;
 
-		let query: any = {};
-		query._id = userId;
-		query.email = params.email,
-		query.userType = UserType.student
+			let categories = params.categories;
+			categories.map(async element => {
+				let item = await this.findOne('categories', {title: element}, {}, {}, {})
+				if (!item) {
+					item = Promise.reject(MESSAGES.ERROR.INVALID_CATEGORY)
+				} else {
+					item = item.id
+				}
+				return item
+			})
 
-		return await this.updateOne("users", query, {
-			categories: params.categories
-		}, {});
+			categories = await Promise.all(categories)
+
+			return await this.updateOne("users", query, {
+				services: categories,
+				status: config.CONSTANT.STATUS.INACTIVE
+			}, {});
+		} catch (error) {
+			return Promise.reject(error)
+		}
 	}
 
 	/**
@@ -794,7 +797,7 @@ export class UserDao extends BaseDao {
 
 	/**
 	 * @description this function is used for add address by user
-	 */
+	 *//*
 	addAddress = async (params: UserRequest.AddAddress) => {
 		let query: any = {};
 		let update: any = {};
@@ -819,11 +822,11 @@ export class UserDao extends BaseDao {
 		let options = { new: true };
 
 		return this.findOneAndUpdate("users", query, update, options);
-	}
+	}*/
 
 	/**
 	 * @description this function is used for update address added by user
-	 */
+	 *//*
 	updateAddress = async (params: UserRequest.EditAddress) => {
 		let query: any = {};
 		let update: any = {};
@@ -844,7 +847,7 @@ export class UserDao extends BaseDao {
 		};
 
 		return this.updateOne("users", query, update, {});
-	}
+	}*/
 
 	/**
 	 * @description this function is used for update address added by user
@@ -878,7 +881,7 @@ export class UserDao extends BaseDao {
 
 	/**
 	 * @description this function is used for get find users order
-	 */
+	 *//*
 	findOrders = async (params: UserRequest.AddOrders) => {
 		let query: any = {};
 		query = { "_id": params.userId, "orders.storeId": params.storeId };
@@ -888,7 +891,7 @@ export class UserDao extends BaseDao {
 
 	/**
 	 * @description this function is used for add orders completed by users
-	 */
+	 *//*
 	addOrders = async (params: UserRequest.AddOrders) => {
 		console.log("****||||||||User Order Updates count |||||**********");
 		let query: any = {};
@@ -907,7 +910,7 @@ export class UserDao extends BaseDao {
 
 		let options = { new: true };
 		return this.findOneAndUpdate("users", query, update, options);
-	}
+	}*/
 
 	/**
 	 * @description this function is used for update orders completed by user
@@ -927,7 +930,7 @@ export class UserDao extends BaseDao {
 
 	/**
 	 * @description this function is used for add purchase completed by user
-	 */
+	 *//*
 	addPurchase = async (params: UserRequest.AddOrders) => {
 		let query: any = {};
 		let update: any = {};
@@ -964,7 +967,7 @@ export class UserDao extends BaseDao {
 
 	/**
 	 * @description this function is used for get the list of address added by user
-	 */
+	 *//*
 	getAddress = async (params: TokenData) => {
 		const query: any = {};
 		query._id = params.userId;

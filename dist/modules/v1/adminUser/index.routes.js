@@ -85,15 +85,6 @@ class AdminUserRoute extends routes_1.BaseRoute {
                 return (0, response_1.handleError)(res, err);
             }
         });
-        this.router.put("/logout", AuthToken_1.auth.adminAuth, async (req, res) => {
-            try {
-                let result = await adminUserController_1.adminUserController.logout(req.body);
-                return (0, response_1.sendResp)(res, result);
-            }
-            catch (err) {
-                return (0, response_1.handleError)(res, err);
-            }
-        });
     }
 }
 exports.AdminUserRoute = AdminUserRoute;

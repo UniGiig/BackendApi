@@ -9,6 +9,7 @@ import * as appUtils from "../utils/appUtils";
 import { SERVER, CONSTANT } from "../config";
 import { redisClient } from '../lib/redis/RedisClient';
 import { userDao } from '../modules/v1/user'
+import { loginHistoryDao } from "../modules/v1/loginHistory";
 let customException = new CustomException();
 
 export class AuthToken {
@@ -17,50 +18,55 @@ export class AuthToken {
     }
 
     async adminAuth(req: Request, res: Response, next: NextFunction) {
-      try {
-        const rowtoken = req.headers["authorization"] || req.headers["x-access-token"];
-     
-        if (!rowtoken) {
-            return sendResp(res, {
-            message: MESSAGES.ERROR.SESSION_TOKEN_NOT_PROVIDED
-            });
-        }
-
-        const accessToken: any = rowtoken
-                .toString()
-                .replace("Bearer", " ")
-                .trim();
-
-                if (!accessToken) {
-                return sendResp(res, { message: MESSAGES.ERROR.INVALID_SESSION_TOKEN });
-                }
-
-                let jwtPayload = await tokenManager.decodeToken({ accessToken });
-                let tokenData = await tokenManager.verifyToken({ "accessToken": accessToken, "salt": jwtPayload.payload.salt }, CONSTANT.ACCOUNT_LEVEL.USER);
-                
-                let userData: any = await adminUserDao.getAdminById({ "userId": tokenData.userId });
-                if (!userData) {
-                    throw customException.userNotFoundException();
-                } else {
-                    delete userData._id, delete userData.createdAt;
-                    if (userData.status === CONSTANT.STATUS.BLOCKED) {
-                        throw customException.blockedException();
-                    } else if (userData.status === CONSTANT.STATUS.DELETED) {
-                        throw customException.deletedException();
-                    } else {
-                        userData = _.extend(userData, { "deviceId": tokenData.deviceId, "accountLevel": tokenData.accountLevel, "platform": tokenData.platform, "userId": tokenData.userId });
-                        tokenData["userData"] = await appUtils.userLoginResponse(userData);
-
-                        req.body.userData = userData;
-                    }
-                }
-      
-      next();
-    } catch (err) {
-      return handleError(res, err);
-    }
-
-   }
+        try {
+          const rowtoken = req.headers["authorization"] || req.headers["x-access-token"];
+       
+          if (!rowtoken) {
+              return sendResp(res, {
+              message: MESSAGES.ERROR.SESSION_TOKEN_NOT_PROVIDED
+              });
+          }
+  
+          const accessToken: any = rowtoken
+                  .toString()
+                  .replace("Bearer", " ")
+                  .trim();
+  
+                  if (!accessToken) {
+                  return sendResp(res, { message: MESSAGES.ERROR.INVALID_SESSION_TOKEN });
+                  }
+  
+                  let jwtPayload = await tokenManager.decodeToken({ accessToken });
+                  let tokenData = await tokenManager.verifyToken({ "accessToken": accessToken }, CONSTANT.ACCOUNT_LEVEL.USER);
+                  
+                  let userData: any = await adminUserDao.getAdminById({ "userId": tokenData.userId });
+                  if (!userData) {
+                      throw customException.userNotFoundException();
+                  } else {
+                      delete userData._id, delete userData.createdAt;
+                      if (userData.status === CONSTANT.STATUS.BLOCKED) {
+                          throw customException.blockedException();
+                      } else if (userData.status === CONSTANT.STATUS.DELETED) {
+                          throw customException.deletedException();
+                      } else {
+                          let step3: any = await loginHistoryDao.findDeviceById({ "userId": tokenData.userId, "salt": jwtPayload.payload.salt });
+                          if (!step3) {
+                              throw customException.sessionExpiredException();
+                          } else {
+                              userData = _.extend(userData, { "deviceId": tokenData.deviceId, "accountLevel": tokenData.accountLevel, "platform": tokenData.platform, "userId": tokenData.userId, "lastLogin": step3.lastLogin });
+                              tokenData["userData"] = await appUtils.userLoginResponse(userData);
+  
+                              req.body.userData = userData;
+                          }
+                      }
+                  }
+        
+        next();
+      } catch (err) {
+        return handleError(res, err);
+      }
+  
+     }  
 
     async UserAuth(req: Request, res: Response, next: NextFunction) {
         try {
@@ -80,7 +86,7 @@ export class AuthToken {
             }
     
             let jwtPayload = await tokenManager.decodeToken({ accessToken });
-            let tokenData = await tokenManager.verifyToken({ "accessToken": accessToken, "salt": jwtPayload.payload.salt }, CONSTANT.ACCOUNT_LEVEL.USER);
+            let tokenData = await tokenManager.verifyToken({ "accessToken": accessToken }, CONSTANT.ACCOUNT_LEVEL.USER);
                 // let isValid = await this.apiKeyFunction(request.headers.api_key);
                 // if (!isValid) {
                 //     return ({ isValid: false, credentials: { accessToken: accessToken, tokenData: {} } });
@@ -92,6 +98,11 @@ export class AuthToken {
             if (SERVER.IS_REDIS_ENABLE) {
                 let step1 = await redisClient.getValue(accessToken);
                 if (!step1) {
+                    if (SERVER.IS_SINGLE_DEVICE_LOGIN) {
+                        let step2 = loginHistoryDao.removeDeviceById({ "userId": tokenData.userId });
+                    } else {
+                        let step2 = loginHistoryDao.removeDeviceById({ "userId": tokenData.userId, "deviceId": tokenData.deviceId });
+                    }
                     throw customException.sessionExpiredException();
                 } else {
                     if (SERVER.IN_ACTIVITY_SESSION) {
@@ -100,7 +111,7 @@ export class AuthToken {
                 }
             }
 
-            let userData: any = await userDao.findUserById({ "userId": tokenData.userId });
+            let userData: any = await userDao.findUserById({ "_id": tokenData._id });
 
             if (!userData) {
                 throw customException.userNotFoundException();
@@ -111,12 +122,20 @@ export class AuthToken {
                 } else if (userData.status === CONSTANT.STATUS.DELETED) {
                     throw customException.deletedException();
                 } else {
-                    userData = _.extend(userData, { "deviceId": tokenData.deviceId, "accountLevel": tokenData.accountLevel, "platform": tokenData.platform, "userId": tokenData.userId });
-                    
-                    tokenData["userData"] = await appUtils.userLoginResponse(userData);
+                    // I want to work on the login history a bit later.
 
-                    req.body.userData = userData;
-                    req.body.accessToken = accessToken;
+                    // let step3: any = await loginHistoryDao.findDeviceById({ "userId": tokenData.userId, "deviceId": tokenData.deviceId, "salt": jwtPayload.payload.salt });
+                    // if (!step3) {
+                        // throw customException.sessionExpiredException();
+                    // } else {
+                        // userData = _.extend(userData, { "deviceId": tokenData.deviceId, "accountLevel": tokenData.accountLevel, "platform": tokenData.platform, "userId": tokenData.userId, "lastLogin": step3.lastLogin });
+                        userData = _.extend(userData, { "accountLevel": tokenData.accountLevel, "platform": tokenData.platform, "_id": tokenData._id});
+
+                        tokenData["userData"] = await appUtils.userLoginResponse(userData);
+
+                        req.body.userData = userData;
+                        req.body.accessToken = accessToken;
+                    // }
                 }
             }
             next(); 

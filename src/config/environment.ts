@@ -1,6 +1,7 @@
 import * as dotenv from "dotenv";
 import * as fs from "fs";
 import * as path from "path";
+import { Server } from "../interface/Config";
 
 export const ENVIRONMENT = process.env.NODE_ENV;
 
@@ -9,6 +10,7 @@ switch (ENVIRONMENT) {
         if (fs.existsSync(path.join(__dirname, "../../.env.development"))) {
             dotenv.config({ path: ".env.development" });
         } else {
+            console.log('No env file found for the current enviroment')
             process.exit(1);
         }
         break;
@@ -18,6 +20,7 @@ switch (ENVIRONMENT) {
         if (fs.existsSync(path.join(__dirname, "../../.env.testing"))) {
             dotenv.config({ path: ".env.testing" });
         } else {
+            console.log('No env file found for the current enviroment')
             process.exit(1);
         }
         break;
@@ -35,6 +38,7 @@ switch (ENVIRONMENT) {
         if (fs.existsSync(path.join(__dirname, "../../.env.production"))) {
             dotenv.config({ path: ".env.production" });
         } else {
+            console.log('No env file found for the current enviroment')
             process.exit(1);
         }
         break;
@@ -44,6 +48,7 @@ switch (ENVIRONMENT) {
         if (fs.existsSync(path.join(__dirname, "../../.env.local"))) {
             dotenv.config({ path: ".env.local" });
         } else {
+            console.log('No env file found for the current enviroment')
             process.exit(1);
         }
     }
@@ -69,7 +74,7 @@ export const SALT = process.env["SALT"];
 export const ENC = process.env["ENC"];
 export const BASE_URL = process.env["baseURL"];
 
-export const SERVER = {
+export const SERVER: Server = {
     APP_NAME: "Uni Gig",
     APP_URL: process.env["APP_URL"],
     TEMPLATE_PATH: process.cwd() + "/src/views/",
@@ -112,7 +117,7 @@ export const SERVER = {
     IN_ACTIVITY_SESSION: false,
     LOGIN_TOKEN_EXPIRATION_TIME: 180 * 24 * 60 * 60 * 1000, // 180 days
     API_KEY: "123456",
-    JWT_CERT_KEY: "xc32c343",
+    JWT_CERT_KEY: "xC#2c3$##$dsjdDS343",
     JWT_ALGO: "HS256",
     REDIS: {
         SERVER: "localhost",
@@ -126,6 +131,7 @@ export const SERVER = {
     SALT_ROUNDS: 10,
     ENVIRONMENT: process.env["NODE_ENV"],
     ADMIN_URL: process.env["ADMIN_URL"],
+    PEPPER: 'y7o0u!@$5fLoWeR6Fe$#44sd%f',
     TWILIO: {
 		ACCOUNT_SID: process.env["TWILIO_ACCOUNT_SID"],
 		AUTH_TOKEN: process.env["TWILIO_AUTH_TOKEN"],

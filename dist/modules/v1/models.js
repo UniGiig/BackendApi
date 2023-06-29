@@ -17,4 +17,5 @@ Object.defineProperty(exports, "__esModule", { value: true });
 __exportStar(require("./adminUser/adminUserModel"), exports);
 __exportStar(require("./loginHistory/loginHistoryModel"), exports);
 __exportStar(require("./user/userModel"), exports);
+__exportStar(require("./gig/gigModel"), exports);
 //# sourceMappingURL=models.js.map

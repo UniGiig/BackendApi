@@ -173,9 +173,11 @@ export const changePassword = celebrate({
     }
 });
 
-export const CreateEmailOtp = celebrate({
+export const StudentSignup = celebrate({
     body: {
         email: fieldsValidator.email['required'],
+        password: fieldsValidator.password['required'],
+        platform: Joi.string().valid("ios", "android")
     }
 })
 
@@ -188,15 +190,15 @@ export const VerifyEmailOtp = celebrate({
 
 export const validateFinishStudentSignup = celebrate({
     body: {
-        email: fieldsValidator.email["required"],
 		categories: Joi.array().unique()
     }
 })
 
-export const CreateOtp = celebrate({
+export const ClientSignup = celebrate({
     body: {
         countryCode: fieldsValidator.countryCode["required"],
-        mobileNo: fieldsValidator.mobileNo["required"]
+        mobileNo: fieldsValidator.mobileNo["required"],
+        platform: Joi.string().valid("ios", "android")
     }
 })
 
@@ -210,9 +212,9 @@ export const VerifyOtp = celebrate({
 
 export const validateFinishClientSignup = celebrate({
     body: {
-        countryCode: fieldsValidator.countryCode["required"],
-		mobileNo: fieldsValidator.mobileNo["required"],
-		categories: Joi.array().unique()
+        firstName: Joi.string().required(),
+        lastName: Joi.string().required(),
+        address: Joi.string().required()
     }
 })
 

@@ -4,15 +4,30 @@ import * as _ from "lodash";
 import { UserRequest, VerifyOtp, CreateOtp, CreateEmailOtp, VerifyEmailOtp} from "../../../interface";
 import { sendEmailOTP, sendOTP, verifyEmailOTP, verifyOTP } from "../../../lib/TwilioManager";
 import { userDao } from "./userDao";
+import * as tokenManger from '../../../utils/tokenManager'
+import * as crypto from 'crypto'
+import { UserType } from "./userModel";
+import { verifyHash } from "../../../utils";
 
 export class UserController {
-    
-    async createEmailOtp(params: CreateEmailOtp) {
+    async studentSignup(params: UserRequest.StudentSignup) {
         try {
-            if (config.SERVER.ENVIRONMENT === "production") {
+            const user = await userDao.studentSignup(params)
+            if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
                 sendEmailOTP(params.email)
             }
-            return userConstant.MESSAGES.SUCCESS.EMAIL_OTP_SENT
+            const jwt = tokenManger.generateUserToken({
+                type: config.CONSTANT.TOKEN_TYPE.USER_SIGNUP,
+                object: {
+                    _id: user.id,
+                    accountLevel: UserType.student,
+                    platform: params.platform
+                },
+                salt: config.SERVER.JWT_CERT_KEY
+            })
+            return userConstant.MESSAGES.SUCCESS.SIGNUP({
+                token: jwt
+            })
         } catch (err) {
             return Promise.reject(err)
         }
@@ -28,20 +43,46 @@ export class UserController {
             } else if (params.otp !== Number(config.SERVER.DEFAULT_OTP)) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP)
             }
-            return userConstant.MESSAGES.SUCCESS.EMAIL_OTP_VERIFIED
+            await userDao.updateUser({isEmailVerified: true}, params.userData)
+            return userConstant.MESSAGES.SUCCESS.EMAIL_OTP_VERIFIED({})
         } catch (error) {
             return Promise.reject(error);
         }
     }
 
-    async createOtp(params: CreateOtp) {
+    async finishStudentSignup (params: UserRequest.FinishStudentSignup) {
+        try {
+            await userDao.finishStudentSignup(params)
+            return userConstant.MESSAGES.SUCCESS.UPDATED
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
+    async clientSignup(params: UserRequest.ClientSignup) {
         try {
             if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-                sendOTP(params.phoneNumber, params.countryCode)
+                sendOTP(params.mobileNo, params.countryCode)
             }
-            console.log('txt');
-            
-            return userConstant.MESSAGES.SUCCESS.OTP_SENT
+            // For code simplicity, it is much easier to just add something here. 
+            const user = await userDao.save('users', {
+                ...params,
+                // Keep all params except platform
+                platform: undefined,
+                userType: UserType.client
+            })
+            const jwt = tokenManger.generateUserToken({
+                type: config.CONSTANT.TOKEN_TYPE.USER_SIGNUP,
+                object: {
+                    _id: user.id,
+                    accountLevel: UserType.student,
+                    platform: params.platform
+                },
+                salt: config.SERVER.JWT_CERT_KEY
+            })
+            return userConstant.MESSAGES.SUCCESS.SIGNUP({
+                token: jwt
+            })
         } catch (err) {
             return Promise.reject(err)
         }
@@ -60,86 +101,49 @@ export class UserController {
             } else if (params.otp !== Number(config.SERVER.DEFAULT_OTP)) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP)
             }
+            userDao.updateUser({  }, params.userData)
             return userConstant.MESSAGES.SUCCESS.OTP_VERIFIED
-
         } catch (error) {
             return Promise.reject(error);
         }
     };
 
-    async createNewEmailOtp(params: CreateEmailOtp) {
+    async finishClientSignup (params: UserRequest.FinishClientSignup) {
         try {
-            if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-                sendEmailOTP(params.email)
-            }
-            return userConstant.MESSAGES.SUCCESS.EMAIL_OTP_SENT
-        } catch (err) {
-            return Promise.reject(err)
-        }
-    }
-
-    async verifyNewEmailOtp(params: VerifyEmailOtp) {
-        try {
-            if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-                const result = verifyEmailOTP(params.email, Number(params.otp))
-                if (!result) {
-                    return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
-                }
-            } else if (params.otp !== Number(config.SERVER.DEFAULT_OTP)) {
-                return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP)
-            }
-            return userConstant.MESSAGES.SUCCESS.EMAIL_OTP_VERIFIED
-        } catch (error) {
-            return Promise.reject(error);
-        }
-    }
-
-    async finishStudentSignup (params: UserRequest.ClientSignup) {
-        try {
-            // await userDao.finishStudentSignup(params, )
+            await userDao.updateUser({
+                firstName: params.firstName,
+                lastName: params.lastName,
+                addresss: params.address,
+                isPushNotification: params.pushEnabled,
+                status: config.CONSTANT.STATUS.INACTIVE
+            }, params.userData)
+            return userConstant.MESSAGES.SUCCESS.UPDATED
         } catch (error) {
             return Promise.reject(error)
         }
     }
 
-    async createNewOtp(params: CreateOtp) {
+    async StudentLogin(params: UserRequest.StudentLogin) {
         try {
-            if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-                sendOTP(params.phoneNumber, params.countryCode)
+            const user = await userDao.findUserByEmailOrMobileNo({email: params.email})
+            // Check the hash either way - time based attacks
+            const hash = user ? user.password : ''
+            if (await verifyHash(params.password, hash)) {
+                const token = tokenManger.generateUserToken({
+                    type: config.CONSTANT.TOKEN_TYPE.USER_LOGIN,
+                    object: {
+                        _id: user.id,
+                        accountLevel: UserType.student,
+                        platform: params.platform
+                    }
+                })
+                return userConstant.MESSAGES.SUCCESS.LOGIN({token})
+            } else {
+                return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_CREDENTIALS)
             }
-            console.log('txt');
-            
-            return userConstant.MESSAGES.SUCCESS.OTP_SENT
-        } catch (err) {
-            return Promise.reject(err)
-        }
-    }
-
-    /**
-     * @function Verify Otp
-     */
-    async verifyNewOtp (params: VerifyOtp) {
-        try {
-            if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-                const result = verifyOTP(params.mobileNo, params.countryCode, Number(params.otp))
-                if (!result) {
-                    return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
-                }
-            } else if (params.otp !== Number(config.SERVER.DEFAULT_OTP)) {
-                return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP)
-            }
-            return userConstant.MESSAGES.SUCCESS.OTP_VERIFIED
-
-        } catch (error) {
-            return Promise.reject(error);
-        }
-    };
-
-    async finishClientSignup (params: UserRequest.ClientSignup) {
-        try {
-            // await userDao.finishClientSignup(params, )
         } catch (error) {
             return Promise.reject(error)
+            return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_CREDENTIALS)
         }
     }
 }

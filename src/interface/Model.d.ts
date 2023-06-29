@@ -3,4 +3,8 @@ export declare type ModelNames =
 			"users" |
 			"admins" |
 			"login_histories" |
-			"gigs";
+			"categories" |
+			"savedGigs" |
+			"studentGigs" |
+			"gigs" |
+			"gigHistories";

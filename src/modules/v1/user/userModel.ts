@@ -22,10 +22,18 @@ export interface IUser extends mongoose.Document {
 	firstName?: string;
 	lastName?: string;
 	email?: string;
+	password?: string;
 
 	countryCode?: string;
 	mobileNo?: string;
 	fullMobileNo?: string;
+
+	facebookId?: string;
+	isFacebookLogin: boolean;
+	googleId?: string;
+	isGoogleLogin: boolean;
+	appleId?: string;
+	isAppleLogin: boolean;
 
 	isMobileVerified: boolean;
 	isEmailVerified: boolean;
@@ -38,8 +46,10 @@ export interface IUser extends mongoose.Document {
 	services: Array<mongoose.Schema.Types.ObjectId>;
 
 	aboutYourSelf: String
-	jobsCompleted: Array<mongoose.Schema.Types.ObjectId>
-	jobsApplied: Array<mongoose.Schema.Types.ObjectId>
+	jobsCompleted: mongoose.Schema.Types.ObjectId[]
+	jobsApplied: mongoose.Schema.Types.ObjectId[],
+
+	status: string;
 }
 
 const userSchema = new Schema({
@@ -47,6 +57,7 @@ const userSchema = new Schema({
 	firstName: String,
 	lastName: String,
 	email: String,
+	password: String,
 
 	countryCode: String,
 	mobileNo: String,
@@ -57,14 +68,32 @@ const userSchema = new Schema({
 
 	userType: Number,
 	zipcode: Number,
-	isPushNotification: Boolean,
+	isPushNotification: {type: Boolean, default: false},
 	profilePicture: String,
+
+	facebookId: { type: String, trim: true, index: true },
+	isFacebookLogin: { type: Boolean, default: false },
+	googleId: { type: String, trim: true, index: true },
+	isGoogleLogin: { type: Boolean, default: false },
+	appleId: { type: String, trim: true, index: true },
+	isAppleLogin: { type: Boolean, default: false },
 
 	services: {type: Array<mongoose.Schema.Types.ObjectId>, default: []},
 
-	aboutYourSelf: String,
+	aboutYourSelf: {type: String, default: ''},
 	jobsCompleted: {type: Array<mongoose.Schema.Types.ObjectId>, default: []},
 	jobsApplied: {type: Array<mongoose.Schema.Types.ObjectId>, default: []},
+
+	status: {
+		type: String,
+		enum: [
+			config.CONSTANT.STATUS.ACTIVE,
+			config.CONSTANT.STATUS.PENDING,
+			config.CONSTANT.STATUS.INACTIVE,
+			config.CONSTANT.STATUS.DELETED
+		],
+		default: config.CONSTANT.STATUS.PENDING
+	},
 }, {
 	versionKey: false,
 	timestamps: true

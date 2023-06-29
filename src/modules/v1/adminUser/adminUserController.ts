@@ -3,6 +3,7 @@ import * as config from "../../../config/constant";
 import * as adminUserConstant from "./adminUserConstant";
 import { MESSAGES } from "./../../../config/message.constant";
 import * as appUtils  from "../../../utils/appUtils";
+import { loginHistoryDao } from "../loginHistory/LoginHistoryDao";
 import * as tokenManager from "../../../utils/tokenManager";
 import * as _ from "lodash";
 import { SERVER } from "../../../config/environment";
@@ -22,7 +23,7 @@ export class AdminUserController {
                     if (!step1.hash) {
                         return Promise.reject(MESSAGES.ERROR.INCORRECT_PASSWORD);
                     }
-                    params.hash = appUtils.encryptHashPassword(params.password, step1.salt);
+                    params.hash = appUtils.encryptHashPassword(params.password);
                     if (
                         // (SERVER.ENVIRONMENT !== "production") ?
                         //     (
@@ -47,9 +48,20 @@ export class AdminUserController {
     
                     let tokenData = _.extend(params, result);
                     let userObject = appUtils.buildToken(tokenData);
-                    accessToken = await tokenManager.generateUserToken({ "type": config.CONSTANT.TOKEN_TYPE.USER_LOGIN, "object": userObject, "salt": salt });
+                    accessToken = tokenManager.generateUserToken({ "type": config.CONSTANT.TOKEN_TYPE.USER_LOGIN, "object": userObject });
     
                     let refreshToken = appUtils.encodeToBase64(appUtils.genRandomString(32));
+                    let step3;
+                    if (SERVER.IS_SINGLE_DEVICE_LOGIN) {
+                        let step2 = await loginHistoryDao.removeDeviceById({ "userId": step1._id });
+                        step3 = await loginHistoryDao.findDeviceLastLogin({ "userId": step1._id });
+                    } else {
+                        let step2 = await loginHistoryDao.removeDeviceById({ "userId": step1._id, "deviceId": params.deviceId });
+                        step3 = await loginHistoryDao.findDeviceLastLogin({ "userId": step1._id, "deviceId": params.deviceId });
+                    }
+                    params = _.extend(params, { "salt": salt, "refreshToken": refreshToken, "lastLogin": step3, platform: params.deviceType || 3 });
+                    loginHistoryDao.createUserLoginHistory(params);
+                            
                     const profile = await appUtils.userLoginResponse(step1);
                     profile.createdAt = appUtils.convertISODateToTimestamp(profile.createdAt);
                     
@@ -79,14 +91,28 @@ export class AdminUserController {
         }
     }
 
+    async logout (params) {
+        try {
+            loginHistoryDao.removeDeviceById(params.userData);
+    
+            // if (SERVER.IS_REDIS_ENABLE) {
+            //     redisClient.deleteKey(params.accessToken);
+            // }
+    
+            return adminUserConstant.MESSAGES.SUCCESS.LOGOUT;
+        } catch (error) {
+            return Promise.reject(error);
+        }
+    };
+
     async changePassword(params: any) {
         try {
             let step1 = await adminUserDao.findAdminById(params);
-            let oldHash = appUtils.encryptHashPassword(params.oldPassword, step1.salt);
+            let oldHash = appUtils.encryptHashPassword(params.oldPassword);
             if (oldHash !== step1.hash) {
                 return Promise.reject(adminUserConstant.MESSAGES.ERROR.INVALID_OLD_PASSWORD);
             } else {
-                params.hash = appUtils.encryptHashPassword(params.password, step1.salt);
+                params.hash = appUtils.encryptHashPassword(params.password);
                 let step2 = adminUserDao.changePassword(params);
             }
             return adminUserConstant.MESSAGES.SUCCESS.CHANGE_PASSWORD;
@@ -129,7 +155,7 @@ export class AdminUserController {
     async changeForgotPassword(params: any) {
         try {
             let step1 = await adminUserDao.findAdminById(params);
-            params.hash = appUtils.encryptHashPassword(params.password, step1.salt);
+            params.hash = appUtils.encryptHashPassword(params.password);
             let step2 = adminUserDao.changePassword(params);
             let step3 = adminUserDao.emptyForgotToken({ "userId": params.userData.userId });
             let step4 = await Promise.all([step2, step3]);

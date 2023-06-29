@@ -1,11 +1,12 @@
 import { GigRequest } from "src/interface/GigRequest";
 import { gigDao } from "./gigDao";
 import { MESSAGES } from "./gigConstant";
+import { CONSTANT, SERVER } from "../../../config";
 
 export class GigController {
-    async getGigs(params: Object) {
+    async getGigs() {
         try {
-            return gigDao.getAllGigs(params)
+            return await gigDao.getAllGigs()
         } catch (error) {
             return Promise.reject(error)
         }
@@ -13,6 +14,9 @@ export class GigController {
 
     async postGig(params: GigRequest.PostGig) {
         try {
+            if (!(params.userData.status != CONSTANT.STATUS.ACTIVE)) {
+                return Promise.reject(MESSAGES.ERROR.AUTH)
+            }
             await gigDao.addGig(params)
             return MESSAGES.SUCCESS.POST_GIG
         } catch (error) {

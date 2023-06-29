@@ -1,5 +1,3 @@
-import twilioCB = require('twilio')
-
 export const VALIDATION_CRITERIA = {
     FIRST_NAME_MIN_LENGTH: 3,
     FIRST_NAME_MAX_LENGTH: 10,
@@ -117,7 +115,8 @@ export const CONSTANT = {
         ADMIN: "admins",
         USERS: "users",
         GIGS: "gigs",
-        LOGIN_HISTORY: "login_history"
+        LOGIN_HISTORY: "login_history",
+        CATEGORIES: "categories",
     },
     DEVICE_TYPE: {
         IOS: 1,

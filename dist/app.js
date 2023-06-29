@@ -1,5 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+console.log('b');
 const http_1 = require("http");
 const express = require("express");
 const bodyParser = require("body-parser");
@@ -8,7 +9,9 @@ const helmet = require("helmet");
 const i18n = require("i18n");
 const cookieParser = require("cookie-parser");
 const expressSession = require("express-session");
+console.log('b');
 const config_1 = require("./config");
+console.log('b');
 const index_route_1 = require("./routes/v1/index.route");
 //import { SocketMain } from "./socket/main";
 const path = require("path");

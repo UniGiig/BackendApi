@@ -9,6 +9,10 @@ export const MESSAGES = {
         }
     },
     ERROR: {
-
+        AUTH: {
+            statusCode: CONSTANT.HTTP_STATUS_CODE.BAD_REQUEST,
+            message: "Invalid account",
+            type: "AUTHENTICATION"
+        }
     }
 }
