@@ -19,4 +19,5 @@ __exportStar(require("./Shared"), exports);
 __exportStar(require("./UserRequest"), exports);
 __exportStar(require("./adminRequest"), exports);
 __exportStar(require("./LoginHistoryRequest"), exports);
+__exportStar(require("./GigRequest"), exports);
 //# sourceMappingURL=index.js.map

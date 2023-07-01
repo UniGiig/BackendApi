@@ -14,8 +14,5 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
     for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-/// <reference path="CategoryRequest.d.ts"/>
 __exportStar(require("./categoryModel"), exports);
-__exportStar(require("./categoryRoute"), exports);
-__exportStar(require("./categoryDao"), exports);
 //# sourceMappingURL=index.js.map

@@ -3,6 +3,7 @@ import { handleError } from '../../utils/response';
 
 import { AdminUserRoute } from "../../modules/v1/adminUser/index.routes";
 import { UserRoute } from "../../modules/v1/user/index.routes";
+import { GigRoute } from '../../modules/v1/gig/index.routes';
 
 export class ApiRoutes extends BaseRoute {
     public static path = '/api/v1';
@@ -25,6 +26,7 @@ export class ApiRoutes extends BaseRoute {
 
         this.router.use(AdminUserRoute.path, AdminUserRoute.router);
         this.router.use(UserRoute.path, UserRoute.router);
+        this.router.use(GigRoute.path, GigRoute.router)
 
         this.router.use(function (err: any, req: any, res: any, next: any) {
             try {

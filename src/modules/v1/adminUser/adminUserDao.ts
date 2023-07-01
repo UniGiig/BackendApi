@@ -14,7 +14,7 @@ export class AdminUserDao extends BaseDao {
 
 		if (params.password) {
 			params.salt = appUtils.genRandomString(config.SERVER.SALT_ROUNDS);
-			params.hash = appUtils.encryptHashPassword(params.password, params.salt);
+			params.hash = appUtils.encryptHashPassword(params.password);
 		}
 		return await this.save("admins", params);
 	}
@@ -124,7 +124,7 @@ export class AdminUserDao extends BaseDao {
 	}
 
 	/**
-	 * @function findUserById
+	 * @function addOtp
 	 */
 	async addOtp(params) {
 		let query: any = {};

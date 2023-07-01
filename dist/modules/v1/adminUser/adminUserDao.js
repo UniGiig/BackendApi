@@ -9,7 +9,7 @@ class AdminUserDao extends BaseDao_1.BaseDao {
         params.created = Date.now();
         if (params.password) {
             params.salt = appUtils.genRandomString(config.SERVER.SALT_ROUNDS);
-            params.hash = appUtils.encryptHashPassword(params.password, params.salt);
+            params.hash = appUtils.encryptHashPassword(params.password);
         }
         return await this.save("admins", params);
     }
@@ -95,7 +95,7 @@ class AdminUserDao extends BaseDao_1.BaseDao {
         return await this.findOne("admins", query, {}, options, {});
     }
     /**
-     * @function findUserById
+     * @function addOtp
      */
     async addOtp(params) {
         let query = {};

@@ -1,7 +1,5 @@
-
-export declare interface UserId {
-	userId?: any;
-}
+import { IUser } from 'src/modules/v1/models';
+import { CONSTANT } from '../config'
 
 export declare interface Device extends UserId {
     platform?: number;
@@ -19,38 +17,50 @@ declare interface UserSetting extends TokenData {
 	isPushNotification?: boolean;
 }
 
+declare interface TokenData {
+	_id: string;
+	accountLevel: UserType.client | UserType.student;
+	platform: "ios" | "android";
+}
+
+declare interface AuthParams extends TokenData, IUser {}
+
+export declare interface UserData {
+	userData: AuthParams
+}
+
 export declare interface UserId {
     userId?: string;
 }
 
-export declare interface TokenData extends Device {
+// export declare interface TokenData extends Device {
     
-    socialLoginType?: string;
-    socialId?: string;
-    email?: string;
-    wallet?: number;
-    profilePicture?: string;
-    name?: string;
-    countryCode?: string;
-    isEmailVerified?: boolean;
-    mobileNo?: string;
-    mobileNumber?: string;
-    salt?: string;
-    hash?: string;
-    addresses?: any;
-    permission?: string[];
-    accountLevel?: string;
-    adminType?: string;
-    entityId?: string;
-    created?: number;
-    createdAt?: number;
-    authorization?: string;
-    roles?: SubAdminRole;
-    jobRole?: string;
-    is_admin?: boolean;
-    isCartController?: boolean;
-    cartControllerId?: string;
-}
+//     socialLoginType?: string;
+//     socialId?: string;
+//     email?: string;
+//     wallet?: number;
+//     profilePicture?: string;
+//     name?: string;
+//     countryCode?: string;
+//     isEmailVerified?: boolean;
+//     mobileNo?: string;
+//     mobileNumber?: string;
+//     salt?: string;
+//     hash?: string;
+//     addresses?: any;
+//     permission?: string[];
+//     accountLevel?: string;
+//     adminType?: string;
+//     entityId?: string;
+//     created?: number;
+//     createdAt?: number;
+//     authorization?: string;
+//     roles?: SubAdminRole;
+//     jobRole?: string;
+//     is_admin?: boolean;
+//     isCartController?: boolean;
+//     cartControllerId?: string;
+// }
 
 declare interface ChangeForgotPasswordRequest {
 	password?: string;
@@ -136,19 +146,24 @@ declare interface UpdateProfile {
 	mailVerified?: boolean;
 }
 
-declare interface VerifyOtp {
-	otp?: string;
-	actionType?: string;
-	actionId?: string;
-	email?: string;
-	appType?: number;
-	userId?: string;
-	mobileNo?: string;
-	countryCode?: string;
-	platform?: number;
-	deviceId?: string;
-	deviceToken: string;
-	employeeId?: string;
+declare interface CreateEmailOtp {
+	email: string,
+}
+
+declare interface VerifyEmailOtp extends UserData {
+	otp: number;
+	email: string;
+}
+
+declare interface CreateOtp {
+	countryCode: string,
+	phoneNumber: string
+}
+
+declare interface VerifyOtp extends UserData {
+	otp: number;
+	mobileNo: string;
+	countryCode: string;
 }
 
 declare interface ContactUs extends TokenData {
@@ -160,4 +175,10 @@ declare interface UserListingWithOrders extends Pagination, Filter {
 	rating?: number;
 	fromOrders?: number;
 	toOrders?: number;
+}
+
+declare interface GenerateUserToken {
+	type: CONSTANT.TOKEN_TYPE.USER_LOGIN | CONSTANT.TOKEN_TYPE.USER_LOGIN | CONSTANT.TOKEN_TYPE.FORGOT_PASSWORD | CONSTANT.TOKEN_TYPE.VERIFY_OTP; 
+	object: TokenData; 
+	salt?: string;
 }

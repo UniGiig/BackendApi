@@ -6,6 +6,7 @@ import * as Jwt from "jsonwebtoken";
 import { CONSTANT } from "../config/constant";
 import { CustomException } from "../config/customException";
 import { SERVER } from "./../config/environment";
+import { GenerateUserToken } from "../interface";
 
 let customException = new CustomException();
 
@@ -21,21 +22,21 @@ export let generateAdminToken = async function (params) {
 	}
 };
 
-export let generateUserToken = async function (params) {
+export let generateUserToken = function (params: GenerateUserToken): String {
 	try {
-		if (params.type === "USER_SIGNUP" || params.type === "USER_LOGIN") {
-			return await Jwt.sign(params.object, params.salt, { algorithm: SERVER.JWT_ALGO, expiresIn: SERVER.LOGIN_TOKEN_EXPIRATION_TIME / 1000 }); // 180 days
-		} else if (params.type === "FORGOT_PASSWORD") {
-			return await Jwt.sign(params.object, SERVER.JWT_CERT_KEY, { algorithm: SERVER.JWT_ALGO, expiresIn: "10m" }); // 10 min
-		} else if (params.type === "VERIFY_OTP") {
-			return await Jwt.sign(params.object, SERVER.JWT_CERT_KEY, { algorithm: SERVER.JWT_ALGO, expiresIn: "60m" }); // 10 min
+		if (params.type === CONSTANT.TOKEN_TYPE.USER_SIGNUP || params.type === CONSTANT.TOKEN_TYPE.USER_LOGIN) {
+			return Jwt.sign(params.object, SERVER.JWT_CERT_KEY, { algorithm: SERVER.JWT_ALGO, expiresIn: SERVER.LOGIN_TOKEN_EXPIRATION_TIME / 1000 }); // 180 days
+		} else if (params.type === CONSTANT.TOKEN_TYPE.FORGOT_PASSWORD) {
+			return Jwt.sign(params.object, SERVER.JWT_CERT_KEY, { algorithm: SERVER.JWT_ALGO, expiresIn: "10m" }); // 10 min
+		} else if (params.type === CONSTANT.TOKEN_TYPE.VERIFY_OTP) {
+			return Jwt.sign(params.object, SERVER.JWT_CERT_KEY, { algorithm: SERVER.JWT_ALGO, expiresIn: "60m" }); // 60 min
 		}
 	} catch (error) {
 		throw customException.tokenGenerateException(error);
 	}
 };
 
-export let verifyToken = async function (params, accountLevel) {
+export let verifyToken = async function (params: { accessToken: string }, accountLevel: string): Promise<any> {
 	try {
 		switch (accountLevel) {
 			case "common":
@@ -43,7 +44,7 @@ export let verifyToken = async function (params, accountLevel) {
 			case CONSTANT.ACCOUNT_LEVEL.ADMIN:
 				return await Jwt.verify(params.accessToken, SERVER.JWT_CERT_KEY, { algorithms: [SERVER.JWT_ALGO] });
 			case CONSTANT.ACCOUNT_LEVEL.USER:
-				return await Jwt.verify(params.accessToken, params.salt, { algorithms: [SERVER.JWT_ALGO] });
+				return await Jwt.verify(params.accessToken, SERVER.JWT_CERT_KEY, { algorithms: [SERVER.JWT_ALGO] });
 		}
 		return await Jwt.verify(params.accessToken, SERVER.JWT_CERT_KEY, { algorithms: [SERVER.JWT_ALGO] });
 	} catch (error) {
@@ -52,7 +53,7 @@ export let verifyToken = async function (params, accountLevel) {
 	}
 };
 
-export let decodeToken = async function (params) {
+export let decodeToken = async function (params): Promise<any> {
 	try {
 		let jwtPayload = await Jwt.decode(params.accessToken, { complete: true });
 		if (!jwtPayload) {

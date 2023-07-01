@@ -1,36 +1,26 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.categories = void 0;
+// import * as bcrypt from "bcrypt";
 const mongoose = require("mongoose");
-const appUtils = require("../../../utils");
-const config = require("../../../config");
+const appUtils = require("../../../utils/appUtils");
+const config = require("../../../config/index");
 let Schema = mongoose.Schema;
-let categorySchema = new Schema({
+const categorySchema = new Schema({
     _id: { type: mongoose.Schema.Types.ObjectId, required: true, auto: true },
-    name: { type: String, trim: true, required: true },
-    name_lowercase: { type: String, trim: true, required: true },
-    categoryId: { type: mongoose.Schema.Types.ObjectId },
-    images: { type: [String], required: false },
-    status: {
-        type: String,
-        enum: [
-            config.CONSTANT.STATUS.ACTIVE,
-            config.CONSTANT.STATUS.INACTIVE,
-            config.CONSTANT.STATUS.DELETED,
-        ],
-        default: config.CONSTANT.STATUS.ACTIVE
-    },
+    photoURL: String,
+    title: { type: String, unique: true },
+    description: { type: String, default: null },
 }, {
     versionKey: false,
     timestamps: true
 });
 categorySchema.set("toObject", {
-    virtuals: false
+    virtuals: true
 });
 categorySchema.methods.toJSON = function () {
-    let object = appUtils.clean(this.toObject());
+    let object = appUtils.smallClean(this.toObject());
     return object;
 };
-// Export product type
-exports.categories = mongoose.model(config.CONSTANT.DB_MODEL_REF.CATEGORY, categorySchema);
+exports.categories = mongoose.model(config.CONSTANT.DB_MODEL_REF.CATEGORIES, categorySchema);
 //# sourceMappingURL=categoryModel.js.map

@@ -7,69 +7,82 @@ import { Model } from "mongoose";
 import * as appUtils from "../../../utils/appUtils";
 import * as config from "../../../config/index";
 import { UserRequest } from "../../../interface";
+import { IGig } from "../models";
 // import { Elasticsearch } from "../../../lib/elasticsearch";
 
 // let elasticSearch = new Elasticsearch();
 let Schema = mongoose.Schema;
 
-export interface IUser extends mongoose.Document {
-	sno: string;
-	facebookId: string;
-	isFacebookLogin: boolean;
-	googleId: string;
-	isGoogleLogin: boolean;
-	appleId: string;
-	isAppleLogin: boolean;
-	name: string;
-	email: string;
-	countryCode: string;
-	mobileNo: string;
-	isMobileVerified: string;
-	isEmailVerified: string;
-	fullMobileNo: string;
-	salt: string;
-	hash: string;
-	// avgRating: number;
-	isPushNotification: boolean;
-	isForgotPassword: string;
-	profilePicture: string;
-	addresses: UserRequest.AddAddress;
+export enum UserType {
+	client,
+	student
+}
 
+export interface IUser extends mongoose.Document {
+	firstName?: string;
+	lastName?: string;
+	email?: string;
+	password?: string;
+
+	countryCode?: string;
+	mobileNo?: string;
+	fullMobileNo?: string;
+
+	facebookId?: string;
+	isFacebookLogin: boolean;
+	googleId?: string;
+	isGoogleLogin: boolean;
+	appleId?: string;
+	isAppleLogin: boolean;
+
+	isMobileVerified: boolean;
+	isEmailVerified: boolean;
+
+	userType: UserType
+	zipcode?: Number;
+	isPushNotification?: boolean;
+	profilePicture?: string;
+
+	services: Array<mongoose.Schema.Types.ObjectId>;
+
+	aboutYourSelf: String
+	jobsCompleted: mongoose.Schema.Types.ObjectId[]
+	jobsApplied: mongoose.Schema.Types.ObjectId[],
 
 	status: string;
-	// wallet: number;
-	created: number;
 }
 
 const userSchema = new Schema({
-	sno: { type: String, required: false },
 	_id: { type: mongoose.Schema.Types.ObjectId, required: true, auto: true },
+	firstName: String,
+	lastName: String,
+	email: String,
+	password: String,
+
+	countryCode: String,
+	mobileNo: String,
+	fullMobileNo: String,
+
+	isMobileVerified: {type: Boolean, default: false},
+	isEmailVerified: {type: Boolean, default: false},
+
+	userType: Number,
+	zipcode: Number,
+	isPushNotification: {type: Boolean, default: false},
+	profilePicture: String,
+
 	facebookId: { type: String, trim: true, index: true },
 	isFacebookLogin: { type: Boolean, default: false },
 	googleId: { type: String, trim: true, index: true },
 	isGoogleLogin: { type: Boolean, default: false },
 	appleId: { type: String, trim: true, index: true },
 	isAppleLogin: { type: Boolean, default: false },
-	name: { type: String, trim: true, index: true, required: false, default: "User" },
-	email: { type: String, trim: true, index: true, lowercase: true, default: "" },
-	countryCode: { type: String, trim: true, index: true, default: "" },
-	mobileNo: { type: String, trim: true, index: true, default: "" },
-	isMobileVerified: { type: Boolean, default: false },
-	isEmailVerified: { type: Boolean, default: false },
-	fullMobileNo: { type: String, trim: true, index: true, default: "" },
-	salt: { type: String, required: false },
-	hash: { type: String, required: false },
-	isForgotPassword: { type: Boolean, default: false },
-	otp: { type: String, required: false },
-	otpCreated: { type: Number, required: false },
 
-	profilePicture: { type: String, default: "" },
-	
-	action: {
-		actionId: { type: String, default: "" },
-		actionType: { type: String, default: "" },
-		isActionVerified: { type: Boolean, default: false },
-	},
+	services: {type: Array<mongoose.Schema.Types.ObjectId>, default: []},
+
+	aboutYourSelf: {type: String, default: ''},
+	jobsCompleted: {type: Array<mongoose.Schema.Types.ObjectId>, default: []},
+	jobsApplied: {type: Array<mongoose.Schema.Types.ObjectId>, default: []},
 
 	status: {
 		type: String,
@@ -81,8 +94,6 @@ const userSchema = new Schema({
 		],
 		default: config.CONSTANT.STATUS.PENDING
 	},
-	// wallet: { type: Number, default: 0 },
-	created: { type: Number }
 }, {
 	versionKey: false,
 	timestamps: true

@@ -11,6 +11,7 @@ switch (exports.ENVIRONMENT) {
             dotenv.config({ path: ".env.development" });
         }
         else {
+            console.log('No env file found for the current enviroment');
             process.exit(1);
         }
         break;
@@ -20,6 +21,7 @@ switch (exports.ENVIRONMENT) {
             dotenv.config({ path: ".env.testing" });
         }
         else {
+            console.log('No env file found for the current enviroment');
             process.exit(1);
         }
         break;
@@ -38,6 +40,7 @@ switch (exports.ENVIRONMENT) {
             dotenv.config({ path: ".env.production" });
         }
         else {
+            console.log('No env file found for the current enviroment');
             process.exit(1);
         }
         break;
@@ -47,6 +50,7 @@ switch (exports.ENVIRONMENT) {
             dotenv.config({ path: ".env.local" });
         }
         else {
+            console.log('No env file found for the current enviroment');
             process.exit(1);
         }
     }
@@ -110,7 +114,7 @@ exports.SERVER = {
     IN_ACTIVITY_SESSION: false,
     LOGIN_TOKEN_EXPIRATION_TIME: 180 * 24 * 60 * 60 * 1000,
     API_KEY: "123456",
-    JWT_CERT_KEY: "xc32c343",
+    JWT_CERT_KEY: "xC#2c3$##$dsjdDS343",
     JWT_ALGO: "HS256",
     REDIS: {
         SERVER: "localhost",
@@ -124,10 +128,11 @@ exports.SERVER = {
     SALT_ROUNDS: 10,
     ENVIRONMENT: process.env["NODE_ENV"],
     ADMIN_URL: process.env["ADMIN_URL"],
+    PEPPER: 'y7o0u!@$5fLoWeR6Fe$#44sd%f',
     TWILIO: {
-        ACCOUNT_SID: process.env["ACCOUNT_SID"],
-        AUTH_TOKEN: process.env["AUTH_TOKEN"],
-        TWILIO_NUMBER: process.env["TWILIO_NUMBER"]
+        ACCOUNT_SID: process.env["TWILIO_ACCOUNT_SID"],
+        AUTH_TOKEN: process.env["TWILIO_AUTH_TOKEN"],
+        TWILIO_NUMBER: process.env["TWILIO_VERIFY_SID"]
     },
     SNS: {
         ACCESS_KEY_ID: process.env["SNS_ACCESS_KEY_ID"],

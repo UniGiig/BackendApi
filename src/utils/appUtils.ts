@@ -6,6 +6,7 @@ import * as _ from "lodash";
 import * as Boom from "boom";
 // import * as btoa from "btoa";
 import * as crypto from "crypto";
+import * as argon2 from "argon2";
 import * as del from "del";
 import * as generatepassword from "generate-password";
 import * as MD5 from "md5";
@@ -107,12 +108,35 @@ let genRandomString = function (length) {
 		.slice(0, length);   /** return required number of characters */
 };
 
-let encryptHashPassword = function (password: string, salt: string) {
+let encryptHashPassword = async function (password: string) {
 	// return bcrypt.hashSync(password, salt);
-	let hash = crypto.createHmac("sha512", salt); /** Hashing algorithm sha512 */
-	hash.update(password);
-	return hash.digest("hex");
+	// let hash = crypto.createHmac("sha512", salt); /** Hashing algorithm sha512 */
+	// hash.update(password);
+	// return hash.digest("hex");
+	try {
+		// This will keep the passwrod data in the DB
+		// With the tradeoff of making the hash easier to find, it is a lot more secure.
+		return await argon2.hash(password, {
+			type: argon2.argon2id,
+			secret: Buffer.from(SERVER.PEPPER)
+		})
+	} catch (error) {
+		return Promise.reject(error)
+	}
+
 };
+
+let verifyHash = async function (password: string, hash: string) {
+	try {
+		const correct = await argon2.verify(hash, password, {
+			type: argon2.argon2id,
+			secret: Buffer.from(SERVER.PEPPER)
+		})
+		return correct
+	} catch (error) {
+		return Promise.reject(error)
+	}
+}
 
 let toObjectId = function (_id: string): mongoose.Types.ObjectId {
 	return new mongoose.Types.ObjectId(_id);
@@ -225,6 +249,15 @@ let isValidMobileNumber = function (value: string) {
 
 const toFixedAmount = (amount) => {
 	return (amount).toFixed(3).slice(0, -1);
+};
+
+let smallClean = function (object) {
+	for (let propName in object) {
+		if (object[propName] === null || object[propName] === undefined || object[propName] === "") {
+			delete object[propName];
+		}
+	}
+	return object;
 };
 
 let clean = function (object) {
@@ -462,6 +495,7 @@ export {
 	buildToken,
 	genRandomString,
 	encryptHashPassword,
+	verifyHash,
 	toObjectId,
 	failActionFunction,
 	convertISODateToTimestamp,
@@ -477,6 +511,7 @@ export {
 	stringToBoolean,
 	stringReplace,
 	isValidMobileNumber,
+	smallClean,
 	clean,
 	convertMillisToEndOfTheDay,
 	captalizeFirstLetter,

@@ -23,72 +23,57 @@ export class UserRoute extends BaseRoute {
     }
 
     private init() {
-
-        this.router.post("/signup",
-            userValidator.validateSignup,
-            async (req: any, res: any) => {
-                try {
-                    let result = await userController.signup(req.body)
-                    return sendResp(res, result);
-                } catch (err) {
-                    return handleError(res, err);
-                }
-        });
-
-        this.router.post("/login",
-            userValidator.validateLogin,
-            async (req: any, res: any) => {
-                try {
-                    let result = await userController.login(req.body)
-                    return sendResp(res, result);
-                } catch (err) {
-                    return handleError(res, err);
-                }
-        });
-
-        /** 
-         *@URL login/otp - Login With OTP
-         *@Description : This api is to login with otp to verify the otp and will return the access toekn 
-         */
-        this.router.post("/login/otp",
-            userValidator.validateLoginWithOtp,
+        this.router.post("/student/signup",
+            userValidator.StudentSignup,
             auth.BasicAuth,
-            async (req: any, res: any) => {
+            async (req, res) => {
                 try {
-                    let result = await userController.loginWithOtp(req.body)
-                    return sendResp(res, result);
-                } catch (err) {
-                    return handleError(res, err);
+                    let result = await userController.studentSignup(req.body)
+                    return sendResp(res, result)
+                } catch (error) {
+                    return handleError(res, error)
                 }
-        });
+            })
 
-        this.router.get("/profile",
+        this.router.post("/email/verify",
+            userValidator.VerifyEmailOtp,
             auth.UserAuth,
-            async (req: any, res: any) => {
+            async (req, res) => {
                 try {
-                    let result = await userController.profile(req.body.userData);
-                    console.log(result);
-                    return sendResp(res, result);
-                } catch (err) {
-                    return handleError(res, err);
+                    let result = await userController.verifyEmailOtp(req.body)
+                    return sendResp(res, result)
+                } catch (error) {
+                    return handleError(res, error)
                 }
-        });
+            })
+        
+        this.router.post("/student/signup/finish",
+            userValidator.validateFinishStudentSignup,
+            auth.UserAuth,
+            async (req, res) => {
+                try {
+                    let result = await userController.finishStudentSignup(req.body)
+                    return sendResp(res, result)
+                } catch (error) {
+                    return handleError(res, error)
+                }
+            })
 
-        this.router.post("/forgot-password",
-            userValidator.forgotPassword,
+        this.router.post("/client/signup", 
+            userValidator.ClientSignup,
             auth.BasicAuth,
-            async (req: any, res: any) => {
+            async (req, res) => {
                 try {
-                    let result = await userController.forgotPassword(req.body);
-                    return sendResp(res, result);
+                    let result = await userController.clientSignup(req.body);
+                    return sendResp(res, result)
                 } catch (err) {
-                    return handleError(res, err);
+                    return handleError(res, err)
                 }
-        });
+        })
 
-        this.router.post("/verify-otp",
+        this.router.post("/otp/verify",
             userValidator.VerifyOtp,
-            auth.BasicAuth,
+            auth.UserAuth,
             async (req: any, res: any) => {
                 try {
                     let result = await userController.verifyOtp(req.body);
@@ -98,183 +83,28 @@ export class UserRoute extends BaseRoute {
                 }
         });
 
-        this.router.post("/change-forgot-password",
-            userValidator.changeForgotPassword,
-            auth.BasicAuth,
-            async (req: any, res: any) => {
+        this.router.post("/client/signup/finish",
+            userValidator.validateFinishClientSignup,
+            auth.UserAuth,
+            async (req, res) => {
                 try {
-                    let result = await userController.changeForgotPassword(req.body);
-                    return sendResp(res, result);
-                } catch (err) {
-                    return handleError(res, err);
+                    let result = await userController.finishClientSignup(req.body)
+                    return sendResp(res, result)
+                } catch (error) {
+                    return handleError(res, error)
                 }
-        });
+            })
         
-
-        this.router.post("/change-password",
-            userValidator.changePassword,
-            auth.UserAuth,
-            async (req: any, res: any) => {
+        // Next stage: Login
+        this.router.post("/student/login", 
+            userValidator.StudentSignup,
+            async (req, res) => {
                 try {
-                    let result = await userController.changePassword(req.body, req.body.userData);
-                    return sendResp(res, result);
-                } catch (err) {
-                    return handleError(res, err);
+                    let result = await userController.finishClientSignup(req.body)
+                    return sendResp(res, result)
+                } catch (error) {
+                    return handleError(res, error)
                 }
-        });
-
-        
-
-        this.router.post("/verify-token",
-            userValidator.verifyToken,
-            async (req: any, res: any) => {
-                try {
-                    let result = {};//await userController.verifyToken({ ...req.body, ...req.query});
-                    return sendResp(res, result);
-                } catch (err) {
-                    return handleError(res, err);
-                }
-        });
-
-        this.router.post("/resend-otp",
-            userValidator.resendOtp,
-            async (req: any, res: any) => {
-                try {
-                    let result = await userController.resendOtp(req.body);
-                    return sendResp(res, result);
-                } catch (err) {
-                    return handleError(res, err);
-                }
-        });
-
-        this.router.get("/user-list",
-            auth.adminAuth,
-            async (req: any, res: any) => {
-                try {
-                    let result = {}; //await userController.userList({...req.query, ...req.body });
-                    return sendResp(res, result);
-                } catch (err) {
-                    return handleError(res, err);
-                }
-        });
-
-        this.router.get("/user-detail",
-            userValidator.validateUserDetail,
-            auth.adminAuth,
-            async (req: any, res: any) => {
-                try {
-                    let result = await userController.getUserDetails(req.query);
-                    return sendResp(res, result);
-                } catch (err) {
-                    return handleError(res, err);
-                }
-        });
-
-        this.router.delete("/delete/:userId",
-            userValidator.validateDeleteUser,
-            auth.adminAuth,
-            async (req: any, res: any) => {
-                try {
-                    let result = await userController.deleteUser(req.params, req.body.userData);
-                    return sendResp(res, result);
-                } catch (err) {
-                    return handleError(res, err);
-                }
-        });
-
-        this.router.put("/block/:userId",
-            userValidator.validateBlockUser,
-            auth.adminAuth,
-            async (req: any, res: any) => {
-                try {
-                    let result = await userController.blockUnblock({ ...req.body, userId: req.params.userId }, req.body.userData);
-                    return sendResp(res, result);
-                } catch (err) {
-                    return handleError(res, err);
-                }
-        });
-
-        this.router.put("/bulk-block",
-            userValidator.validateMultiBlock,
-            auth.adminAuth,
-            async (req: any, res: any) => {
-                try {
-                    let result = await userController.multiBlockUnblock(req.body, req.body.userData);
-                    return sendResp(res, result);
-                } catch (err) {
-                    return handleError(res, err);
-                }
-        });
-
-        this.router.put("/logout",
-            auth.adminAuth,
-            async (req: any, res: any) => {
-                try {
-                    let result = await userController.logout(req.body, req.userData);
-                    return sendResp(res, result);
-                } catch (err) {
-                    return handleError(res, err);
-                }
-        });
-
-        this.router.get("/address",
-            auth.UserAuth,
-            async (req: any, res: any) => {
-                try {
-                    let result = await userController.listAddress(req.body.userData);
-                    return sendResp(res, result);
-                } catch (err) {
-                    return handleError(res, err);
-                }
-        });
-
-        this.router.post("/address",
-            userValidator.validateAddAddress,
-            auth.UserAuth,
-            async (req: any, res: any) => {
-                try {
-                    let result = await userController.addAddress(req.body);
-                    return sendResp(res, result);
-                } catch (err) {
-                    return handleError(res, err);
-                }
-        });
-
-        this.router.delete("/address",
-            userValidator.validateDeleteAddress,
-            auth.UserAuth,
-            async (req: any, res: any) => {
-                try {
-                    let result = await userController.deleteAddress(req.query, req.body.userData);
-                    return sendResp(res, result);
-                } catch (err) {
-                    return handleError(res, err);
-                }
-        });
-
-        this.router.put("/address",
-            userValidator.validateEditAddress,
-            auth.UserAuth,
-            async (req: any, res: any) => {
-                try {
-                    let result = await userController.updateAddress(req.body);
-                    return sendResp(res, result);
-                } catch (err) {
-                    return handleError(res, err);
-                }
-        });
-
-        this.router.put("/edit/admin",
-            userValidator.validateEditUserByAdmin,
-            auth.adminAuth,
-            async (req: any, res: any) => {
-                try {
-                    let result = await userController.updateUserByAdmin(req.body);
-                    return sendResp(res, result);
-                } catch (err) {
-                    return handleError(res, err);
-                }
-        });
-
+            })
     }
 }

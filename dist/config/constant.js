@@ -116,7 +116,9 @@ exports.CONSTANT = {
     DB_MODEL_REF: {
         ADMIN: "admins",
         USERS: "users",
-        LOGIN_HISTORY: "login_history"
+        GIGS: "gigs",
+        LOGIN_HISTORY: "login_history",
+        CATEGORIES: "categories",
     },
     DEVICE_TYPE: {
         IOS: 1,

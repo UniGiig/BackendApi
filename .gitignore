@@ -1,4 +1,5 @@
 node_modules
 coverage
 .env.local
-
+.env.staging
+.env.production

@@ -1,0 +1,27 @@
+import { GigRequest } from "src/interface/GigRequest";
+import { BaseDao } from "../base";
+
+export class GigDao extends BaseDao {
+    async addGig (params: GigRequest.PostGig) {
+        await this.save("gigs", params)
+    }
+
+    async getAllGigs () {
+        let gigs = await this.findLean('gigs', {}, {}, {})
+        gigs.map(data => {
+            if (data.isShowMobileNo) {
+                data.mobileNo = ''
+            }
+            if (!data.isPriceNegotiable) {
+                delete data.price
+            }
+            if (!data.isShowLocation) {
+                delete data.address
+            }
+            return data
+        });
+        return gigs
+    }
+}
+
+export const gigDao = new GigDao()

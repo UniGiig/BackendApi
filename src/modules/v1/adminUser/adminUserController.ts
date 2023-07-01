@@ -23,7 +23,7 @@ export class AdminUserController {
                     if (!step1.hash) {
                         return Promise.reject(MESSAGES.ERROR.INCORRECT_PASSWORD);
                     }
-                    params.hash = appUtils.encryptHashPassword(params.password, step1.salt);
+                    params.hash = appUtils.encryptHashPassword(params.password);
                     if (
                         // (SERVER.ENVIRONMENT !== "production") ?
                         //     (
@@ -48,7 +48,7 @@ export class AdminUserController {
     
                     let tokenData = _.extend(params, result);
                     let userObject = appUtils.buildToken(tokenData);
-                    accessToken = await tokenManager.generateUserToken({ "type": config.CONSTANT.TOKEN_TYPE.USER_LOGIN, "object": userObject, "salt": salt });
+                    accessToken = tokenManager.generateUserToken({ "type": config.CONSTANT.TOKEN_TYPE.USER_LOGIN, "object": userObject });
     
                     let refreshToken = appUtils.encodeToBase64(appUtils.genRandomString(32));
                     let step3;
@@ -108,11 +108,11 @@ export class AdminUserController {
     async changePassword(params: any) {
         try {
             let step1 = await adminUserDao.findAdminById(params);
-            let oldHash = appUtils.encryptHashPassword(params.oldPassword, step1.salt);
+            let oldHash = appUtils.encryptHashPassword(params.oldPassword);
             if (oldHash !== step1.hash) {
                 return Promise.reject(adminUserConstant.MESSAGES.ERROR.INVALID_OLD_PASSWORD);
             } else {
-                params.hash = appUtils.encryptHashPassword(params.password, step1.salt);
+                params.hash = appUtils.encryptHashPassword(params.password);
                 let step2 = adminUserDao.changePassword(params);
             }
             return adminUserConstant.MESSAGES.SUCCESS.CHANGE_PASSWORD;
@@ -155,7 +155,7 @@ export class AdminUserController {
     async changeForgotPassword(params: any) {
         try {
             let step1 = await adminUserDao.findAdminById(params);
-            params.hash = appUtils.encryptHashPassword(params.password, step1.salt);
+            params.hash = appUtils.encryptHashPassword(params.password);
             let step2 = adminUserDao.changePassword(params);
             let step3 = adminUserDao.emptyForgotToken({ "userId": params.userData.userId });
             let step4 = await Promise.all([step2, step3]);

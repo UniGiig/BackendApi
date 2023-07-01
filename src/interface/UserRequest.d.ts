@@ -1,4 +1,5 @@
-import { Device, TokenData, UserId } from "./Shared";
+import { UserType } from "src/modules/v1/models";
+import { Device, TokenData, UserData, UserId } from "./Shared";
 export declare namespace UserRequest {
 
 	interface Signup extends Device {
@@ -13,6 +14,35 @@ export declare namespace UserRequest {
 		verifyEmailToken: string;
 		created?: number;
 		role?: string[];
+	}
+
+	interface ClientSignup {
+		countryCode: string;
+		mobileNo: string;
+		platform: 'ios' | 'android';
+	}
+
+	interface FinishClientSignup extends UserData {
+		firstName: string,
+		lastName: string,
+		address: string,
+		pushEnabled: boolean
+	}
+
+	interface StudentSignup {
+		email: string,
+		password: string,
+		platform: 'ios' | 'android'
+	}
+
+	interface FinishStudentSignup extends UserData {
+		categories: [string]
+	}
+
+	interface StudentLogin {
+		email: string,
+		password: string
+		platform: 'ios' | 'android'
 	}
 
 	declare interface UserSetting extends TokenData {

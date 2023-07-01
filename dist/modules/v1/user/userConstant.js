@@ -82,6 +82,15 @@ exports.MESSAGES = {
             statusCode: config.CONSTANT.HTTP_STATUS_CODE.BAD_REQUEST,
             message: "Sorry, Email Id is not avalable to send link.",
             type: "EMAIL_IS_REQUIRED"
+        },
+        INVALID_CATEGORY: {
+            statusCode: config.CONSTANT.HTTP_STATUS_CODE.BAD_REQUEST,
+            message: "The categories provided are invalid",
+        },
+        INVALID_CREDENTIALS: {
+            statusCode: config.CONSTANT.HTTP_STATUS_CODE.BAD_REQUEST,
+            message: "Incorrect username or password",
+            type: "INVALID_CREDENTIALS"
         }
     },
     SUCCESS: {
@@ -101,13 +110,36 @@ exports.MESSAGES = {
                 "data": data
             };
         },
-        OTP_VERIFIED: (data) => {
+        EMAIL_OTP_SENT: {
+            "statusCode": config.CONSTANT.HTTP_STATUS_CODE.CREATED,
+            "message": "OTP has been sent to the specified email address",
+            "type": "OTP_SENT"
+        },
+        EMAIL_OTP_VERIFIED: data => {
             return {
-                "statusCode": config.CONSTANT.HTTP_STATUS_CODE.CREATED,
+                "statusCode": config.CONSTANT.HTTP_STATUS_CODE.OK,
                 "message": "Otp verified successfully.",
                 "type": "OTP_VERIFIED",
                 "data": data
             };
+        },
+        OTP_SENT: {
+            "statusCode": config.CONSTANT.HTTP_STATUS_CODE.CREATED,
+            "message": "OTP has been sent to the specified phone number",
+            "type": "OTP_SENT"
+        },
+        OTP_VERIFIED: data => {
+            return {
+                "statusCode": config.CONSTANT.HTTP_STATUS_CODE.OK,
+                "message": "Otp verified successfully.",
+                "type": "OTP_VERIFIED",
+                data
+            };
+        },
+        UPDATED: {
+            "statusCode": config.CONSTANT.HTTP_STATUS_CODE.UPDATED,
+            "message": "The user data has been succesfully been updated",
+            "type": "UPDATED"
         },
         CHANGE_PASSWORD: {
             "statusCode": config.CONSTANT.HTTP_STATUS_CODE.OK,

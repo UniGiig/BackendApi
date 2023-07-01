@@ -2,5 +2,9 @@
 export declare type ModelNames =
 			"users" |
 			"admins" |
-			"login_histories";
-
+			"login_histories" |
+			"categories" |
+			"savedGigs" |
+			"studentGigs" |
+			"gigs" |
+			"gigHistories";

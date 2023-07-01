@@ -1,0 +1,86 @@
+"use strict";
+
+// import * as bcrypt from "bcrypt";
+import * as mongoose from "mongoose";
+import { Model } from "mongoose";
+
+import * as appUtils from "../../../utils/appUtils";
+import * as config from "../../../config/index";
+import { UserRequest } from "../../../interface";
+// import { Elasticsearch } from "../../../lib/elasticsearch";
+
+// let elasticSearch = new Elasticsearch();
+let Schema = mongoose.Schema;
+
+export enum Status {
+	Scheduled="scheduled",
+	Past="past"
+}
+
+export interface IGig extends mongoose.Document {
+	_id: string;
+
+	title: string;
+	description: string;
+	category: string;
+	
+	address: string;
+
+	price: number;
+	isPriceNegotiable: boolean
+
+	isShowMobileNo: boolean;
+	isShowLocation: boolean;
+
+	comment?: string;
+	
+	dateTime: Date
+    isDateTimeFlexible: boolean;
+
+	appliedUsers: number;
+	viewedUsers: number;
+	
+	status: Status;
+	createdAt: Date;
+	updatedAt: Date;
+}
+
+const gigSchema = new Schema({
+	_id: { type: mongoose.Schema.Types.ObjectId, required: true, auto: true },
+
+	title: { type: String, required: true},
+	description: { type: String, required: true, default: ''},
+	category: { type: String, required: true},
+
+	address: { type: String, required: true},
+	
+	price: { type: Number, required: true},
+	isPriceNegotiable: { type: Boolean, required: true, default: false},
+
+	isShowMobileNo: { type: Boolean, required: true},
+	isShowLocation: { type: Boolean, required: true},
+
+	comment: { type: String, required: false, default: ''},
+
+	dateTime: { type: Date, required: true },
+	isDateTimeFlexible: { type: Boolean, required: true, default: true },
+	
+	appliedUsers: { type: Number, default: 0},
+	viewedUsers: { type: Number, default: 0},
+	
+	status: { type: Number, required: false}
+}, {
+	versionKey: false,
+	timestamps: true
+});
+
+gigSchema.set("toObject", {
+	virtuals: true
+});
+
+gigSchema.methods.toJSON = function () {
+	let object = appUtils.smallClean(this.toObject());
+	return object;
+};
+
+export let gigs: Model<IGig> = mongoose.model<IGig>(config.CONSTANT.DB_MODEL_REF.GIGS, gigSchema);

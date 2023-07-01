@@ -20,16 +20,16 @@ let generateAdminToken = async function (params) {
     }
 };
 exports.generateAdminToken = generateAdminToken;
-let generateUserToken = async function (params) {
+let generateUserToken = function (params) {
     try {
-        if (params.type === "USER_SIGNUP" || params.type === "USER_LOGIN") {
-            return await Jwt.sign(params.object, params.salt, { algorithm: environment_1.SERVER.JWT_ALGO, expiresIn: environment_1.SERVER.LOGIN_TOKEN_EXPIRATION_TIME / 1000 }); // 180 days
+        if (params.type === constant_1.CONSTANT.TOKEN_TYPE.USER_SIGNUP || params.type === constant_1.CONSTANT.TOKEN_TYPE.USER_LOGIN) {
+            return Jwt.sign(params.object, environment_1.SERVER.JWT_CERT_KEY, { algorithm: environment_1.SERVER.JWT_ALGO, expiresIn: environment_1.SERVER.LOGIN_TOKEN_EXPIRATION_TIME / 1000 }); // 180 days
         }
-        else if (params.type === "FORGOT_PASSWORD") {
-            return await Jwt.sign(params.object, environment_1.SERVER.JWT_CERT_KEY, { algorithm: environment_1.SERVER.JWT_ALGO, expiresIn: "10m" }); // 10 min
+        else if (params.type === constant_1.CONSTANT.TOKEN_TYPE.FORGOT_PASSWORD) {
+            return Jwt.sign(params.object, environment_1.SERVER.JWT_CERT_KEY, { algorithm: environment_1.SERVER.JWT_ALGO, expiresIn: "10m" }); // 10 min
         }
-        else if (params.type === "VERIFY_OTP") {
-            return await Jwt.sign(params.object, environment_1.SERVER.JWT_CERT_KEY, { algorithm: environment_1.SERVER.JWT_ALGO, expiresIn: "60m" }); // 10 min
+        else if (params.type === constant_1.CONSTANT.TOKEN_TYPE.VERIFY_OTP) {
+            return Jwt.sign(params.object, environment_1.SERVER.JWT_CERT_KEY, { algorithm: environment_1.SERVER.JWT_ALGO, expiresIn: "60m" }); // 60 min
         }
     }
     catch (error) {
@@ -45,7 +45,7 @@ let verifyToken = async function (params, accountLevel) {
             case constant_1.CONSTANT.ACCOUNT_LEVEL.ADMIN:
                 return await Jwt.verify(params.accessToken, environment_1.SERVER.JWT_CERT_KEY, { algorithms: [environment_1.SERVER.JWT_ALGO] });
             case constant_1.CONSTANT.ACCOUNT_LEVEL.USER:
-                return await Jwt.verify(params.accessToken, params.salt, { algorithms: [environment_1.SERVER.JWT_ALGO] });
+                return await Jwt.verify(params.accessToken, environment_1.SERVER.JWT_CERT_KEY, { algorithms: [environment_1.SERVER.JWT_ALGO] });
         }
         return await Jwt.verify(params.accessToken, environment_1.SERVER.JWT_CERT_KEY, { algorithms: [environment_1.SERVER.JWT_ALGO] });
     }

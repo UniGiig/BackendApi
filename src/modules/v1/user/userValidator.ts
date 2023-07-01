@@ -173,18 +173,50 @@ export const changePassword = celebrate({
     }
 });
 
+export const StudentSignup = celebrate({
+    body: {
+        email: fieldsValidator.email['required'],
+        password: fieldsValidator.password['required'],
+        platform: Joi.string().valid("ios", "android")
+    }
+})
+
+export const VerifyEmailOtp = celebrate({
+    body: {
+        email: fieldsValidator.email['required'],
+        otp: fieldsValidator.otp
+    }
+})
+
+export const validateFinishStudentSignup = celebrate({
+    body: {
+		categories: Joi.array().unique()
+    }
+})
+
+export const ClientSignup = celebrate({
+    body: {
+        countryCode: fieldsValidator.countryCode["required"],
+        mobileNo: fieldsValidator.mobileNo["required"],
+        platform: Joi.string().valid("ios", "android")
+    }
+})
+
 export const VerifyOtp = celebrate({
     body: {
-        countryCode: fieldsValidator.countryCode["optional"],
-        mobileNo: fieldsValidator.mobileNo["optional"],
-        email: fieldsValidator.email["optional"],
+        countryCode: fieldsValidator.countryCode["required"],
+        mobileNo: fieldsValidator.mobileNo["required"],
         otp: fieldsValidator.otp,
-        actionType: fieldsValidator.actionType,
-        actionId: fieldsValidator.actionId,
-        deviceId: fieldsValidator.deviceId,
-        deviceToken: fieldsValidator.deviceToken
     }
 });
+
+export const validateFinishClientSignup = celebrate({
+    body: {
+        firstName: Joi.string().required(),
+        lastName: Joi.string().required(),
+        address: Joi.string().required()
+    }
+})
 
 export const commonVerifyOtp = celebrate({
     body: {
