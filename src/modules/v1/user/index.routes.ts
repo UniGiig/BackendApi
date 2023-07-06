@@ -4,6 +4,10 @@ import { handleError, sendResp } from "../../../utils/response";
 import { userController } from "./userController";
 import { auth } from "../../../middleware/AuthToken";
 import * as tokenManager from "../../../utils/tokenManager";
+import { studentApplied } from '../../../lib/NotificationManager';
+import { gigDao } from '../gig';
+import { userDao } from './userDao';
+import { MESSAGES } from './userConstant';
 export class UserRoute extends BaseRoute {
 
     public static path = '/user';
@@ -95,16 +99,47 @@ export class UserRoute extends BaseRoute {
                 }
             })
         
-        // Next stage: Login
+
         this.router.post("/student/login", 
             userValidator.StudentSignup,
+            auth.BasicAuth,
             async (req, res) => {
                 try {
-                    let result = await userController.finishClientSignup(req.body)
+                    let result = await userController.studentLogin(req.body)
                     return sendResp(res, result)
                 } catch (error) {
                     return handleError(res, error)
                 }
+            })
+
+        this.router.post("/student/setup",
+            userValidator.validateStudentSetup)
+
+        this.router.post("/push/add",
+            userValidator.validatePushKey,
+            auth.UserAuth,
+            async (req, res) => {
+                try {
+                    const key = req.body.pushKey
+                    await userDao.updateUser({isPushNotification: true, pushNotificationKey: key}, req.body.userData)
+                    sendResp(res, MESSAGES.SUCCESS.UPDATED)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
+
+        this.router.post("/qwertyuiop/testing/push", 
+            auth.UserAuth, 
+            async (req, res) => {
+                const gig = await gigDao.findOne('gigs', {_id: req.body.id}, {}, {}, {})
+                studentApplied(req.body.userData.pushNotificationKey, req.body.userData.platform, gig)
+            })
+
+        this.router.post("/qwertyuiop/testing/list", 
+            auth.BasicAuth,
+            async (req, res) => {
+                const gig = await gigDao.findLean('users', {}, {}, {})
+                studentApplied(req.body.userData.pushNotificationKey, req.body.userData.platform, gig)
             })
     }
 }

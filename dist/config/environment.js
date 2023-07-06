@@ -11,6 +11,7 @@ switch (exports.ENVIRONMENT) {
             dotenv.config({ path: ".env.development" });
         }
         else {
+            console.log('No env file found for the current enviroment');
             process.exit(1);
         }
         break;
@@ -20,6 +21,7 @@ switch (exports.ENVIRONMENT) {
             dotenv.config({ path: ".env.testing" });
         }
         else {
+            console.log('No env file found for the current enviroment');
             process.exit(1);
         }
         break;
@@ -38,6 +40,7 @@ switch (exports.ENVIRONMENT) {
             dotenv.config({ path: ".env.production" });
         }
         else {
+            console.log('No env file found for the current enviroment');
             process.exit(1);
         }
         break;
@@ -47,6 +50,7 @@ switch (exports.ENVIRONMENT) {
             dotenv.config({ path: ".env.local" });
         }
         else {
+            console.log('No env file found for the current enviroment');
             process.exit(1);
         }
     }
@@ -69,6 +73,12 @@ exports.ENC = process.env["ENC"];
 exports.BASE_URL = process.env["baseURL"];
 exports.SERVER = {
     APP_NAME: "Uni Gig",
+    APPLE_DATA: {
+        APPLE_URL: "https://api.sandbox.push.apple.com",
+        KEY_FILE: process.env["APPLE_FILE"],
+        KEY_ID: process.env["APPLE_KEY_ID"],
+        ACCOUNT: process.env["APPLE_ACCOUNT"],
+    },
     APP_URL: process.env["APP_URL"],
     TEMPLATE_PATH: process.cwd() + "/src/views/",
     UPLOAD_DIR: process.cwd(),
@@ -110,7 +120,7 @@ exports.SERVER = {
     IN_ACTIVITY_SESSION: false,
     LOGIN_TOKEN_EXPIRATION_TIME: 180 * 24 * 60 * 60 * 1000,
     API_KEY: "123456",
-    JWT_CERT_KEY: "xc32c343",
+    JWT_CERT_KEY: "xC#2c3$##$dsjdDS343",
     JWT_ALGO: "HS256",
     REDIS: {
         SERVER: "localhost",

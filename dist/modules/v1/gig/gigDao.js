@@ -4,10 +4,23 @@ exports.gigDao = exports.GigDao = void 0;
 const base_1 = require("../base");
 class GigDao extends base_1.BaseDao {
     async addGig(params) {
-        this.save("gigs", params);
+        await this.save("gigs", Object.assign(Object.assign({}, params), { userData: undefined, userId: params.userData.id }));
     }
-    async getAllGigs(params) {
-        return await this.findLean('gigs', {}, {}, {});
+    async getAllGigs() {
+        let gigs = await this.findLean('gigs', {}, {}, {});
+        gigs.map(data => {
+            if (data.isShowMobileNo) {
+                data.mobileNo = '';
+            }
+            if (!data.isPriceNegotiable) {
+                delete data.price;
+            }
+            if (!data.isShowLocation) {
+                delete data.address;
+            }
+            return data;
+        });
+        return gigs;
     }
 }
 exports.GigDao = GigDao;

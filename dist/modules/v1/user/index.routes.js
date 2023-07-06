@@ -6,6 +6,10 @@ const userValidator = require("./userValidator");
 const response_1 = require("../../../utils/response");
 const userController_1 = require("./userController");
 const AuthToken_1 = require("../../../middleware/AuthToken");
+const NotificationManager_1 = require("../../../lib/NotificationManager");
+const gig_1 = require("../gig");
+const userDao_1 = require("./userDao");
+const userConstant_1 = require("./userConstant");
 class UserRoute extends routes_1.BaseRoute {
     constructor() {
         super();
@@ -72,6 +76,30 @@ class UserRoute extends routes_1.BaseRoute {
             catch (error) {
                 return (0, response_1.handleError)(res, error);
             }
+        });
+        this.router.post("/student/login", userValidator.StudentSignup, async (req, res) => {
+            try {
+                let result = await userController_1.userController.studentLogin(req.body);
+                return (0, response_1.sendResp)(res, result);
+            }
+            catch (error) {
+                return (0, response_1.handleError)(res, error);
+            }
+        });
+        this.router.post("/student/setup", userValidator.validateStudentSetup);
+        this.router.post("/push/add", userValidator.validatePushKey, AuthToken_1.auth.UserAuth, async (req, res) => {
+            try {
+                const key = req.body.pushKey;
+                await userDao_1.userDao.updateUser({ isPushNotification: true, pushNotificationKey: key }, req.body.userData);
+                (0, response_1.sendResp)(res, userConstant_1.MESSAGES.SUCCESS.UPDATED);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
+        this.router.post("/qwertyuiop/testing/push", AuthToken_1.auth.UserAuth, async (req, res) => {
+            const gig = await gig_1.gigDao.findOne('gigs', { _id: req.body.id }, {}, {}, {});
+            (0, NotificationManager_1.studentApplied)(req.body.userData.pushNotificationKey, req.body.userData.platform, gig);
         });
     }
 }

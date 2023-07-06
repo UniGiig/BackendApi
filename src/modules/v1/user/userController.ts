@@ -35,6 +35,9 @@ export class UserController {
 
     async verifyEmailOtp(params: VerifyEmailOtp) {
         try {
+            if (params.userData.email !== params.email) {
+                return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP)
+            }
             if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
                 const result = verifyEmailOTP(params.email, Number(params.otp))
                 if (!result) {
@@ -65,12 +68,7 @@ export class UserController {
                 sendOTP(params.mobileNo, params.countryCode)
             }
             // For code simplicity, it is much easier to just add something here. 
-            const user = await userDao.save('users', {
-                ...params,
-                // Keep all params except platform
-                platform: undefined,
-                userType: UserType.client
-            })
+            const user = await userDao.clientSignup(params)
             const jwt = tokenManger.generateUserToken({
                 type: config.CONSTANT.TOKEN_TYPE.USER_SIGNUP,
                 object: {
@@ -101,8 +99,12 @@ export class UserController {
             } else if (params.otp !== Number(config.SERVER.DEFAULT_OTP)) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP)
             }
-            userDao.updateUser({  }, params.userData)
-            return userConstant.MESSAGES.SUCCESS.OTP_VERIFIED
+            const user = await userDao.updateUser({ isMobileVerified: true }, params.userData)
+            if (user.status === config.CONSTANT.STATUS.PENDING) {
+                return userConstant.MESSAGES.SUCCESS.OTP_VERIFIED({userSignup: false})
+            } else {
+                return userConstant.MESSAGES.SUCCESS.OTP_VERIFIED({userSignup: true})
+            }
         } catch (error) {
             return Promise.reject(error);
         }
@@ -114,7 +116,8 @@ export class UserController {
                 firstName: params.firstName,
                 lastName: params.lastName,
                 addresss: params.address,
-                isPushNotification: params.pushEnabled,
+                isPushNotification: !!params.pushNotificationKey,
+                pushNotificationKey: params.pushNotificationKey,
                 status: config.CONSTANT.STATUS.INACTIVE
             }, params.userData)
             return userConstant.MESSAGES.SUCCESS.UPDATED
@@ -123,11 +126,18 @@ export class UserController {
         }
     }
 
-    async StudentLogin(params: UserRequest.StudentLogin) {
+    async studentLogin(params: UserRequest.StudentLogin) {
         try {
             const user = await userDao.findUserByEmailOrMobileNo({email: params.email})
+            console.log(user);
+            if (user.status === config.CONSTANT.STATUS.PENDING) {
+                return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_CREDENTIALS)
+            }
             // Check the hash either way - time based attacks
             const hash = user ? user.password : ''
+            console.log(hash);
+            
+            
             if (await verifyHash(params.password, hash)) {
                 const token = tokenManger.generateUserToken({
                     type: config.CONSTANT.TOKEN_TYPE.USER_LOGIN,
@@ -142,7 +152,10 @@ export class UserController {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_CREDENTIALS)
             }
         } catch (error) {
-            return Promise.reject(error)
+            
+            // return Promise.reject(error)
+            // There are 2 promises that may go wrong, finding the user(account doesn't exist) or verifying the hash(corrupted data)
+            // I find it reasonable to return invalid credentials on these cases.
             return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_CREDENTIALS)
         }
     }

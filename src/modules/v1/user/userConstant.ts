@@ -130,7 +130,7 @@ export const MESSAGES = {
 			"statusCode": config.CONSTANT.HTTP_STATUS_CODE.OK,
 			"message": "Otp verified successfully.",
 			"type": "OTP_VERIFIED",
-			data
+			"data": data
 		}},
 		UPDATED: {
 			"statusCode": config.CONSTANT.HTTP_STATUS_CODE.UPDATED,

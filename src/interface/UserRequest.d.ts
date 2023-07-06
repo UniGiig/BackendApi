@@ -26,7 +26,7 @@ export declare namespace UserRequest {
 		firstName: string,
 		lastName: string,
 		address: string,
-		pushEnabled: boolean
+		pushNotificationKey?: string
 	}
 
 	interface StudentSignup {

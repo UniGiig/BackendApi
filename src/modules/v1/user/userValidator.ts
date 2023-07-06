@@ -175,7 +175,13 @@ export const changePassword = celebrate({
 
 export const StudentSignup = celebrate({
     body: {
-        email: fieldsValidator.email['required'],
+        // Same code - need to customize regex
+        email: Joi.string()
+		.trim()
+		.lowercase()
+		.email()
+		.regex(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.edu$/)
+		.required(),
         password: fieldsValidator.password['required'],
         platform: Joi.string().valid("ios", "android")
     }
@@ -214,7 +220,22 @@ export const validateFinishClientSignup = celebrate({
     body: {
         firstName: Joi.string().required(),
         lastName: Joi.string().required(),
-        address: Joi.string().required()
+        address: Joi.string().required(),
+        pushNotificationKey: Joi.string()
+    }
+})
+
+export const validateStudentSetup = celebrate({
+    body: {
+        firstName: Joi.string().required(),
+        lastName: Joi.string().required(),
+        zipcode: Joi.number().min(10 ** 5).max(10 ** 6 - 1).required()
+    }
+})
+
+export const validatePushKey = celebrate({
+    body: {
+        pushKey: Joi.string().required()
     }
 })
 

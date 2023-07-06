@@ -1,8 +1,9 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.GigRoute = void 0;
+const AuthToken_1 = require("../../../middleware/AuthToken");
 const routes_1 = require("../../../routes/routes");
-const gigValidator_1 = require("./gigValidator");
+const gigValidator = require("./gigValidator");
 const response_1 = require("../../../utils/response");
 const gigController_1 = require("./gigController");
 class GigRoute extends routes_1.BaseRoute {
@@ -12,23 +13,21 @@ class GigRoute extends routes_1.BaseRoute {
     }
     static get router() {
         if (!GigRoute.instance) {
-            GigRoute.instance = new GigRoute;
+            GigRoute.instance = new GigRoute();
         }
         return GigRoute.instance.router;
     }
     init() {
-        this.router.get("/", 
-        // validateGetGigs,
-        async (req, res) => {
+        this.router.get("/", AuthToken_1.auth.UserAuth, async (req, res) => {
             try {
-                const docs = await gigController_1.gigController.getGigs(res.body);
+                const docs = await gigController_1.gigController.getGigs(req.body);
                 (0, response_1.sendResp)(res, docs);
             }
             catch (error) {
                 (0, response_1.handleError)(res, error);
             }
         });
-        this.router.post("/", gigValidator_1.validatePostGig, async (req, res) => {
+        this.router.post("/", gigValidator.validatePostGigRequired, AuthToken_1.auth.UserAuth, async (req, res) => {
             try {
                 const newDoc = await gigController_1.gigController.postGig(req.body);
                 (0, response_1.sendResp)(res, newDoc);

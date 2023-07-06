@@ -1,6 +1,5 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-console.log('c');
 exports.CONSTANT = exports.VALIDATION_CRITERIA = void 0;
 exports.VALIDATION_CRITERIA = {
     FIRST_NAME_MIN_LENGTH: 3,
@@ -118,7 +117,8 @@ exports.CONSTANT = {
         ADMIN: "admins",
         USERS: "users",
         GIGS: "gigs",
-        LOGIN_HISTORY: "login_history"
+        LOGIN_HISTORY: "login_history",
+        CATEGORIES: "categories",
     },
     DEVICE_TYPE: {
         IOS: 1,

@@ -7,6 +7,7 @@ const TwilioManager_1 = require("../../../lib/TwilioManager");
 const userDao_1 = require("./userDao");
 const tokenManger = require("../../../utils/tokenManager");
 const userModel_1 = require("./userModel");
+const utils_1 = require("../../../utils");
 class UserController {
     async studentSignup(params) {
         try {
@@ -21,7 +22,7 @@ class UserController {
                     accountLevel: userModel_1.UserType.student,
                     platform: params.platform
                 },
-                salt: config.SERVER.PEPPER
+                salt: config.SERVER.JWT_CERT_KEY
             });
             return userConstant.MESSAGES.SUCCESS.SIGNUP({
                 token: jwt
@@ -33,6 +34,9 @@ class UserController {
     }
     async verifyEmailOtp(params) {
         try {
+            if (params.userData.email !== params.email) {
+                return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
+            }
             if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
                 const result = (0, TwilioManager_1.verifyEmailOTP)(params.email, Number(params.otp));
                 if (!result) {
@@ -51,7 +55,8 @@ class UserController {
     }
     async finishStudentSignup(params) {
         try {
-            // await userDao.finishStudentSignup(params, )
+            await userDao_1.userDao.finishStudentSignup(params);
+            return userConstant.MESSAGES.SUCCESS.UPDATED;
         }
         catch (error) {
             return Promise.reject(error);
@@ -62,8 +67,20 @@ class UserController {
             if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
                 (0, TwilioManager_1.sendOTP)(params.mobileNo, params.countryCode);
             }
-            console.log('txt');
-            return userConstant.MESSAGES.SUCCESS.OTP_SENT;
+            // For code simplicity, it is much easier to just add something here. 
+            const user = await userDao_1.userDao.clientSignup(params);
+            const jwt = tokenManger.generateUserToken({
+                type: config.CONSTANT.TOKEN_TYPE.USER_SIGNUP,
+                object: {
+                    _id: user.id,
+                    accountLevel: userModel_1.UserType.student,
+                    platform: params.platform
+                },
+                salt: config.SERVER.JWT_CERT_KEY
+            });
+            return userConstant.MESSAGES.SUCCESS.SIGNUP({
+                token: jwt
+            });
         }
         catch (err) {
             return Promise.reject(err);
@@ -83,7 +100,13 @@ class UserController {
             else if (params.otp !== Number(config.SERVER.DEFAULT_OTP)) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
-            return userConstant.MESSAGES.SUCCESS.OTP_VERIFIED;
+            const user = await userDao_1.userDao.updateUser({ isMobileVerified: true }, params.userData);
+            if (user.status === config.CONSTANT.STATUS.PENDING) {
+                return userConstant.MESSAGES.SUCCESS.OTP_VERIFIED({ userSignup: false });
+            }
+            else {
+                return userConstant.MESSAGES.SUCCESS.OTP_VERIFIED({ userSignup: true });
+            }
         }
         catch (error) {
             return Promise.reject(error);
@@ -92,10 +115,47 @@ class UserController {
     ;
     async finishClientSignup(params) {
         try {
-            // await userDao.finishClientSignup(params, )
+            await userDao_1.userDao.updateUser({
+                firstName: params.firstName,
+                lastName: params.lastName,
+                addresss: params.address,
+                isPushNotification: !!params.pushNotificationKey,
+                pushNotificationKey: params.pushNotificationKey,
+                status: config.CONSTANT.STATUS.INACTIVE
+            }, params.userData);
+            return userConstant.MESSAGES.SUCCESS.UPDATED;
         }
         catch (error) {
             return Promise.reject(error);
+        }
+    }
+    async studentLogin(params) {
+        try {
+            const user = await userDao_1.userDao.findUserByEmailOrMobileNo({ email: params.email });
+            if (user.status === config.CONSTANT.STATUS.PENDING) {
+                return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_CREDENTIALS);
+            }
+            // Check the hash either way - time based attacks
+            const hash = user ? user.password : '';
+            if (await (0, utils_1.verifyHash)(params.password, hash)) {
+                const token = tokenManger.generateUserToken({
+                    type: config.CONSTANT.TOKEN_TYPE.USER_LOGIN,
+                    object: {
+                        _id: user.id,
+                        accountLevel: userModel_1.UserType.student,
+                        platform: params.platform
+                    }
+                });
+                return userConstant.MESSAGES.SUCCESS.LOGIN({ token });
+            }
+            else {
+                return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_CREDENTIALS);
+            }
+        }
+        catch (error) {
+            return Promise.reject(error);
+            // Kept her for future usage
+            return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_CREDENTIALS);
         }
     }
 }

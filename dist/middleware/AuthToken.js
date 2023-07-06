@@ -32,7 +32,7 @@ class AuthToken {
                 return (0, response_1.sendResp)(res, { message: message_constant_1.MESSAGES.ERROR.INVALID_SESSION_TOKEN });
             }
             let jwtPayload = await tokenManager.decodeToken({ accessToken });
-            let tokenData = await tokenManager.verifyToken({ "accessToken": accessToken, "salt": jwtPayload.payload.salt }, config_1.CONSTANT.ACCOUNT_LEVEL.USER);
+            let tokenData = await tokenManager.verifyToken({ "accessToken": accessToken }, config_1.CONSTANT.ACCOUNT_LEVEL.USER);
             let userData = await adminUserDao_1.adminUserDao.getAdminById({ "userId": tokenData.userId });
             if (!userData) {
                 throw customException.userNotFoundException();
@@ -77,7 +77,7 @@ class AuthToken {
                 return (0, response_1.sendResp)(res, message_constant_1.MESSAGES.ERROR.INVALID_SESSION_TOKEN);
             }
             let jwtPayload = await tokenManager.decodeToken({ accessToken });
-            let tokenData = await tokenManager.verifyToken({ "accessToken": accessToken, "salt": jwtPayload.payload.salt }, config_1.CONSTANT.ACCOUNT_LEVEL.USER);
+            let tokenData = await tokenManager.verifyToken({ "accessToken": accessToken }, config_1.CONSTANT.ACCOUNT_LEVEL.USER);
             // let isValid = await this.apiKeyFunction(request.headers.api_key);
             // if (!isValid) {
             //     return ({ isValid: false, credentials: { accessToken: accessToken, tokenData: {} } });

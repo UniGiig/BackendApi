@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.nowTimeInMillisecond = exports.currentDate = exports.toFixedAmount = exports.userLoginResponse = exports.generatePassword = exports.isTimeExpired = exports.generateRandomString = exports.timeConversion = exports.validateLatLong = exports.basicAuthFunction = exports.makeBaseAuth = exports.stringifyNumber = exports.deleteFiles = exports.getDynamicName = exports.excelFilter = exports.convertStringDateToTimestamp = exports.convertTimestampToLocalDate = exports.convertTimestampToUnixDate = exports.convertTimestampToDate = exports.captalizeFirstLetter = exports.convertMillisToEndOfTheDay = exports.clean = exports.smallClean = exports.isValidMobileNumber = exports.stringReplace = exports.stringToBoolean = exports.isValidEmail = exports.getRandomOtp = exports.tinyUrl = exports.decodeBase64 = exports.encodeToBase64 = exports.CryptDataMD5 = exports.convertRegExpToString = exports.convertStringToRegExp = exports.calculateAge = exports.convertISODateToTimestamp = exports.failActionFunction = exports.toObjectId = exports.encryptHashPassword = exports.genRandomString = exports.buildToken = exports.unsetInsertObject = exports.setInsertObject = exports.verifyEmailFormat = exports.formatedTimeWithZoneSync = exports.formatedDateTimeWithZoneSync = exports.formatedDateWithZoneSync = exports.formatedTimeDateWithZoneSync = exports.financialYearWithCustomDate = exports.getCurrentFinancialYear = void 0;
-exports.formatDateForCSV = exports.dateOfBeforeOneWeek = exports.dateOfPreviousWeek = exports.previousDate = exports.nextDate = exports.currentTimeInMillisecond = void 0;
+exports.currentDate = exports.toFixedAmount = exports.userLoginResponse = exports.generatePassword = exports.isTimeExpired = exports.generateRandomString = exports.timeConversion = exports.validateLatLong = exports.basicAuthFunction = exports.makeBaseAuth = exports.stringifyNumber = exports.deleteFiles = exports.getDynamicName = exports.excelFilter = exports.convertStringDateToTimestamp = exports.convertTimestampToLocalDate = exports.convertTimestampToUnixDate = exports.convertTimestampToDate = exports.captalizeFirstLetter = exports.convertMillisToEndOfTheDay = exports.clean = exports.smallClean = exports.isValidMobileNumber = exports.stringReplace = exports.stringToBoolean = exports.isValidEmail = exports.getRandomOtp = exports.tinyUrl = exports.decodeBase64 = exports.encodeToBase64 = exports.CryptDataMD5 = exports.convertRegExpToString = exports.convertStringToRegExp = exports.calculateAge = exports.convertISODateToTimestamp = exports.failActionFunction = exports.toObjectId = exports.verifyHash = exports.encryptHashPassword = exports.genRandomString = exports.buildToken = exports.unsetInsertObject = exports.setInsertObject = exports.verifyEmailFormat = exports.formatedTimeWithZoneSync = exports.formatedDateTimeWithZoneSync = exports.formatedDateWithZoneSync = exports.formatedTimeDateWithZoneSync = exports.financialYearWithCustomDate = exports.getCurrentFinancialYear = void 0;
+exports.formatDateForCSV = exports.dateOfBeforeOneWeek = exports.dateOfPreviousWeek = exports.previousDate = exports.nextDate = exports.currentTimeInMillisecond = exports.nowTimeInMillisecond = void 0;
 const _ = require("lodash");
 // import * as atob from "atob";
 // import * as bcrypt from "bcrypt";
@@ -17,6 +17,7 @@ const randomstring = require("randomstring");
 const path = require("path");
 const TinyURL = require("tinyurl");
 const validator = require("validator");
+const environment_1 = require("../config/environment");
 const constant_1 = require("../config/constant");
 const TAG = "uni-gig-uploads";
 let verifyEmailFormat = function (value) {
@@ -100,7 +101,7 @@ let genRandomString = function (length) {
         .slice(0, length); /** return required number of characters */
 };
 exports.genRandomString = genRandomString;
-let encryptHashPassword = async function (password, pepper) {
+let encryptHashPassword = async function (password) {
     // return bcrypt.hashSync(password, salt);
     // let hash = crypto.createHmac("sha512", salt); /** Hashing algorithm sha512 */
     // hash.update(password);
@@ -110,7 +111,7 @@ let encryptHashPassword = async function (password, pepper) {
         // With the tradeoff of making the hash easier to find, it is a lot more secure.
         return await argon2.hash(password, {
             type: argon2.argon2id,
-            secret: Buffer.from(pepper)
+            secret: Buffer.from(environment_1.SERVER.PEPPER)
         });
     }
     catch (error) {
@@ -118,6 +119,19 @@ let encryptHashPassword = async function (password, pepper) {
     }
 };
 exports.encryptHashPassword = encryptHashPassword;
+let verifyHash = async function (password, hash) {
+    try {
+        const correct = await argon2.verify(hash, password, {
+            type: argon2.argon2id,
+            secret: Buffer.from(environment_1.SERVER.PEPPER)
+        });
+        return correct;
+    }
+    catch (error) {
+        return Promise.reject(error);
+    }
+};
+exports.verifyHash = verifyHash;
 let toObjectId = function (_id) {
     return new mongoose.Types.ObjectId(_id);
 };

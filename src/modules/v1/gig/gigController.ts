@@ -4,8 +4,11 @@ import { MESSAGES } from "./gigConstant";
 import { CONSTANT, SERVER } from "../../../config";
 
 export class GigController {
-    async getGigs() {
+    async getGigs(params) {
         try {
+            if (!(params.userData.status != CONSTANT.STATUS.ACTIVE)) {
+                return Promise.reject(MESSAGES.ERROR.AUTH)
+            }
             return await gigDao.getAllGigs()
         } catch (error) {
             return Promise.reject(error)

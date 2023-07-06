@@ -10,6 +10,12 @@ exports.MESSAGES = {
             type: "POST_GIG"
         }
     },
-    ERROR: {}
+    ERROR: {
+        AUTH: {
+            statusCode: config_1.CONSTANT.HTTP_STATUS_CODE.BAD_REQUEST,
+            message: "Invalid account",
+            type: "AUTHENTICATION"
+        }
+    }
 };
 //# sourceMappingURL=gigConstant.js.map

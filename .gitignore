@@ -3,3 +3,4 @@ coverage
 .env.local
 .env.staging
 .env.production
+service-account-key.json

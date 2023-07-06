@@ -3,7 +3,11 @@ import { BaseDao } from "../base";
 
 export class GigDao extends BaseDao {
     async addGig (params: GigRequest.PostGig) {
-        await this.save("gigs", params)
+        await this.save("gigs", {
+            ...params,
+            userData: undefined,
+            userId: params.userData.id
+        })
     }
 
     async getAllGigs () {

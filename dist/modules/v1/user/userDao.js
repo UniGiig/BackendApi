@@ -4,7 +4,9 @@ exports.userDao = exports.UserDao = void 0;
 const BaseDao_1 = require("../base/BaseDao");
 const config = require("../../../config");
 const mongoose = require("mongoose");
+const appUtils = require("../../../utils/appUtils");
 const userModel_1 = require("./userModel");
+const userConstant_1 = require("./userConstant");
 class UserDao extends BaseDao_1.BaseDao {
     constructor() {
         super(...arguments);
@@ -284,7 +286,7 @@ class UserDao extends BaseDao_1.BaseDao {
      */
     async findUserById(params) {
         let query = {};
-        query._id = params.userId;
+        query._id = params._id;
         query.status = { "$ne": config.CONSTANT.STATUS.DELETED };
         // let projection = { updatedAt: 0 };
         let projection = {};
@@ -382,39 +384,58 @@ class UserDao extends BaseDao_1.BaseDao {
         return await this.updateOne("users", query, params, {});
     }
     async updateUser(update, userData) {
-        this.update('users', { _id: userData._id }, update, {});
+        return await this.update('users', { _id: userData._id }, update, {});
     }
     async clientSignup(params) {
+        const existingUser = await this.findOne('users', {
+            mobileNo: params.mobileNo,
+            countryCode: params.countryCode,
+            fullMobileNo: params.countryCode + params.mobileNo,
+            userType: userModel_1.UserType.client
+        }, {}, {}, {});
+        if (existingUser) {
+            return existingUser;
+        }
         return await this.save("users", {
             countryCode: params.countryCode,
             mobileNo: params.mobileNo,
             fullMobileNo: params.countryCode + params.mobileNo,
             userType: userModel_1.UserType.client,
-            isMobileVerified: true
+            isMobileVerified: false
         });
-    }
-    async finishClientSignup(params, userId) {
-        let query = {};
-        query._id = userId;
-        return await this.updateOne("users", query, {
-            categories: params.categories
-        }, {});
     }
     async studentSignup(params) {
+        const hash = await appUtils.encryptHashPassword(params.password);
         return await this.save("users", {
             email: params.email,
-            userType: userModel_1.UserType.student
+            userType: userModel_1.UserType.student,
+            password: hash
         });
     }
-    /**
-     * @function signup
-     */
-    async finishStudentSignup(params, userId) {
-        // let query: any = {};
-        // query._id = userId;
-        // return await this.updateOne("users", query, {
-        // 	categories: params.categories
-        // }, {});
+    async finishStudentSignup(params) {
+        try {
+            let query = {};
+            query._id = params.userData._id;
+            let categories = params.categories;
+            categories.map(async (element) => {
+                let item = await this.findOne('categories', { title: element }, {}, {}, {});
+                if (!item) {
+                    item = Promise.reject(userConstant_1.MESSAGES.ERROR.INVALID_CATEGORY);
+                }
+                else {
+                    item = item.id;
+                }
+                return item;
+            });
+            categories = await Promise.all(categories);
+            return await this.updateOne("users", query, {
+                services: categories,
+                status: config.CONSTANT.STATUS.INACTIVE
+            }, {});
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
     }
     /**
      * @function checkSocialId

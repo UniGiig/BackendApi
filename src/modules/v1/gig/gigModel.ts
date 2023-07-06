@@ -7,6 +7,7 @@ import { Model } from "mongoose";
 import * as appUtils from "../../../utils/appUtils";
 import * as config from "../../../config/index";
 import { UserRequest } from "../../../interface";
+import { IUser } from "../models";
 // import { Elasticsearch } from "../../../lib/elasticsearch";
 
 // let elasticSearch = new Elasticsearch();
@@ -19,6 +20,7 @@ export enum Status {
 
 export interface IGig extends mongoose.Document {
 	_id: string;
+	userId: string;
 
 	title: string;
 	description: string;
@@ -37,7 +39,7 @@ export interface IGig extends mongoose.Document {
 	dateTime: Date
     isDateTimeFlexible: boolean;
 
-	appliedUsers: number;
+	appliedUsers: IUser[];
 	viewedUsers: number;
 	
 	status: Status;
@@ -47,6 +49,7 @@ export interface IGig extends mongoose.Document {
 
 const gigSchema = new Schema({
 	_id: { type: mongoose.Schema.Types.ObjectId, required: true, auto: true },
+	userId: { type: mongoose.Schema.Types.ObjectId, required: true },
 
 	title: { type: String, required: true},
 	description: { type: String, required: true, default: ''},

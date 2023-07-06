@@ -39,8 +39,9 @@ export interface IUser extends mongoose.Document {
 	isEmailVerified: boolean;
 
 	userType: UserType
-	zipcode?: Number;
-	isPushNotification?: boolean;
+	zipcode?: number;
+	isPushNotification: boolean;
+	pushNotificationKey?: string;
 	profilePicture?: string;
 
 	services: Array<mongoose.Schema.Types.ObjectId>;
@@ -69,6 +70,7 @@ const userSchema = new Schema({
 	userType: Number,
 	zipcode: Number,
 	isPushNotification: {type: Boolean, default: false},
+	pushNotificationKey: String,
 	profilePicture: String,
 
 	facebookId: { type: String, trim: true, index: true },

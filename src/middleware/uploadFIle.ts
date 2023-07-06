@@ -26,7 +26,7 @@ export class UploadFile {
             // Remember, the middleware will call it's next function
             // so we can inject our controller manually as the next()
         
-            if (!req.file) return res.json({ error: "ErrorMessages.invalidFiletype" })
+            if (!req.body.file) return res.json({ error: "ErrorMessages.invalidFiletype" })
             next()
           })
       next();
