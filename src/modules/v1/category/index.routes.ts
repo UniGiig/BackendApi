@@ -1,7 +1,7 @@
 import { handleError, sendResp } from "../../../utils/response";
 import { auth } from "../../../middleware/AuthToken";
 import { BaseRoute } from "../../../routes/routes";
-import { categoryDao } from "./categoryDao";
+import { categoryController } from "./categoryController";
 
 export class CategoryRoute extends BaseRoute {
     public static path = '/category';
@@ -25,7 +25,7 @@ export class CategoryRoute extends BaseRoute {
             auth.BasicAuth,
             async (req, res) => {
                 try {
-                    const data = await categoryDao.findLean('categories', {}, {}, {})
+                    const data = await categoryController.getAllCategories(req.body)
                     sendResp(res, data)
                 } catch (error) {
                     handleError(res, error)

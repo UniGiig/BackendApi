@@ -8,7 +8,8 @@ let Schema = mongoose.Schema;
 let loginHistorySchema = new Schema({
     userId: {
         type: mongoose.Schema.Types.ObjectId,
-        required: true
+        required: true,
+        ref: constant_1.CONSTANT.DB_MODEL_REF.USERS
     },
     salt: { type: String },
     isLogin: { type: Boolean, default: false },

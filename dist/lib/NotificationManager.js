@@ -26,7 +26,7 @@ const authorizationToken = () => jwt.sign({
 async function studentApplied(token, platform, gig) {
     const body = {
         title: "Student applied for your gig",
-        body: `You now have ${gig.appliedUsers.length} students applied for ${gig.title}`
+        body: `You now have ${gig.appliedUsers} students applied for ${gig.title}`
     };
     if (platform == 'android') {
         const message = {

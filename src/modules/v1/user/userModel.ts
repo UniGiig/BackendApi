@@ -48,7 +48,7 @@ export interface IUser extends mongoose.Document {
 
 	aboutYourSelf: String
 	jobsCompleted: mongoose.Schema.Types.ObjectId[]
-	jobsApplied: mongoose.Schema.Types.ObjectId[],
+	jobsApplied: number,
 
 	status: string;
 }
@@ -84,7 +84,7 @@ const userSchema = new Schema({
 
 	aboutYourSelf: {type: String, default: ''},
 	jobsCompleted: {type: Array<mongoose.Schema.Types.ObjectId>, default: []},
-	jobsApplied: {type: Array<mongoose.Schema.Types.ObjectId>, default: []},
+	jobsApplied: {type: Number, default: 0},
 
 	status: {
 		type: String,

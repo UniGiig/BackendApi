@@ -16,11 +16,12 @@ function _validateNumber(countryCode, mobileNo) {
         return Promise.reject(message_constant_1.MESSAGES.ERROR.INVALID_MOBILE_NUMBER);
     }
 }
-function sendEmailOTP(email) {
+function sendEmailOTP(email, android) {
     client.verify.v2.services(config.SERVER.TWILIO.TWILIO_NUMBER)
         .verifications.create({
         to: email,
-        channel: 'email'
+        channel: 'email',
+        appHash: (android && config.CONSTANT.APP_HASH)
     });
 }
 exports.sendEmailOTP = sendEmailOTP;
@@ -34,12 +35,13 @@ async function verifyEmailOTP(email, otp) {
     return (result.status == 'approved');
 }
 exports.verifyEmailOTP = verifyEmailOTP;
-function sendOTP(phoneNumber, countryCode) {
+function sendOTP(phoneNumber, countryCode, android) {
     _validateNumber(countryCode, phoneNumber);
     client.verify.v2.services(config.SERVER.TWILIO.TWILIO_NUMBER)
         .verifications.create({
         to: '+' + countryCode + phoneNumber,
-        channel: 'sms'
+        channel: 'sms',
+        appHash: (android && config.CONSTANT.APP_HASH)
     });
 }
 exports.sendOTP = sendOTP;

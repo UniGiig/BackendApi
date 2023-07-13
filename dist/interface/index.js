@@ -20,4 +20,7 @@ __exportStar(require("./UserRequest"), exports);
 __exportStar(require("./adminRequest"), exports);
 __exportStar(require("./LoginHistoryRequest"), exports);
 __exportStar(require("./GigRequest"), exports);
+__exportStar(require("./CategoryRequest"), exports);
+__exportStar(require("./SavedGigRequest"), exports);
+__exportStar(require("./StudentGigRequest"), exports);
 //# sourceMappingURL=index.js.map

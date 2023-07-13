@@ -14,6 +14,7 @@ exports.validatePostGigRequired = (0, celebrate_1.celebrate)({
         isShowLocation: celebrate_1.Joi.boolean().required(),
         comment: celebrate_1.Joi.string(),
         dateTime: celebrate_1.Joi.string().required(),
+        endDateTime: celebrate_1.Joi.string().required(),
         isDateTimeFlexible: celebrate_1.Joi.boolean().required(),
     }
 });

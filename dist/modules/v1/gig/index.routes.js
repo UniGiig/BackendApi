@@ -6,6 +6,8 @@ const routes_1 = require("../../../routes/routes");
 const gigValidator = require("./gigValidator");
 const response_1 = require("../../../utils/response");
 const gigController_1 = require("./gigController");
+const userAccess_1 = require("../../../middleware/userAccess");
+const models_1 = require("../models");
 class GigRoute extends routes_1.BaseRoute {
     constructor() {
         super();
@@ -18,7 +20,7 @@ class GigRoute extends routes_1.BaseRoute {
         return GigRoute.instance.router;
     }
     init() {
-        this.router.get("/", AuthToken_1.auth.UserAuth, async (req, res) => {
+        this.router.get("/", AuthToken_1.auth.UserAuth, userAccess_1.userAccess.userType(models_1.UserType.student), async (req, res) => {
             try {
                 const docs = await gigController_1.gigController.getGigs(req.body);
                 (0, response_1.sendResp)(res, docs);
@@ -27,7 +29,7 @@ class GigRoute extends routes_1.BaseRoute {
                 (0, response_1.handleError)(res, error);
             }
         });
-        this.router.post("/", gigValidator.validatePostGigRequired, AuthToken_1.auth.UserAuth, async (req, res) => {
+        this.router.post("/", gigValidator.validatePostGigRequired, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.userType(models_1.UserType.client), async (req, res) => {
             try {
                 const newDoc = await gigController_1.gigController.postGig(req.body);
                 (0, response_1.sendResp)(res, newDoc);

@@ -17,6 +17,7 @@ export const validatePostGigRequired = celebrate({
         comment: Joi.string(),
 
         dateTime: Joi.string().required(),
+        endDateTime: Joi.string().required(),
         isDateTimeFlexible: Joi.boolean().required(),
     }
 })

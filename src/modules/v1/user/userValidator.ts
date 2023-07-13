@@ -183,7 +183,7 @@ export const StudentSignup = celebrate({
 		.regex(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.edu$/)
 		.required(),
         password: fieldsValidator.password['required'],
-        platform: Joi.string().valid("ios", "android")
+        platform: Joi.string().valid("ios", "android").required()
     }
 })
 

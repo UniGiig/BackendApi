@@ -38,7 +38,7 @@ const userSchema = new Schema({
     services: { type: (Array), default: [] },
     aboutYourSelf: { type: String, default: '' },
     jobsCompleted: { type: (Array), default: [] },
-    jobsApplied: { type: (Array), default: [] },
+    jobsApplied: { type: Number, default: 0 },
     status: {
         type: String,
         enum: [

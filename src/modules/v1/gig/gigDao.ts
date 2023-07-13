@@ -1,4 +1,4 @@
-import { GigRequest } from "src/interface/GigRequest";
+import { GigRequest } from "../../../interface/GigRequest";
 import { BaseDao } from "../base";
 
 export class GigDao extends BaseDao {
@@ -6,11 +6,11 @@ export class GigDao extends BaseDao {
         await this.save("gigs", {
             ...params,
             userData: undefined,
-            userId: params.userData.id
+            userId: params.userData._id
         })
     }
 
-    async getAllGigs () {
+    async studentHome () {
         let gigs = await this.findLean('gigs', {}, {}, {})
         gigs.map(data => {
             if (data.isShowMobileNo) {

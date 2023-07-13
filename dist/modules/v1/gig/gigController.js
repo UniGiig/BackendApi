@@ -10,7 +10,7 @@ class GigController {
             if (!(params.userData.status != config_1.CONSTANT.STATUS.ACTIVE)) {
                 return Promise.reject(gigConstant_1.MESSAGES.ERROR.AUTH);
             }
-            return await gigDao_1.gigDao.getAllGigs();
+            return await gigDao_1.gigDao.studentHome();
         }
         catch (error) {
             return Promise.reject(error);

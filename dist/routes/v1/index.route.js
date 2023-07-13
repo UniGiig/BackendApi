@@ -6,6 +6,7 @@ const response_1 = require("../../utils/response");
 const index_routes_1 = require("../../modules/v1/adminUser/index.routes");
 const index_routes_2 = require("../../modules/v1/user/index.routes");
 const index_routes_3 = require("../../modules/v1/gig/index.routes");
+const studentGig_1 = require("../../modules/v1/studentGig");
 class ApiRoutes extends routes_1.BaseRoute {
     constructor() {
         super();
@@ -22,6 +23,7 @@ class ApiRoutes extends routes_1.BaseRoute {
         this.router.use(index_routes_1.AdminUserRoute.path, index_routes_1.AdminUserRoute.router);
         this.router.use(index_routes_2.UserRoute.path, index_routes_2.UserRoute.router);
         this.router.use(index_routes_3.GigRoute.path, index_routes_3.GigRoute.router);
+        this.router.use(studentGig_1.StudentGigRoute.path, studentGig_1.StudentGigRoute.router);
         this.router.use(function (err, req, res, next) {
             try {
                 return (0, response_1.handleError)(res, err);

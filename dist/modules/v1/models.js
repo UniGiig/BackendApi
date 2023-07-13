@@ -19,4 +19,6 @@ __exportStar(require("./loginHistory/loginHistoryModel"), exports);
 __exportStar(require("./user/userModel"), exports);
 __exportStar(require("./gig/gigModel"), exports);
 __exportStar(require("./category/categoryModel"), exports);
+__exportStar(require("./savedGig/savedGigModel"), exports);
+__exportStar(require("./studentGig/studentGigModel"), exports);
 //# sourceMappingURL=models.js.map

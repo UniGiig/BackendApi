@@ -1,4 +1,4 @@
-import { IUser } from 'src/modules/v1/models';
+import { IUser } from '../modules/v1/models';
 import { CONSTANT } from '../config'
 
 export declare interface Device extends UserId {

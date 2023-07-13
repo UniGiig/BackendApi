@@ -3,6 +3,9 @@ import { BaseRoute } from "../../../routes/routes";
 import * as gigValidator from "./gigValidator";
 import { handleError, sendResp } from "../../../utils/response";
 import { gigController } from "./gigController";
+import { userAccess } from "../../../middleware/userAccess";
+import { CONSTANT } from "../../../config";
+import { UserType } from "../models";
 
 export class GigRoute extends BaseRoute {
 
@@ -24,6 +27,7 @@ export class GigRoute extends BaseRoute {
     private init() {
         this.router.get("/",
             auth.UserAuth,
+            userAccess.userType(UserType.student),
             async (req, res) => {
                 try {
                     const docs = await gigController.getGigs(req.body)
@@ -36,6 +40,7 @@ export class GigRoute extends BaseRoute {
         this.router.post("/",
             gigValidator.validatePostGigRequired,
             auth.UserAuth,
+            userAccess.userType(UserType.client),
             async (req, res) => {
                 try {
                     const newDoc = await gigController.postGig(req.body)

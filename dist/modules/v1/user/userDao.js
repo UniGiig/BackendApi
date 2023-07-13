@@ -197,8 +197,8 @@ class UserDao extends BaseDao_1.BaseDao {
         query._id = params.userId;
         query.status = { "$ne": config.CONSTANT.STATUS.DELETED };
         let projection = { updatedAt: 0, action: 0, hash: 0, salt: 0, otp: 0, otpCreated: 0 };
-        let options = { lean: true };
-        return await this.findOne("users", query, projection, options, {});
+        let options = {};
+        return await this.findOneLean("users", query, projection, options);
     }
     /**
      * @function findUserByEmailOrMobileNo

@@ -13,7 +13,7 @@ class UserController {
         try {
             const user = await userDao_1.userDao.studentSignup(params);
             if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-                (0, TwilioManager_1.sendEmailOTP)(params.email);
+                (0, TwilioManager_1.sendEmailOTP)(params.email, params.platform === 'android');
             }
             const jwt = tokenManger.generateUserToken({
                 type: config.CONSTANT.TOKEN_TYPE.USER_SIGNUP,
@@ -65,7 +65,7 @@ class UserController {
     async clientSignup(params) {
         try {
             if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-                (0, TwilioManager_1.sendOTP)(params.mobileNo, params.countryCode);
+                (0, TwilioManager_1.sendOTP)(params.mobileNo, params.countryCode, params.platform === 'android');
             }
             // For code simplicity, it is much easier to just add something here. 
             const user = await userDao_1.userDao.clientSignup(params);
@@ -121,7 +121,7 @@ class UserController {
                 addresss: params.address,
                 isPushNotification: !!params.pushNotificationKey,
                 pushNotificationKey: params.pushNotificationKey,
-                status: config.CONSTANT.STATUS.INACTIVE
+                status: config.CONSTANT.STATUS.ACTIVE
             }, params.userData);
             return userConstant.MESSAGES.SUCCESS.UPDATED;
         }
@@ -132,16 +132,18 @@ class UserController {
     async studentLogin(params) {
         try {
             const user = await userDao_1.userDao.findUserByEmailOrMobileNo({ email: params.email });
+            console.log(user);
             if (user.status === config.CONSTANT.STATUS.PENDING) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_CREDENTIALS);
             }
             // Check the hash either way - time based attacks
-            const hash = user ? user.password : '';
+            const hash = (user && user.password) ? user.password : '';
+            console.log(hash);
             if (await (0, utils_1.verifyHash)(params.password, hash)) {
                 const token = tokenManger.generateUserToken({
                     type: config.CONSTANT.TOKEN_TYPE.USER_LOGIN,
                     object: {
-                        _id: user.id,
+                        _id: user._id,
                         accountLevel: userModel_1.UserType.student,
                         platform: params.platform
                     }
@@ -153,9 +155,19 @@ class UserController {
             }
         }
         catch (error) {
-            return Promise.reject(error);
-            // Kept her for future usage
+            // return Promise.reject(error)
+            // There are 2 promises that may go wrong, finding the user(account doesn't exist) or verifying the hash(corrupted data)
+            // I find it reasonable to return invalid credentials on these cases.
             return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_CREDENTIALS);
+        }
+    }
+    async addPushKey(params) {
+        try {
+            await userDao_1.userDao.updateUser({ isPushNotification: true, pushNotificationKey: params.key }, params.userData);
+            return userConstant.MESSAGES.SUCCESS.UPDATED;
+        }
+        catch (error) {
+            return Promise.reject(error);
         }
     }
 }

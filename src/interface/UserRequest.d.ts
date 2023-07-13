@@ -1,4 +1,4 @@
-import { UserType } from "src/modules/v1/models";
+import { UserType } from "../modules/v1/models";
 import { Device, TokenData, UserData, UserId } from "./Shared";
 export declare namespace UserRequest {
 
@@ -43,6 +43,10 @@ export declare namespace UserRequest {
 		email: string,
 		password: string
 		platform: 'ios' | 'android'
+	}
+
+	interface AddPushKey extends UserData {
+		pushKey: string
 	}
 
 	declare interface UserSetting extends TokenData {

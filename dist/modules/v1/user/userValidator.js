@@ -163,7 +163,7 @@ exports.StudentSignup = (0, celebrate_1.celebrate)({
             .regex(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.edu$/)
             .required(),
         password: utils_1.fieldsValidator.password['required'],
-        platform: celebrate_1.Joi.string().valid("ios", "android")
+        platform: celebrate_1.Joi.string().valid("ios", "android").required()
     }
 });
 exports.VerifyEmailOtp = (0, celebrate_1.celebrate)({

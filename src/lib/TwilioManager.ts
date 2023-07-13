@@ -15,11 +15,12 @@ function _validateNumber(countryCode, mobileNo) {
 	}
 }
 
-export function sendEmailOTP(email: string) {
+export function sendEmailOTP(email: string, android: boolean) {
     client.verify.v2.services(config.SERVER.TWILIO.TWILIO_NUMBER)
         .verifications.create({
             to: email,
-            channel: 'email'
+            channel: 'email',
+            appHash: (android && config.CONSTANT.APP_HASH)
         })
 }
 
@@ -33,12 +34,13 @@ export async function verifyEmailOTP(email: string, otp: number) {
     return (result.status == 'approved')
 }
 
-export function sendOTP(phoneNumber: string, countryCode: string) {
+export function sendOTP(phoneNumber: string, countryCode: string, android: boolean) {
     _validateNumber(countryCode, phoneNumber)
     client.verify.v2.services(config.SERVER.TWILIO.TWILIO_NUMBER)
         .verifications.create({
             to: '+' + countryCode + phoneNumber,
-            channel: 'sms'
+            channel: 'sms',
+            appHash: (android && config.CONSTANT.APP_HASH)
         })
 }
 

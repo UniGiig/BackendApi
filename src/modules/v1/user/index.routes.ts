@@ -120,26 +120,36 @@ export class UserRoute extends BaseRoute {
             auth.UserAuth,
             async (req, res) => {
                 try {
-                    const key = req.body.pushKey
-                    await userDao.updateUser({isPushNotification: true, pushNotificationKey: key}, req.body.userData)
-                    sendResp(res, MESSAGES.SUCCESS.UPDATED)
+                    const result = await userController.addPushKey(req.body)
+                    sendResp(res, result)
                 } catch (error) {
                     handleError(res, error)
                 }
             })
 
+        // These routes are just for testing. I feel like there is no harm in keeping it for now. 
+        // In future use, this would go to admin with validation, a user controller file, and a request type.
         this.router.post("/qwertyuiop/testing/push", 
             auth.UserAuth, 
             async (req, res) => {
-                const gig = await gigDao.findOne('gigs', {_id: req.body.id}, {}, {}, {})
-                studentApplied(req.body.userData.pushNotificationKey, req.body.userData.platform, gig)
+                try {
+                    const gig = await gigDao.findOneLean('gigs', {_id: req.body.id}, {}, {})
+                    studentApplied(req.body.userData.pushNotificationKey, req.body.userData.platform, gig)
+                    sendResp(res, {})
+                } catch (error) {
+                    handleError(res, error)
+                }
             })
 
         this.router.post("/qwertyuiop/testing/list", 
             auth.BasicAuth,
             async (req, res) => {
-                const gig = await gigDao.findLean('users', {}, {}, {})
-                studentApplied(req.body.userData.pushNotificationKey, req.body.userData.platform, gig)
+                try {
+                    const users = await userDao.findLean('users', {}, {}, {})
+                    sendResp(res, users)
+                } catch (error) {
+                    handleError(res, error)
+                }
             })
     }
 }

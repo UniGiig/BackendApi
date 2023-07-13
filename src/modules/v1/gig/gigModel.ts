@@ -15,6 +15,7 @@ let Schema = mongoose.Schema;
 
 export enum Status {
 	Scheduled="scheduled",
+	Pending="pending",
 	Past="past"
 }
 
@@ -39,7 +40,7 @@ export interface IGig extends mongoose.Document {
 	dateTime: Date
     isDateTimeFlexible: boolean;
 
-	appliedUsers: IUser[];
+	appliedUsers: number;
 	viewedUsers: number;
 	
 	status: Status;
@@ -49,10 +50,10 @@ export interface IGig extends mongoose.Document {
 
 const gigSchema = new Schema({
 	_id: { type: mongoose.Schema.Types.ObjectId, required: true, auto: true },
-	userId: { type: mongoose.Schema.Types.ObjectId, required: true },
+	userId: { type: mongoose.Schema.Types.ObjectId, required: true, ref: config.CONSTANT.DB_MODEL_REF.USERS },
 
 	title: { type: String, required: true},
-	description: { type: String, required: true, default: ''},
+	description: { type: String, required: false, default: ''},
 	category: { type: String, required: true},
 
 	address: { type: String, required: true},

@@ -11,13 +11,14 @@ let Schema = mongoose.Schema;
 var Status;
 (function (Status) {
     Status["Scheduled"] = "scheduled";
+    Status["Pending"] = "pending";
     Status["Past"] = "past";
 })(Status = exports.Status || (exports.Status = {}));
 const gigSchema = new Schema({
     _id: { type: mongoose.Schema.Types.ObjectId, required: true, auto: true },
-    userId: { type: mongoose.Schema.Types.ObjectId, required: true },
+    userId: { type: mongoose.Schema.Types.ObjectId, required: true, ref: config.CONSTANT.DB_MODEL_REF.USERS },
     title: { type: String, required: true },
-    description: { type: String, required: true, default: '' },
+    description: { type: String, required: false, default: '' },
     category: { type: String, required: true },
     address: { type: String, required: true },
     price: { type: Number, required: true },

@@ -1,7 +1,6 @@
 "use strict";
 
 import * as mongoose from "mongoose";
-import { Model } from "mongoose";
 import * as appUtils from "../../../utils/appUtils";
 import * as config from "../../../config";
 
@@ -111,4 +110,4 @@ adminSchema.methods.toJSON = function () {
 };
 
 // Export admin
-export let admins: Model<IAdmin> = mongoose.model<IAdmin>(config.CONSTANT.DB_MODEL_REF.ADMIN, adminSchema);
+export let admins: mongoose.Model<IAdmin> = mongoose.model<IAdmin>(config.CONSTANT.DB_MODEL_REF.ADMIN, adminSchema);

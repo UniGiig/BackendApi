@@ -1,0 +1,27 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.studentGigs = void 0;
+// import * as bcrypt from "bcrypt";
+const mongoose = require("mongoose");
+const appUtils = require("../../../utils/appUtils");
+const config = require("../../../config/index");
+const models_1 = require("../models");
+let Schema = mongoose.Schema;
+const studentGigSchema = new Schema({
+    _id: { type: mongoose.Schema.Types.ObjectId, required: true, auto: true },
+    userId: { type: mongoose.Schema.Types.ObjectId, required: true, index: true, ref: config.CONSTANT.DB_MODEL_REF.USERS },
+    gigId: { type: mongoose.Schema.Types.ObjectId, required: true, index: true, ref: config.CONSTANT.DB_MODEL_REF.GIGS },
+    status: { type: String, required: true, default: models_1.Status.Pending }
+}, {
+    versionKey: false,
+    timestamps: true
+});
+studentGigSchema.set("toObject", {
+    virtuals: true
+});
+studentGigSchema.methods.toJSON = function () {
+    let object = appUtils.smallClean(this.toObject());
+    return object;
+};
+exports.studentGigs = mongoose.model(config.CONSTANT.DB_MODEL_REF.STUDENT_GIGS, studentGigSchema);
+//# sourceMappingURL=studentGigModel.js.map

@@ -25,8 +25,9 @@ export class UploadFile {
         return upload.single('excelsheet')(req, res, () => {
             // Remember, the middleware will call it's next function
             // so we can inject our controller manually as the next()
-        
-            if (!req.body.file) return res.json({ error: "ErrorMessages.invalidFiletype" })
+
+            // @ts-ignore
+            if (!req.file) return res.json({ error: "ErrorMessages.invalidFiletype" })
             next()
           })
       next();
