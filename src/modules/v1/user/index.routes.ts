@@ -8,6 +8,9 @@ import { studentApplied } from '../../../lib/NotificationManager';
 import { gigDao } from '../gig';
 import { userDao } from './userDao';
 import { MESSAGES } from './userConstant';
+import { userAccess } from 'src/middleware/userAccess';
+import { UserType } from './userModel';
+import { CONSTANT } from 'src/config';
 export class UserRoute extends BaseRoute {
 
     public static path = '/user';
@@ -113,7 +116,46 @@ export class UserRoute extends BaseRoute {
             })
 
         this.router.post("/student/setup",
-            userValidator.validateStudentSetup)
+            userValidator.validateStudentSetup,
+            auth.UserAuth,
+            userAccess.userType(UserType.student),
+            userAccess.allowList(CONSTANT.STATUS.INACTIVE), 
+            async (req, res) => {
+                try {
+                    const result = userController.studentSetup(req.body)
+                    sendResp(res, result)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
+
+        this.router.post("/student/setup/otp",
+            userValidator.validateStudentSetupOtp,
+            auth.UserAuth,
+            userAccess.userType(UserType.student),
+            userAccess.allowList(CONSTANT.STATUS.INACTIVE), 
+            async (req, res) => {
+                try {
+                    const result = userController.studentSetup(req.body)
+                    sendResp(res, result)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
+
+        this.router.post("/student/setup/finish",
+            userValidator.validateStudentSetupFinish,
+            auth.UserAuth,
+            userAccess.userType(UserType.student),
+            userAccess.allowList(CONSTANT.STATUS.INACTIVE), 
+            async (req, res) => {
+                try {
+                    const result = userController.studentSetup(req.body)
+                    sendResp(res, result)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
 
         this.router.post("/push/add",
             userValidator.validatePushKey,

@@ -160,6 +160,60 @@ export class UserController {
         }
     }
 
+    async studentSetup (params: UserRequest.StudentSetup) {
+        try {
+            if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
+                sendOTP(params.mobileNo, params.countryCode, params.userData.platform === 'android')
+            }
+
+            await userDao.updateUser({
+                firstName: params.firstName,
+                lastName: params.lastName,
+
+                countryCode: params.countryCode,
+                mobileNo: params.mobileNo,
+                zipcode: params.zipcode
+            }, params.userData)
+            return userConstant.MESSAGES.SUCCESS.UPDATED
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
+    async studentSetupOtp (params: UserRequest.StudentSetupOtp) {
+        try {
+            if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
+                const result = verifyOTP(params.mobileNo, params.countryCode, Number(params.otp))
+                if (!result) {
+                    return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
+                }
+            } else if (params.otp !== Number(config.SERVER.DEFAULT_OTP)) {
+                return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP)
+            }
+            await userDao.updateUser({
+                isMobileVerified: true,
+                mobileNo: params.mobileNo,
+                countryCode: params.countryCode,
+                fullMobileNo: params.countryCode + params.mobileNo
+            }, params.userData)
+            return userConstant.MESSAGES.SUCCESS.OTP_VERIFIED({})
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
+    async studentSetupFinish (params: UserRequest.StudentSetupFinish) {
+        try {
+            await userDao.updateUser({
+                aboutYourSelf: params.about,
+                status: config.CONSTANT.STATUS.ACTIVE
+            }, params.userData)
+            return userConstant.MESSAGES.SUCCESS.UPDATED
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
     async addPushKey(params) {
         try {
             await userDao.updateUser({isPushNotification: true, pushNotificationKey: params.key}, params.userData)
