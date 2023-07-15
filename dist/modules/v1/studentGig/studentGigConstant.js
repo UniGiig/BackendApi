@@ -1,0 +1,28 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.MESSAGES = void 0;
+const config_1 = require("../../../config");
+exports.MESSAGES = {
+    SUCCESS: {
+        STUDENT_APPLIED: {
+            statusCode: config_1.CONSTANT.HTTP_STATUS_CODE.UPDATED,
+            message: "User successfully applied",
+            type: "STUDENT_APPLIED"
+        }
+    },
+    ERROR: {
+        STUDENT_ALREADY_APPLIED: {
+            // It isn't price, but they still mismatched user data, so it's the same status code.
+            statusCode: config_1.CONSTANT.HTTP_STATUS_CODE.PRICE_MISMATCHED,
+            message: "User has already applied",
+            type: "STUDENT_ALREADY_APPLIED"
+        },
+        NO_SUCH_ITEM_EXISTS: {
+            // It isn't price, but they still mismatched user data, so it's the same status code.
+            statusCode: config_1.CONSTANT.HTTP_STATUS_CODE.NO_CONTENT,
+            message: "No such item exists",
+            type: "NO_SUCH_ITEM_EXISTS"
+        }
+    }
+};
+//# sourceMappingURL=studentGigConstant.js.map
