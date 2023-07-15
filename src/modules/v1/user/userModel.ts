@@ -39,15 +39,16 @@ export interface IUser extends mongoose.Document {
 	isEmailVerified: boolean;
 
 	userType: UserType
-	zipcode?: Number;
-	isPushNotification?: boolean;
+	zipcode?: number;
+	isPushNotification: boolean;
+	pushNotificationKey?: string;
 	profilePicture?: string;
 
 	services: Array<mongoose.Schema.Types.ObjectId>;
 
 	aboutYourSelf: String
 	jobsCompleted: mongoose.Schema.Types.ObjectId[]
-	jobsApplied: mongoose.Schema.Types.ObjectId[],
+	jobsApplied: number,
 
 	status: string;
 }
@@ -69,6 +70,7 @@ const userSchema = new Schema({
 	userType: Number,
 	zipcode: Number,
 	isPushNotification: {type: Boolean, default: false},
+	pushNotificationKey: String,
 	profilePicture: String,
 
 	facebookId: { type: String, trim: true, index: true },
@@ -82,7 +84,7 @@ const userSchema = new Schema({
 
 	aboutYourSelf: {type: String, default: ''},
 	jobsCompleted: {type: Array<mongoose.Schema.Types.ObjectId>, default: []},
-	jobsApplied: {type: Array<mongoose.Schema.Types.ObjectId>, default: []},
+	jobsApplied: {type: Number, default: 0},
 
 	status: {
 		type: String,

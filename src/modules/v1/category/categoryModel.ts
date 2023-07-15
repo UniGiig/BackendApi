@@ -18,9 +18,9 @@ export interface ICategory extends mongoose.Document {
 }
 
 const categorySchema = new Schema({
-	_id: { type: mongoose.Schema.Types.ObjectId, required: true, auto: true },
+    _id: { type: mongoose.Schema.Types.ObjectId, required: true, auto: true },
 
-	photoURL: String,
+    photoURL: String,
     title: {type: String, unique: true},
     description: {type: String, default: null},
 

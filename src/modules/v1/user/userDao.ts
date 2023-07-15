@@ -19,9 +19,9 @@ export class UserDao extends BaseDao {
 
 		let projection = { updatedAt: 0, action: 0, hash: 0, salt: 0, otp:0, otpCreated: 0 };
 
-		let options = { lean: true };
+		let options = {};
 
-		return await this.findOne("users", query, projection, options, {});
+		return await this.findOneLean("users", query, projection, options);
 	}
 
 
@@ -252,16 +252,27 @@ export class UserDao extends BaseDao {
 	}
 
 	async updateUser (update: object, userData: AuthParams) {
-		this.update('users', {_id: userData._id}, update, {})
+		return await this.update('users', {_id: userData._id}, update, {})
 	}
 
-	async clientSignup(params: VerifyOtp): Promise<IUser> {
+	async clientSignup(params: UserRequest.ClientSignup): Promise<IUser> {
+		const existingUser = await this.findOne('users', {
+			mobileNo: params.mobileNo,
+			countryCode: params.countryCode,
+			fullMobileNo: params.countryCode + params.mobileNo,
+			userType: UserType.client
+		}, {}, {}, {})
+		
+		if (existingUser) {
+			return existingUser
+		}
+
 		return await this.save("users", { 
 			countryCode: params.countryCode,
 			mobileNo: params.mobileNo,
 			fullMobileNo: params.countryCode + params.mobileNo,
 			userType: UserType.client,
-			isMobileVerified: true
+			isMobileVerified: false
 		});
 	}
 
