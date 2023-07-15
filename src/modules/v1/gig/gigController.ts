@@ -1,12 +1,17 @@
-import { GigRequest } from "src/interface/GigRequest";
+import { GigRequest } from "../../../interface/GigRequest";
 import { gigDao } from "./gigDao";
 import { MESSAGES } from "./gigConstant";
 import { CONSTANT, SERVER } from "../../../config";
+import { studentGigDao } from "../studentGig";
+import { Status } from "./gigModel";
 
 export class GigController {
-    async getGigs() {
+    async getGigs(params) {
         try {
-            return await gigDao.getAllGigs()
+            if (!(params.userData.status != CONSTANT.STATUS.ACTIVE)) {
+                return Promise.reject(MESSAGES.ERROR.AUTH)
+            }
+            return await gigDao.studentHome()
         } catch (error) {
             return Promise.reject(error)
         }

@@ -4,6 +4,12 @@ import { Algorithm } from "@types/jsonwebtoken";
 export declare interface Server {
     APP_NAME: string;
     APP_URL: string | null;
+    APPLE_DATA: {
+        APPLE_URL: string,
+        KEY_FILE: string,
+        KEY_ID: string,
+        ACCOUNT: string,
+    };
     TEMPLATE_PATH: string;
     UPLOAD_DIR: string;
 	PUBLIC_DIR: string;

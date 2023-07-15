@@ -14,6 +14,7 @@ export const VALIDATION_CRITERIA = {
 
 export const CONSTANT = {
     APP_NAME: "UniGig App",
+    APP_HASH: undefined,
     LIMIT: 10,
     MAX_LIMIT: 100,
     MAX_CHILDS: 4,
@@ -117,6 +118,8 @@ export const CONSTANT = {
         GIGS: "gigs",
         LOGIN_HISTORY: "login_history",
         CATEGORIES: "categories",
+        SAVED_GIGS: "savedGigs",
+        STUDENT_GIGS: "studentGigs"
     },
     DEVICE_TYPE: {
         IOS: 1,

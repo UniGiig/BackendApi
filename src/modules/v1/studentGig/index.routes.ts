@@ -1,0 +1,55 @@
+import { auth } from "../../../middleware/AuthToken";
+import { BaseRoute } from "../../../routes/routes";
+import * as studentGigValidator from "./studentGigValidator";
+import { handleError, sendResp } from "../../../utils/response";
+import { studentGigController } from "./studentGigController";
+import { userAccess } from "../../../middleware/userAccess";
+import { UserType } from "../models";
+
+export class StudentGigRoute extends BaseRoute {
+
+    public static path = '/studentGig'
+    public static instance: StudentGigRoute;
+
+    private constructor() {
+        super()
+        this.init()
+    }
+
+    static get router() {
+        if (!StudentGigRoute.instance) {
+            StudentGigRoute.instance = new StudentGigRoute()
+        }
+        return StudentGigRoute.instance.router
+    }
+
+    private init() {
+        this.router.get("/applicants", 
+            studentGigValidator.validateGetApplicants,
+            auth.UserAuth,
+            userAccess.activeUserType(UserType.client),
+            async (req, res) => {
+                try {
+                    const result = await studentGigController.getApplicants(req.query, req.body.userData)
+                    sendResp(res, result)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            }
+        )
+
+        this.router.post("/apply", 
+            studentGigValidator.validateApply,
+            auth.UserAuth,
+            userAccess.activeUserType(UserType.student),
+            async (req, res) => {
+                try {
+                    const result = await studentGigController.applyToGig(req.body)
+                    sendResp(res, result)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            }
+        )
+    }
+}

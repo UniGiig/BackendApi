@@ -17,6 +17,11 @@ export declare namespace GigRequest {
         comment?: string;
 
         dateTime: Date
+        endDateTime: Date
         isDateTimeFlexible: boolean
+    }
+
+    interface ApplyGig extends UserData {
+        gigId: string
     }
 }

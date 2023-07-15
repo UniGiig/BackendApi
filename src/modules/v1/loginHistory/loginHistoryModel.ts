@@ -25,7 +25,8 @@ export interface ILoginHistory extends mongoose.Document {
 let loginHistorySchema = new Schema({
 	userId: {
 		type: mongoose.Schema.Types.ObjectId,
-		required: true
+		required: true,
+		ref: CONSTANT.DB_MODEL_REF.USERS
 	},
 	salt: { type: String }, // combination of userId.timestamp.deviceId
 	isLogin: { type: Boolean, default: false },
