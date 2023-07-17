@@ -2,7 +2,7 @@
 
 /// <reference path="Model.d.ts"/>
 import * as _ from "lodash";
-import mongoose, { QueryOptions } from "mongoose";
+import mongoose, { Model, QueryOptions } from "mongoose";
 
 import * as models from "../models";
 import { ModelNames } from "../../../interface/Model";
@@ -12,7 +12,7 @@ export class BaseDao {
 
 	async save(model: ModelNames, data: any): Promise<any> {
 		try {
-			let ModelName: any = models[model];
+			let ModelName: Model<any> = models[model];
 			return await new ModelName(data).save();
 		} catch (error) {
 			return Promise.reject(error);
@@ -21,7 +21,7 @@ export class BaseDao {
 
 	async find(model: ModelNames, query: any, projection: any, options: QueryOptions, sort, paginate, populateQuery: any) {
 		try {
-			let ModelName: any = models[model];
+			let ModelName: Model<any> = models[model];
 			if (!_.isEmpty(sort) && !_.isEmpty(paginate) && _.isEmpty(populateQuery)) { // sorting with pagination
 				return await ModelName.find(query, projection, options).skip((paginate.pageNo - 1) * paginate.limit).limit(paginate.limit).sort(sort);
 			} else if (_.isEmpty(sort) && !_.isEmpty(paginate) && _.isEmpty(populateQuery)) { // pagination
@@ -40,7 +40,7 @@ export class BaseDao {
 
 	async findLean(model: ModelNames, query: any, projection: any, options: QueryOptions) {
 		try {
-			let ModelName: any = models[model];
+			let ModelName: Model<any> = models[model];
 
 			return await ModelName.find(query, projection, options).lean();
 		} catch (error) {

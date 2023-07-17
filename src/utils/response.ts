@@ -45,7 +45,7 @@ export const sendHTMLResp = (res: Response, body: string) => {
  * @param res 
  * @param err 
  */
-export const handleError = (res: any, err: any) => {
+export const handleError = (res: Response<any, Record<string, any>>, err: any) => {
     console.log(err);
     const time = Date.now() - res.locals.startTime;
     try {

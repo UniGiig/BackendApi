@@ -1,11 +1,9 @@
 import * as config from "../../../config";
 import * as userConstant from "./userConstant";
-import * as _ from "lodash";
-import { UserRequest, VerifyOtp, CreateOtp, CreateEmailOtp, VerifyEmailOtp} from "../../../interface";
+import { UserRequest, VerifyOtp, VerifyEmailOtp} from "../../../interface";
 import { sendEmailOTP, sendOTP, verifyEmailOTP, verifyOTP } from "../../../lib/TwilioManager";
 import { userDao } from "./userDao";
 import * as tokenManger from '../../../utils/tokenManager'
-import * as crypto from 'crypto'
 import { UserType } from "./userModel";
 import { verifyHash } from "../../../utils";
 
@@ -39,7 +37,7 @@ export class UserController {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP)
             }
             if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-                const result = verifyEmailOTP(params.email, Number(params.otp))
+                const result = await verifyEmailOTP(params.email, Number(params.otp))
                 if (!result) {
                     return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
                 }
@@ -92,7 +90,7 @@ export class UserController {
     async verifyOtp (params: VerifyOtp) {
         try {
             if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-                const result = verifyOTP(params.mobileNo, params.countryCode, Number(params.otp))
+                const result = await verifyOTP(params.mobileNo, params.countryCode, Number(params.otp))
                 if (!result) {
                     return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
                 }
@@ -134,7 +132,7 @@ export class UserController {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_CREDENTIALS)
             }
             // Check the hash either way - time based attacks
-            const hash = (user && user.password) ? user.password : ''
+            const hash = (user?.password) ? user.password : ''
             console.log(hash);
             
             
@@ -183,7 +181,7 @@ export class UserController {
     async studentSetupOtp (params: UserRequest.StudentSetupOtp) {
         try {
             if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-                const result = verifyOTP(params.mobileNo, params.countryCode, Number(params.otp))
+                const result = await verifyOTP(params.mobileNo, params.countryCode, Number(params.otp))
                 if (!result) {
                     return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
                 }

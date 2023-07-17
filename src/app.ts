@@ -8,13 +8,12 @@ import * as cookieParser from "cookie-parser";
 import * as expressSession from "express-session";
 import { Request, Response, NextFunction } from "express";
 
-import { mongoDb } from "./config"
+import { mongoDb, CONSTANT } from "./config"
 import { ApiRoutes } from "./routes/v1/index.route";
 
 //import { SocketMain } from "./socket/main";
 
 import * as path from "path";
-import { CONSTANT } from "./config";
 //var docs = require("express-mongoose-docs");
 
 class App {

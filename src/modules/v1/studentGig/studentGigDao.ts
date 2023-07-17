@@ -1,14 +1,12 @@
 import { AuthParams } from "../../../interface";
 import { StudentGigRequest } from "../../../interface/StudentGigRequest";
 import { BaseDao } from "../base";
-import { gigDao } from "../gig";
-import { Status } from "../models";
-import { userDao } from "../user";
+import { GigStatus } from "../models";
 import { MESSAGES } from "./studentGigConstant";
 
 export class StudentGigDao extends BaseDao {
     async getApplicants(params, userData: AuthParams) {
-        const gig = await gigDao.findOne('gigs', {_id: params.gigId}, {}, {}, {})
+        const gig = await this.findOne('gigs', {_id: params.gigId}, {}, {}, {})
         if (gig.userId !== userData.id) {
             return Promise.reject(MESSAGES.ERROR.NO_SUCH_ITEM_EXISTS)
         }
@@ -23,7 +21,7 @@ export class StudentGigDao extends BaseDao {
             const data = {
                 gigId: params.gigId,
                 userId: params.userData,
-                status: Status.Pending
+                status: GigStatus.Pending
             }
             const currentApplication = await this.findOne('studentGigs', {
                 gigId: params.gigId,
@@ -33,8 +31,8 @@ export class StudentGigDao extends BaseDao {
                 return Promise.reject(MESSAGES.ERROR.STUDENT_ALREADY_APPLIED)
             }
             await this.save('studentGigs', data)
-            await userDao.findOneAndUpdate('users', { _id: params.userData.id }, {$inc: {'jobsApplied': 1}}, {})
-            await gigDao.findOneAndUpdate('gigs', { _id: params.gigId }, {$inc : {'appliedUsers' : 1}}, {})
+            await this.findOneAndUpdate('users', { _id: params.userData.id }, {$inc: {'jobsApplied': 1}}, {})
+            await this.findOneAndUpdate('gigs', { _id: params.gigId }, {$inc : {'appliedUsers' : 1}}, {})
         } catch (error) {
             return Promise.reject(error)
         }

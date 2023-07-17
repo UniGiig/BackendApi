@@ -13,9 +13,9 @@ let customException = new CustomException();
 export let generateAdminToken = async function (params) {
 	try {
 		if (params.type === "CREATE_ADMIN" || params.type === "FORGOT_PASSWORD") {
-			return await Jwt.sign(params.object, SERVER.JWT_CERT_KEY, { algorithm: SERVER.JWT_ALGO, expiresIn: "10m" }); // 10 min
+			return Jwt.sign(params.object, SERVER.JWT_CERT_KEY, { algorithm: SERVER.JWT_ALGO, expiresIn: "10m" }); // 10 min
 		} else if (params.type === "ADMIN_LOGIN") {
-			return await Jwt.sign(params.object, SERVER.JWT_CERT_KEY, { algorithm: SERVER.JWT_ALGO, expiresIn: SERVER.LOGIN_TOKEN_EXPIRATION_TIME / 1000 }); // 180 days (in secs)
+			return Jwt.sign(params.object, SERVER.JWT_CERT_KEY, { algorithm: SERVER.JWT_ALGO, expiresIn: SERVER.LOGIN_TOKEN_EXPIRATION_TIME / 1000 }); // 180 days (in secs)
 		}
 	} catch (error) {
 		throw customException.tokenGenerateException(error);
@@ -38,6 +38,8 @@ export let generateUserToken = function (params: GenerateUserToken): String {
 
 export let verifyToken = async function (params: { accessToken: string }, accountLevel: string): Promise<any> {
 	try {
+		// This code all does the same thing. We don't need this extra switch statement
+		/*
 		switch (accountLevel) {
 			case "common":
 				return await Jwt.verify(params.accessToken, SERVER.JWT_CERT_KEY, { algorithms: [SERVER.JWT_ALGO] });
@@ -46,6 +48,7 @@ export let verifyToken = async function (params: { accessToken: string }, accoun
 			case CONSTANT.ACCOUNT_LEVEL.USER:
 				return await Jwt.verify(params.accessToken, SERVER.JWT_CERT_KEY, { algorithms: [SERVER.JWT_ALGO] });
 		}
+		// */
 		return await Jwt.verify(params.accessToken, SERVER.JWT_CERT_KEY, { algorithms: [SERVER.JWT_ALGO] });
 	} catch (error) {
 		console.log("verifyToken=======================>", error);
@@ -55,7 +58,7 @@ export let verifyToken = async function (params: { accessToken: string }, accoun
 
 export let decodeToken = async function (params): Promise<any> {
 	try {
-		let jwtPayload = await Jwt.decode(params.accessToken, { complete: true });
+		let jwtPayload = Jwt.decode(params.accessToken, { complete: true });
 		if (!jwtPayload) {
 			throw customException.invalidTokenException();
 		} else {
