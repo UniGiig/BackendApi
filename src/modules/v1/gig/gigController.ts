@@ -2,8 +2,7 @@ import { GigRequest } from "../../../interface/GigRequest";
 import { gigDao } from "./gigDao";
 import { MESSAGES } from "./gigConstant";
 import { CONSTANT, SERVER } from "../../../config";
-import { studentGigDao } from "../studentGig";
-import { Status } from "./gigModel";
+import { GigStatus } from "./gigModel";
 
 export class GigController {
     async getGigs(params) {
@@ -24,6 +23,15 @@ export class GigController {
             }
             await gigDao.addGig(params)
             return MESSAGES.SUCCESS.POST_GIG
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
+    async hireApplicant(params: GigRequest.HireApplicant) {
+        try {
+            await gigDao.hireApplicants(params)
+            return MESSAGES.SUCCESS.HIRED
         } catch (error) {
             return Promise.reject(error)
         }

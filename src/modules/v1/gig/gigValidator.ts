@@ -25,3 +25,10 @@ export const validatePostGigRequired = celebrate({
 // export const validateGetGigs = celebrate({
 
 // })
+
+export const validateHireApplicant = celebrate({
+    body: {
+        gigId: Joi.string().required(),
+        applicantId: Joi.string().required()
+    }
+})

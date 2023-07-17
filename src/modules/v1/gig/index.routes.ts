@@ -50,5 +50,16 @@ export class GigRoute extends BaseRoute {
                 }
             }
         )
+
+        this.router.post("/hire",
+        gigValidator.validateHireApplicant,
+        userAccess.activeUserType(UserType.client),
+        async (req, res) => {
+            try {
+                sendResp(res, {})
+            } catch (error) {
+                handleError(res, error)
+            }
+        })
     }
 }
