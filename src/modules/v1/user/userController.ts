@@ -98,7 +98,7 @@ export class UserController {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP)
             }
             const user = await userDao.updateUser({ isMobileVerified: true }, params.userData)
-            if (user.status === config.CONSTANT.STATUS.PENDING) {
+            if (user.status === config.CONSTANT.STATUS.ACTIVE) {
                 return userConstant.MESSAGES.SUCCESS.OTP_VERIFIED({userSignup: false})
             } else {
                 return userConstant.MESSAGES.SUCCESS.OTP_VERIFIED({userSignup: true})
@@ -128,7 +128,7 @@ export class UserController {
         try {
             const user = await userDao.findUserByEmailOrMobileNo({email: params.email})
             console.log(user);
-            if (user.status === config.CONSTANT.STATUS.PENDING) {
+            if (user.status === config.CONSTANT.STATUS.PENDING || user.status === config.CONSTANT.STATUS.DELETED) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_CREDENTIALS)
             }
             // Check the hash either way - time based attacks
@@ -160,6 +160,11 @@ export class UserController {
 
     async studentSetup (params: UserRequest.StudentSetup) {
         try {
+            // Moving the user access check to here. 
+            // The code is designed to hit this API with inactive users, so custom messaging is required.
+            if (params.userData.status !== config.CONSTANT.STATUS.INACTIVE) {
+                return userConstant.MESSAGES.ERROR.MOBILE_NO_ALREADY_EXIST
+            }
             if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
                 sendOTP(params.mobileNo, params.countryCode, params.userData.platform === 'android')
             }
@@ -172,6 +177,7 @@ export class UserController {
                 mobileNo: params.mobileNo,
                 zipcode: params.zipcode
             }, params.userData)
+
             return userConstant.MESSAGES.SUCCESS.UPDATED
         } catch (error) {
             return Promise.reject(error)

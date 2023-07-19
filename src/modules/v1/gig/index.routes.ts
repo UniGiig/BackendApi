@@ -52,8 +52,9 @@ export class GigRoute extends BaseRoute {
         )
 
         this.router.post("/hire",
-        gigValidator.validateHireApplicant,
-        userAccess.activeUserType(UserType.client),
+            gigValidator.validateHireApplicant,
+            auth.UserAuth,
+            userAccess.activeUserType(UserType.client),
         async (req, res) => {
             try {
                 sendResp(res, {})

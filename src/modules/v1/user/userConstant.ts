@@ -45,7 +45,7 @@ export const MESSAGES = {
 		},
 		MOBILE_NO_ALREADY_EXIST: {
 			"statusCode": config.CONSTANT.HTTP_STATUS_CODE.BAD_REQUEST,
-			"message": "User with this mobile number is already registered.",
+			"message": "User with this mobile number is already fully registered.",
 			"type": "MOBILE_NO_ALREADY_EXIST"
 		},
 		MOBILE_NO_NOT_REGISTERED: {

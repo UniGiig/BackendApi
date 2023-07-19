@@ -1,6 +1,6 @@
 import { auth } from "../../../middleware/AuthToken";
 import { BaseRoute } from "../../../routes/routes";
-import * as gigValidator from "./savedGigValidator";
+import * as savedGigValidator from "./savedGigValidator";
 import { handleError, sendResp } from "../../../utils/response";
 import { savedGigController } from "./savedGigController";
 import { userAccess } from "../../../middleware/userAccess";
@@ -25,5 +25,18 @@ export class SavedGigRoute extends BaseRoute {
     }
 
     private init() {
+        this.router.post("/save", 
+            savedGigValidator.validateSaveGig,
+            auth.UserAuth,
+            userAccess.allowList(CONSTANT.STATUS.ACTIVE),
+            async (req, res) => {
+                try {
+                    const result = savedGigController.saveGig(req.body)
+                    sendResp(res, result)
+                } catch (error) {
+                    return handleError(res, error)
+                }
+            }
+        )
     }
 }

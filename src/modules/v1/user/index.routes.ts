@@ -3,14 +3,12 @@ import * as userValidator from "./userValidator";
 import { handleError, sendResp } from "../../../utils/response";
 import { userController } from "./userController";
 import { auth } from "../../../middleware/AuthToken";
-import * as tokenManager from "../../../utils/tokenManager";
 import { studentApplied } from '../../../lib/NotificationManager';
 import { gigDao } from '../gig';
 import { userDao } from './userDao';
-import { MESSAGES } from './userConstant';
-import { userAccess } from 'src/middleware/userAccess';
+import { userAccess } from '../../../middleware/userAccess';
 import { UserType } from './userModel';
-import { CONSTANT } from 'src/config';
+import { CONSTANT } from '../../../config';
 export class UserRoute extends BaseRoute {
 
     public static path = '/user';
@@ -119,7 +117,6 @@ export class UserRoute extends BaseRoute {
             userValidator.validateStudentSetup,
             auth.UserAuth,
             userAccess.userType(UserType.student),
-            userAccess.allowList(CONSTANT.STATUS.INACTIVE), 
             async (req, res) => {
                 try {
                     const result = userController.studentSetup(req.body)

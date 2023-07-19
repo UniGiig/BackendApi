@@ -252,7 +252,7 @@ export class UserDao extends BaseDao {
 	}
 
 	async updateUser (update: object, userData: AuthParams) {
-		return await this.update('users', {_id: userData._id}, update, {})
+		return await this.updateOne('users', {_id: userData._id}, update, {})
 	}
 
 	async clientSignup(params: UserRequest.ClientSignup): Promise<IUser> {
@@ -277,6 +277,13 @@ export class UserDao extends BaseDao {
 	}
 
 	async studentSignup(params: UserRequest.StudentSignup): Promise<mongoose.Document<any, any, any>> {
+		const existingUser = await this.findOne('users', {
+			email: params.email
+		}, {}, {}, {})
+		if (existingUser) {
+			return Promise.reject(MESSAGES.ERROR.EMAIL_ALREADY_EXIST)
+		}
+
 		const hash = await appUtils.encryptHashPassword(params.password)
 		return await this.save("users", { 
 			email: params.email, 
@@ -290,8 +297,8 @@ export class UserDao extends BaseDao {
 			let query: any = {};
 			query._id = params.userData._id;
 
-			let categories = params.categories;
-			categories.map(async element => {
+			let categories: string[] = params.categories;
+			const promiseCategories: Promise<string>[] = categories.map(async element => {
 				let item = await this.findOne('categories', {title: element}, {}, {}, {})
 				if (!item) {
 					item = Promise.reject(MESSAGES.ERROR.INVALID_CATEGORY)
@@ -301,7 +308,7 @@ export class UserDao extends BaseDao {
 				return item
 			})
 
-			categories = await Promise.all(categories)
+			categories = await Promise.all(promiseCategories)
 
 			return await this.updateOne("users", query, {
 				services: categories,
