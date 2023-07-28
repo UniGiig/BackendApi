@@ -12,11 +12,29 @@ export class GigDao extends BaseDao {
         })
     }
 
-    async studentHome () {
-        let gigs = await this.findLean('gigs', {}, {}, {})
+    async getGigs (params) {
+        let gigs;
+        if (params.id) {
+            gigs = await this.findOne('gigs', {_id: params.id}, {}, {}, '')
+            console.log(gigs)
+            if (gigs.userId && typeof gigs.userId !== 'string') {
+                const user = gigs.userId
+                console.log(gigs)
+                delete gigs.userId
+                console.log(user)
+                gigs.userData = {
+                    id: user._id,
+                    name: user.firstName
+                }
+            }
+            gigs = Array(gigs)
+        } else {
+            gigs = await this.findLean('gigs', {}, {}, {})
+        }
+        
         gigs.map(data => {
             if (data.isShowMobileNo) {
-                data.mobileNo = ''
+                delete data.mobileNo
             }
             if (!data.isPriceNegotiable) {
                 delete data.price
@@ -27,6 +45,10 @@ export class GigDao extends BaseDao {
             return data
         });
         return gigs
+    }
+
+    async getMyGigs(params) {
+        return await this.findLean('gigs', {userId: params.userData._id}, {}, {})
     }
 
     async hireApplicants(params: GigRequest.HireApplicant) {

@@ -287,7 +287,7 @@ export const MESSAGES = {
 			return {
 				"statusCode": config.CONSTANT.HTTP_STATUS_CODE.OK,
 				"message": "Resonse get successfully.",
-				"type": "PROFILE",
+				"type": "RESPONSE",
 				"data": data
 			};
 		},

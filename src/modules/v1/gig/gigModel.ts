@@ -72,7 +72,7 @@ const gigSchema = new Schema({
 	appliedUsers: { type: Number, default: 0},
 	viewedUsers: { type: Number, default: 0},
 	
-	status: { type: Number, required: false, default: GigStatus.Pending}
+	status: { type: String, required: false, default: GigStatus.Pending}
 }, {
 	versionKey: false,
 	timestamps: true

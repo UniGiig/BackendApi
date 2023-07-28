@@ -1,6 +1,6 @@
 import * as config from "../../../config";
 import * as userConstant from "./userConstant";
-import { UserRequest, VerifyOtp, VerifyEmailOtp} from "../../../interface";
+import { UserRequest, VerifyOtp, VerifyEmailOtp, UserData} from "../../../interface";
 import { sendEmailOTP, sendOTP, verifyEmailOTP, verifyOTP } from "../../../lib/TwilioManager";
 import { userDao } from "./userDao";
 import * as tokenManger from '../../../utils/tokenManager'
@@ -98,7 +98,8 @@ export class UserController {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP)
             }
             const user = await userDao.updateUser({ isMobileVerified: true }, params.userData)
-            if (user.status === config.CONSTANT.STATUS.ACTIVE) {
+
+            if (params.userData.status === config.CONSTANT.STATUS.ACTIVE) {
                 return userConstant.MESSAGES.SUCCESS.OTP_VERIFIED({userSignup: false})
             } else {
                 return userConstant.MESSAGES.SUCCESS.OTP_VERIFIED({userSignup: true})
@@ -145,7 +146,10 @@ export class UserController {
                         platform: params.platform
                     }
                 })
-                return userConstant.MESSAGES.SUCCESS.LOGIN({token})
+                return userConstant.MESSAGES.SUCCESS.LOGIN({
+                    token,
+                    status: user.status === config.CONSTANT.STATUS.ACTIVE
+                })
             } else {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_CREDENTIALS)
             }
@@ -158,13 +162,16 @@ export class UserController {
         }
     }
 
+    isStudentSetup (params: UserData) {
+        console.log(params.userData.status);
+        console.log(config.CONSTANT.STATUS.ACTIVE)
+        console.log(params.userData.status === config.CONSTANT.STATUS.ACTIVE)
+        
+        return userConstant.MESSAGES.SUCCESS.RESPONSE(params.userData.status === config.CONSTANT.STATUS.ACTIVE)
+    }
+
     async studentSetup (params: UserRequest.StudentSetup) {
         try {
-            // Moving the user access check to here. 
-            // The code is designed to hit this API with inactive users, so custom messaging is required.
-            if (params.userData.status !== config.CONSTANT.STATUS.INACTIVE) {
-                return userConstant.MESSAGES.ERROR.MOBILE_NO_ALREADY_EXIST
-            }
             if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
                 sendOTP(params.mobileNo, params.countryCode, params.userData.platform === 'android')
             }

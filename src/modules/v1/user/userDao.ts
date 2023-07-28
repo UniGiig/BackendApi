@@ -277,14 +277,20 @@ export class UserDao extends BaseDao {
 	}
 
 	async studentSignup(params: UserRequest.StudentSignup): Promise<mongoose.Document<any, any, any>> {
-		const existingUser = await this.findOne('users', {
+		const existingUser: IUser = await this.findOne('users', {
 			email: params.email
 		}, {}, {}, {})
-		if (existingUser) {
+
+		const hash = await appUtils.encryptHashPassword(params.password)
+
+		if (existingUser?.status === config.CONSTANT.STATUS.PENDING) {
+			existingUser.password = hash
+			return existingUser
+		} else if (existingUser) {
 			return Promise.reject(MESSAGES.ERROR.EMAIL_ALREADY_EXIST)
 		}
 
-		const hash = await appUtils.encryptHashPassword(params.password)
+		
 		return await this.save("users", { 
 			email: params.email, 
 			userType: UserType.student,

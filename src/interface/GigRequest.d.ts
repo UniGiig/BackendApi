@@ -7,7 +7,7 @@ export declare namespace GigRequest {
         category: string;
         
         address: string;
-        
+
         price: number;
         isPriceNegotiable?: boolean
 

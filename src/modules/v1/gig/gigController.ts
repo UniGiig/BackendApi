@@ -7,10 +7,15 @@ import { GigStatus } from "./gigModel";
 export class GigController {
     async getGigs(params) {
         try {
-            if (params.userData.status != CONSTANT.STATUS.ACTIVE) {
-                return Promise.reject(MESSAGES.ERROR.AUTH)
-            }
-            return await gigDao.studentHome()
+            return await gigDao.getGigs(params)
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
+    async getMyGigs(params) {
+        try {
+            return await gigDao.getMyGigs(params)
         } catch (error) {
             return Promise.reject(error)
         }

@@ -22,6 +22,12 @@ export const validatePostGigRequired = celebrate({
     }
 })
 
+export const validateGetGig = celebrate({
+    query: {
+        id: Joi.string()
+    }
+})
+
 // export const validateGetGigs = celebrate({
 
 // })

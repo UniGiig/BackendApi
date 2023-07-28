@@ -113,10 +113,23 @@ export class UserRoute extends BaseRoute {
                 }
             })
 
+        this.router.get("/student/isSetup", 
+            auth.UserAuth,
+            userAccess.userType(UserType.student),
+            async (req, res) => {
+                try {
+                    const result = userController.isStudentSetup(req.body)
+                    sendResp(res, result)
+                } catch (e) {
+                    handleError(res, e)
+                }
+            })
+
         this.router.post("/student/setup",
             userValidator.validateStudentSetup,
             auth.UserAuth,
             userAccess.userType(UserType.student),
+            userAccess.allowList(CONSTANT.STATUS.INACTIVE),
             async (req, res) => {
                 try {
                     const result = userController.studentSetup(req.body)
@@ -161,31 +174,6 @@ export class UserRoute extends BaseRoute {
                 try {
                     const result = await userController.addPushKey(req.body)
                     sendResp(res, result)
-                } catch (error) {
-                    handleError(res, error)
-                }
-            })
-
-        // These routes are just for testing. I feel like there is no harm in keeping it for now. 
-        // In future use, this would go to admin with validation, a user controller file, and a request type.
-        this.router.post("/qwertyuiop/testing/push", 
-            auth.UserAuth, 
-            async (req, res) => {
-                try {
-                    const gig = await gigDao.findOneLean('gigs', {_id: req.body.id}, {}, {})
-                    studentApplied(req.body.userData.pushNotificationKey, req.body.userData.platform, gig)
-                    sendResp(res, {})
-                } catch (error) {
-                    handleError(res, error)
-                }
-            })
-
-        this.router.post("/qwertyuiop/testing/list", 
-            auth.BasicAuth,
-            async (req, res) => {
-                try {
-                    const users = await userDao.findLean('users', {}, {}, {})
-                    sendResp(res, users)
                 } catch (error) {
                     handleError(res, error)
                 }

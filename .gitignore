@@ -5,3 +5,4 @@ coverage
 .env.production
 service-account-key.json
 .vscode
+*.icloud
