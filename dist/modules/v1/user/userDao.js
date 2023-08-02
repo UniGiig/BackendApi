@@ -196,8 +196,14 @@ class UserDao extends BaseDao_1.BaseDao {
         let query = {};
         query._id = params.userId;
         query.status = { "$ne": config.CONSTANT.STATUS.DELETED };
-        let projection = { updatedAt: 0, action: 0, hash: 0, salt: 0, otp: 0, otpCreated: 0 };
+        let softProjection = { updatedAt: 0, password: 0, pushNotificationKey: 0 };
+        let projection = Object.assign(Object.assign({}, softProjection), { address: 0, email: 0, fullMobileNo: 0, mobileNo: 0, facebookId: 0, googleId: 0, appleId: 0, isMobileVerified: 0, isEmailVerified: 0 });
         let options = {};
+        // Save mongo requests when we don't need them
+        if (params.userData.id === query._id) {
+            // Clone existing data and overwrite what we don't want to give.
+            return Object.assign(Object.assign({}, params.userData), softProjection);
+        }
         return await this.findOneLean("users", query, projection, options);
     }
     /**
@@ -384,7 +390,8 @@ class UserDao extends BaseDao_1.BaseDao {
         return await this.updateOne("users", query, params, {});
     }
     async updateUser(update, userData) {
-        return await this.update('users', { _id: userData._id }, update, {});
+        delete update.password;
+        return await this.updateOne('users', { _id: userData._id }, update, {});
     }
     async clientSignup(params) {
         const existingUser = await this.findOne('users', {
@@ -405,7 +412,17 @@ class UserDao extends BaseDao_1.BaseDao {
         });
     }
     async studentSignup(params) {
+        const existingUser = await this.findOne('users', {
+            email: params.email
+        }, {}, {}, {});
         const hash = await appUtils.encryptHashPassword(params.password);
+        if ((existingUser === null || existingUser === void 0 ? void 0 : existingUser.status) === config.CONSTANT.STATUS.PENDING) {
+            existingUser.password = hash;
+            return existingUser;
+        }
+        else if (existingUser) {
+            return Promise.reject(userConstant_1.MESSAGES.ERROR.EMAIL_ALREADY_EXIST);
+        }
         return await this.save("users", {
             email: params.email,
             userType: userModel_1.UserType.student,
@@ -417,7 +434,7 @@ class UserDao extends BaseDao_1.BaseDao {
             let query = {};
             query._id = params.userData._id;
             let categories = params.categories;
-            categories.map(async (element) => {
+            const promiseCategories = categories.map(async (element) => {
                 let item = await this.findOne('categories', { title: element }, {}, {}, {});
                 if (!item) {
                     item = Promise.reject(userConstant_1.MESSAGES.ERROR.INVALID_CATEGORY);
@@ -427,7 +444,7 @@ class UserDao extends BaseDao_1.BaseDao {
                 }
                 return item;
             });
-            categories = await Promise.all(categories);
+            categories = await Promise.all(promiseCategories);
             return await this.updateOne("users", query, {
                 services: categories,
                 status: config.CONSTANT.STATUS.INACTIVE

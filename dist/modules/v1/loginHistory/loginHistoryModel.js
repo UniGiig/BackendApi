@@ -11,9 +11,7 @@ let loginHistorySchema = new Schema({
         required: true,
         ref: constant_1.CONSTANT.DB_MODEL_REF.USERS
     },
-    salt: { type: String },
     isLogin: { type: Boolean, default: false },
-    lastLogin: { type: Number },
     deviceId: { type: String },
     remoteAddress: { type: String },
     platform: {
@@ -21,14 +19,11 @@ let loginHistorySchema = new Schema({
         required: true,
         enum: [
             constant_1.CONSTANT.DEVICE_TYPE.ANDROID,
-            constant_1.CONSTANT.DEVICE_TYPE.IOS,
-            constant_1.CONSTANT.DEVICE_TYPE.WEB
+            constant_1.CONSTANT.DEVICE_TYPE.IOS
         ]
     },
     deviceToken: { type: String, index: true },
-    refreshToken: { type: String, index: true },
-    arn: { type: String },
-    created: { type: Number }
+    refreshToken: { type: String, index: true }
 }, {
     versionKey: false,
     timestamps: true
@@ -37,7 +32,7 @@ loginHistorySchema.set("toObject", {
     virtuals: true
 });
 loginHistorySchema.methods.toJSON = function () {
-    let object = appUtils.clean(this.toObject());
+    let object = appUtils.smallClean(this.toObject());
     return object;
 };
 // to set findAndModify false

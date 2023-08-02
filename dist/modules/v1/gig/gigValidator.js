@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.validatePostGigRequired = void 0;
+exports.validateHireApplicant = exports.validateGetGig = exports.validatePostGigRequired = void 0;
 const celebrate_1 = require("celebrate");
 exports.validatePostGigRequired = (0, celebrate_1.celebrate)({
     body: {
@@ -18,6 +18,17 @@ exports.validatePostGigRequired = (0, celebrate_1.celebrate)({
         isDateTimeFlexible: celebrate_1.Joi.boolean().required(),
     }
 });
+exports.validateGetGig = (0, celebrate_1.celebrate)({
+    query: {
+        id: celebrate_1.Joi.string()
+    }
+});
 // export const validateGetGigs = celebrate({
 // })
+exports.validateHireApplicant = (0, celebrate_1.celebrate)({
+    body: {
+        gigId: celebrate_1.Joi.string().required(),
+        applicantId: celebrate_1.Joi.string().required()
+    }
+});
 //# sourceMappingURL=gigValidator.js.map

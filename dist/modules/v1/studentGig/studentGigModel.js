@@ -11,7 +11,7 @@ const studentGigSchema = new Schema({
     _id: { type: mongoose.Schema.Types.ObjectId, required: true, auto: true },
     userId: { type: mongoose.Schema.Types.ObjectId, required: true, index: true, ref: config.CONSTANT.DB_MODEL_REF.USERS },
     gigId: { type: mongoose.Schema.Types.ObjectId, required: true, index: true, ref: config.CONSTANT.DB_MODEL_REF.GIGS },
-    status: { type: String, required: true, default: models_1.Status.Pending }
+    status: { type: String, required: true, default: models_1.GigStatus.Pending }
 }, {
     versionKey: false,
     timestamps: true

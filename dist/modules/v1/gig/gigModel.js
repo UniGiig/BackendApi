@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.gigs = exports.Status = void 0;
+exports.gigs = exports.GigStatus = void 0;
 // import * as bcrypt from "bcrypt";
 const mongoose = require("mongoose");
 const appUtils = require("../../../utils/appUtils");
@@ -8,12 +8,12 @@ const config = require("../../../config/index");
 // import { Elasticsearch } from "../../../lib/elasticsearch";
 // let elasticSearch = new Elasticsearch();
 let Schema = mongoose.Schema;
-var Status;
-(function (Status) {
-    Status["Scheduled"] = "scheduled";
-    Status["Pending"] = "pending";
-    Status["Past"] = "past";
-})(Status = exports.Status || (exports.Status = {}));
+var GigStatus;
+(function (GigStatus) {
+    GigStatus["Scheduled"] = "scheduled";
+    GigStatus["Pending"] = "pending";
+    GigStatus["Past"] = "past";
+})(GigStatus = exports.GigStatus || (exports.GigStatus = {}));
 const gigSchema = new Schema({
     _id: { type: mongoose.Schema.Types.ObjectId, required: true, auto: true },
     userId: { type: mongoose.Schema.Types.ObjectId, required: true, ref: config.CONSTANT.DB_MODEL_REF.USERS },
@@ -30,7 +30,7 @@ const gigSchema = new Schema({
     isDateTimeFlexible: { type: Boolean, required: true, default: true },
     appliedUsers: { type: Number, default: 0 },
     viewedUsers: { type: Number, default: 0 },
-    status: { type: Number, required: false }
+    status: { type: String, required: false, default: GigStatus.Pending }
 }, {
     versionKey: false,
     timestamps: true

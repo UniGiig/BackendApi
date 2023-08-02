@@ -12,7 +12,6 @@ const config_1 = require("./config");
 const index_route_1 = require("./routes/v1/index.route");
 //import { SocketMain } from "./socket/main";
 const path = require("path");
-const config_2 = require("./config");
 //var docs = require("express-mongoose-docs");
 class App {
     constructor() {
@@ -79,8 +78,8 @@ class App {
         this.app.use(index_route_1.ApiRoutes.path, index_route_1.ApiRoutes.router);
         this.app.use((req, res) => {
             res
-                .status(config_2.CONSTANT.HTTP_STATUS_CODE.URL_NOT_FOUND)
-                .json(config_2.CONSTANT.HTTP_RESPONSED.INVALID_URL_RESPONSE);
+                .status(config_1.CONSTANT.HTTP_STATUS_CODE.URL_NOT_FOUND)
+                .json(config_1.CONSTANT.HTTP_RESPONSED.INVALID_URL_RESPONSE);
         });
     }
     logger() {
@@ -108,7 +107,7 @@ class App {
     errorHandler() {
         this.app.use((err, req, res, next) => {
             console.error(err);
-            res.status(err.status || config_2.CONSTANT.HTTP_STATUS_CODE.INTERNAL_SERVER_ERROR);
+            res.status(err.status || config_1.CONSTANT.HTTP_STATUS_CODE.INTERNAL_SERVER_ERROR);
             return res.json({
                 success: false,
                 message: err.message,

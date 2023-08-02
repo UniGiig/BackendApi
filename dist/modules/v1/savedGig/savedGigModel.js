@@ -1,28 +1,15 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.savedGigs = void 0;
-// import * as bcrypt from "bcrypt";
 const mongoose = require("mongoose");
 const appUtils = require("../../../utils/appUtils");
 const config = require("../../../config/index");
+// import { GigStatus } from "../models";
 let Schema = mongoose.Schema;
 const savedGigSchema = new Schema({
     _id: { type: mongoose.Schema.Types.ObjectId, required: true, auto: true },
+    gigId: { type: mongoose.Schema.Types.ObjectId, required: true, ref: config.CONSTANT.DB_MODEL_REF.GIGS },
     userId: { type: mongoose.Schema.Types.ObjectId, required: true, ref: config.CONSTANT.DB_MODEL_REF.USERS },
-    title: { type: String, required: true },
-    description: { type: String, required: false, default: '' },
-    category: { type: String, required: true },
-    address: { type: String, required: true },
-    price: { type: Number, required: true },
-    isPriceNegotiable: { type: Boolean, required: true, default: false },
-    isShowMobileNo: { type: Boolean, required: true },
-    isShowLocation: { type: Boolean, required: true },
-    comment: { type: String, required: false, default: '' },
-    dateTime: { type: Date, required: true },
-    isDateTimeFlexible: { type: Boolean, required: true, default: true },
-    appliedUsers: { type: Number, default: 0 },
-    viewedUsers: { type: Number, default: 0 },
-    status: { type: Number, required: false }
 }, {
     versionKey: false,
     timestamps: true

@@ -9,10 +9,10 @@ let customException = new customException_1.CustomException();
 let generateAdminToken = async function (params) {
     try {
         if (params.type === "CREATE_ADMIN" || params.type === "FORGOT_PASSWORD") {
-            return await Jwt.sign(params.object, environment_1.SERVER.JWT_CERT_KEY, { algorithm: environment_1.SERVER.JWT_ALGO, expiresIn: "10m" }); // 10 min
+            return Jwt.sign(params.object, environment_1.SERVER.JWT_CERT_KEY, { algorithm: environment_1.SERVER.JWT_ALGO, expiresIn: "10m" }); // 10 min
         }
         else if (params.type === "ADMIN_LOGIN") {
-            return await Jwt.sign(params.object, environment_1.SERVER.JWT_CERT_KEY, { algorithm: environment_1.SERVER.JWT_ALGO, expiresIn: environment_1.SERVER.LOGIN_TOKEN_EXPIRATION_TIME / 1000 }); // 180 days (in secs)
+            return Jwt.sign(params.object, environment_1.SERVER.JWT_CERT_KEY, { algorithm: environment_1.SERVER.JWT_ALGO, expiresIn: environment_1.SERVER.LOGIN_TOKEN_EXPIRATION_TIME / 1000 }); // 180 days (in secs)
         }
     }
     catch (error) {
@@ -39,14 +39,17 @@ let generateUserToken = function (params) {
 exports.generateUserToken = generateUserToken;
 let verifyToken = async function (params, accountLevel) {
     try {
+        // This code all does the same thing. We don't need this extra switch statement
+        /*
         switch (accountLevel) {
             case "common":
-                return await Jwt.verify(params.accessToken, environment_1.SERVER.JWT_CERT_KEY, { algorithms: [environment_1.SERVER.JWT_ALGO] });
-            case constant_1.CONSTANT.ACCOUNT_LEVEL.ADMIN:
-                return await Jwt.verify(params.accessToken, environment_1.SERVER.JWT_CERT_KEY, { algorithms: [environment_1.SERVER.JWT_ALGO] });
-            case constant_1.CONSTANT.ACCOUNT_LEVEL.USER:
-                return await Jwt.verify(params.accessToken, environment_1.SERVER.JWT_CERT_KEY, { algorithms: [environment_1.SERVER.JWT_ALGO] });
+                return await Jwt.verify(params.accessToken, SERVER.JWT_CERT_KEY, { algorithms: [SERVER.JWT_ALGO] });
+            case CONSTANT.ACCOUNT_LEVEL.ADMIN:
+                return await Jwt.verify(params.accessToken, SERVER.JWT_CERT_KEY, { algorithms: [SERVER.JWT_ALGO] });
+            case CONSTANT.ACCOUNT_LEVEL.USER:
+                return await Jwt.verify(params.accessToken, SERVER.JWT_CERT_KEY, { algorithms: [SERVER.JWT_ALGO] });
         }
+        // */
         return await Jwt.verify(params.accessToken, environment_1.SERVER.JWT_CERT_KEY, { algorithms: [environment_1.SERVER.JWT_ALGO] });
     }
     catch (error) {
@@ -57,7 +60,7 @@ let verifyToken = async function (params, accountLevel) {
 exports.verifyToken = verifyToken;
 let decodeToken = async function (params) {
     try {
-        let jwtPayload = await Jwt.decode(params.accessToken, { complete: true });
+        let jwtPayload = Jwt.decode(params.accessToken, { complete: true });
         if (!jwtPayload) {
             throw customException.invalidTokenException();
         }

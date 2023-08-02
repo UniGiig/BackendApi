@@ -17,6 +17,7 @@ const userSchema = new Schema({
     _id: { type: mongoose.Schema.Types.ObjectId, required: true, auto: true },
     firstName: String,
     lastName: String,
+    address: String,
     email: String,
     password: String,
     countryCode: String,

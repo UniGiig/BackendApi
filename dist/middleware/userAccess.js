@@ -11,7 +11,7 @@ class UserAccess {
     allowList(...roles) {
         return (async (req, res, next) => {
             try {
-                if (!(req.body.userData.status in roles)) {
+                if (!(roles.includes(req.body.userData.status))) {
                     throw customException.accessDeniedException();
                 }
                 next();
@@ -41,7 +41,7 @@ class UserAccess {
                 if (user !== req.body.userData.userType) {
                     throw customException.accessDeniedException();
                 }
-                if (!(req.body.userData.status === config_1.CONSTANT.STATUS.ACTIVE)) {
+                if (req.body.userData.status !== config_1.CONSTANT.STATUS.ACTIVE) {
                     throw customException.accessDeniedException();
                 }
                 next();

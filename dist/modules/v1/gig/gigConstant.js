@@ -9,10 +9,10 @@ exports.MESSAGES = {
             message: "Gig successfully posted",
             type: "POST_GIG"
         },
-        STUDENT_APPLIED: {
+        HIRED: {
             statusCode: config_1.CONSTANT.HTTP_STATUS_CODE.UPDATED,
-            message: "User successfully applied",
-            type: "STUDENT_APPLIED"
+            message: "Student successfully hired",
+            type: "HIRED"
         }
     },
     ERROR: {

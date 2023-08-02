@@ -1,1 +1,1 @@
-{"version":3,"file":"savedGigValidator.js","sourceRoot":"","sources":["../../../../src/modules/v1/savedGig/savedGigValidator.ts"],"names":[],"mappings":";;;AAAA,yCAA2C;AAE9B,QAAA,uBAAuB,GAAG,IAAA,qBAAS,EAAC;IAC7C,IAAI,EAAE,EAEL;CACJ,CAAC,CAAA"}
+{"version":3,"file":"savedGigValidator.js","sourceRoot":"","sources":["../../../../src/modules/v1/savedGig/savedGigValidator.ts"],"names":[],"mappings":";;;AAAA,yCAA2C;AAE9B,QAAA,eAAe,GAAG,IAAA,qBAAS,EAAC;IACrC,IAAI,EAAE;QACF,KAAK,EAAE,eAAG,CAAC,MAAM,EAAE,CAAC,QAAQ,EAAE;KACjC;CACJ,CAAC,CAAA"}

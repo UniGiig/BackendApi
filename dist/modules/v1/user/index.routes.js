@@ -6,9 +6,10 @@ const userValidator = require("./userValidator");
 const response_1 = require("../../../utils/response");
 const userController_1 = require("./userController");
 const AuthToken_1 = require("../../../middleware/AuthToken");
-const NotificationManager_1 = require("../../../lib/NotificationManager");
-const gig_1 = require("../gig");
-const userDao_1 = require("./userDao");
+const userAccess_1 = require("../../../middleware/userAccess");
+const userModel_1 = require("./userModel");
+const config_1 = require("../../../config");
+const UploadManager_1 = require("../../../lib/UploadManager");
 class UserRoute extends routes_1.BaseRoute {
     constructor() {
         super();
@@ -85,7 +86,52 @@ class UserRoute extends routes_1.BaseRoute {
                 return (0, response_1.handleError)(res, error);
             }
         });
-        this.router.post("/student/setup", userValidator.validateStudentSetup);
+        this.router.get("/student/isSetup", AuthToken_1.auth.UserAuth, userAccess_1.userAccess.userType(userModel_1.UserType.student), async (req, res) => {
+            try {
+                const result = userController_1.userController.isStudentSetup(req.body);
+                (0, response_1.sendResp)(res, result);
+            }
+            catch (e) {
+                (0, response_1.handleError)(res, e);
+            }
+        });
+        this.router.post("/student/setup", userValidator.validateStudentSetup, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.userType(userModel_1.UserType.student), userAccess_1.userAccess.allowList(config_1.CONSTANT.STATUS.INACTIVE), async (req, res) => {
+            try {
+                const result = userController_1.userController.studentSetup(req.body);
+                (0, response_1.sendResp)(res, result);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
+        this.router.post("/student/setup/otp", userValidator.validateStudentSetupOtp, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.userType(userModel_1.UserType.student), userAccess_1.userAccess.allowList(config_1.CONSTANT.STATUS.INACTIVE), async (req, res) => {
+            try {
+                const result = userController_1.userController.studentSetup(req.body);
+                (0, response_1.sendResp)(res, result);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
+        this.router.post("/student/setup/finish", userValidator.validateStudentSetupFinish, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.userType(userModel_1.UserType.student), userAccess_1.userAccess.allowList(config_1.CONSTANT.STATUS.INACTIVE), async (req, res) => {
+            try {
+                const result = userController_1.userController.studentSetup(req.body);
+                (0, response_1.sendResp)(res, result);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
+        this.router.post('/profileInfo', userValidator.validateUserDetail, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.allowList(config_1.CONSTANT.STATUS.ACTIVE), async (req, res) => {
+            try {
+                const reqData = Object.assign(Object.assign({}, req.body), { userId: req.query.userId });
+                const result = await userController_1.userController.userData(reqData);
+                (0, response_1.sendResp)(res, result);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
         this.router.post("/push/add", userValidator.validatePushKey, AuthToken_1.auth.UserAuth, async (req, res) => {
             try {
                 const result = await userController_1.userController.addPushKey(req.body);
@@ -95,26 +141,14 @@ class UserRoute extends routes_1.BaseRoute {
                 (0, response_1.handleError)(res, error);
             }
         });
-        // These routes are just for testing. I feel like there is no harm in keeping it for now. 
-        // In future use, this would go to admin with validation, a user controller file, and a request type.
-        this.router.post("/qwertyuiop/testing/push", AuthToken_1.auth.UserAuth, async (req, res) => {
-            try {
-                const gig = await gig_1.gigDao.findOneLean('gigs', { _id: req.body.id }, {}, {});
-                (0, NotificationManager_1.studentApplied)(req.body.userData.pushNotificationKey, req.body.userData.platform, gig);
-                (0, response_1.sendResp)(res, {});
-            }
-            catch (error) {
-                (0, response_1.handleError)(res, error);
-            }
-        });
-        this.router.post("/qwertyuiop/testing/list", AuthToken_1.auth.BasicAuth, async (req, res) => {
-            try {
-                const users = await userDao_1.userDao.findLean('users', {}, {}, {});
-                (0, response_1.sendResp)(res, users);
-            }
-            catch (error) {
-                (0, response_1.handleError)(res, error);
-            }
+        this.router.post('/upload', async (req, res, next) => {
+            req.uploadDirName = "profilePics";
+            req.uploadFileName = 'tmp';
+            next();
+        }, UploadManager_1.upload.single('avatar'), async (req, res, next) => {
+            console.log(req.body);
+            console.log('?');
+            next();
         });
     }
 }

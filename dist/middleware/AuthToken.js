@@ -69,10 +69,17 @@ class AuthToken {
             if (!rowtoken) {
                 return (0, response_1.sendResp)(res, message_constant_1.MESSAGES.ERROR.SESSION_TOKEN_NOT_PROVIDED);
             }
-            const accessToken = rowtoken
-                .toString()
-                .replace("Bearer", " ")
-                .trim();
+            // We are getting 500: Internal Server Error, when something goes wrong, so I fixed it.
+            let accessToken;
+            try {
+                accessToken = rowtoken
+                    .toString()
+                    .replace("Bearer", " ")
+                    .trim();
+            }
+            catch (error) {
+                return (0, response_1.sendResp)(res, message_constant_1.MESSAGES.ERROR.INVALID_SESSION_TOKEN);
+            }
             if (!accessToken) {
                 return (0, response_1.sendResp)(res, message_constant_1.MESSAGES.ERROR.INVALID_SESSION_TOKEN);
             }

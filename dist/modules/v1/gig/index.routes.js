@@ -20,19 +20,38 @@ class GigRoute extends routes_1.BaseRoute {
         return GigRoute.instance.router;
     }
     init() {
-        this.router.get("/", AuthToken_1.auth.UserAuth, userAccess_1.userAccess.userType(models_1.UserType.student), async (req, res) => {
+        this.router.get("/", gigValidator.validateGetGig, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.userType(models_1.UserType.student), async (req, res) => {
             try {
-                const docs = await gigController_1.gigController.getGigs(req.body);
+                const docs = await gigController_1.gigController.getGigs(req.query);
                 (0, response_1.sendResp)(res, docs);
             }
             catch (error) {
                 (0, response_1.handleError)(res, error);
             }
         });
-        this.router.post("/", gigValidator.validatePostGigRequired, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.userType(models_1.UserType.client), async (req, res) => {
+        this.router.get("/mine", AuthToken_1.auth.UserAuth, userAccess_1.userAccess.userType(models_1.UserType.client), async (req, res) => {
+            try {
+                console.log(req.body);
+                const docs = await gigController_1.gigController.getMyGigs(req.body);
+                (0, response_1.sendResp)(res, docs);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
+        this.router.post("/", gigValidator.validatePostGigRequired, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.activeUserType(models_1.UserType.client), async (req, res) => {
             try {
                 const newDoc = await gigController_1.gigController.postGig(req.body);
                 (0, response_1.sendResp)(res, newDoc);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
+        this.router.post("/hire", gigValidator.validateHireApplicant, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.activeUserType(models_1.UserType.client), async (req, res) => {
+            try {
+                const result = gigController_1.gigController.hireApplicant(req.body);
+                (0, response_1.sendResp)(res, result);
             }
             catch (error) {
                 (0, response_1.handleError)(res, error);

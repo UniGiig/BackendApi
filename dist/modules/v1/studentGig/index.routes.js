@@ -38,6 +38,15 @@ class StudentGigRoute extends routes_1.BaseRoute {
                 (0, response_1.handleError)(res, error);
             }
         });
+        this.router.get('/mine', AuthToken_1.auth.UserAuth, userAccess_1.userAccess.activeUserType(models_1.UserType.client), async (req, res) => {
+            try {
+                const result = await studentGigController_1.studentGigController.getMyGigs(req.body);
+                (0, response_1.sendResp)(res, result);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
     }
 }
 exports.StudentGigRoute = StudentGigRoute;
