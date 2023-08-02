@@ -6,17 +6,17 @@ import { Model } from "mongoose";
 
 import * as appUtils from "../../../utils/appUtils";
 import * as config from "../../../config/index";
-import { Status } from "../models";
+import { GigStatus, IGig, IUser } from "../models";
 
 let Schema = mongoose.Schema;
 
 export interface IStudentGig extends mongoose.Document {
 	_id: string;
 
-	userId: string;
-	gigId: string;
+	userId: string | IUser;
+	gigId: string | IGig;
 
-	status: Status
+	status: GigStatus
 	
 	createdAt: Date;
 	updatedAt: Date;
@@ -28,7 +28,7 @@ const studentGigSchema = new Schema({
 	userId: { type: mongoose.Schema.Types.ObjectId, required: true, index: true, ref: config.CONSTANT.DB_MODEL_REF.USERS },
 	gigId: { type: mongoose.Schema.Types.ObjectId, required: true, index: true, ref: config.CONSTANT.DB_MODEL_REF.GIGS },
 
-	status: { type: String, required: true, default: Status.Pending }
+	status: { type: String, required: true, default: GigStatus.Pending }
 }, {
 	versionKey: false,
 	timestamps: true

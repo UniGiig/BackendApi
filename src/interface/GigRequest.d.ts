@@ -7,7 +7,7 @@ export declare namespace GigRequest {
         category: string;
         
         address: string;
-        
+
         price: number;
         isPriceNegotiable?: boolean
 
@@ -21,7 +21,8 @@ export declare namespace GigRequest {
         isDateTimeFlexible: boolean
     }
 
-    interface ApplyGig extends UserData {
-        gigId: string
+    interface HireApplicant extends UserData {
+        gigId: string;
+        applicantId: string;
     }
 }

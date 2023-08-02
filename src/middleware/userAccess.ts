@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from "express";
-import { handleError, sendResp } from "../utils/response";
+import { handleError } from "../utils/response";
 import { CustomException } from "../config/customException";
 import { UserType } from "../modules/v1/models";
 import { CONSTANT } from "../config";
@@ -14,7 +14,7 @@ export class UserAccess {
         return (
             async (req: Request, res: Response, next: NextFunction) => {
                 try {
-                    if (!(req.body.userData.status in roles)) {
+                    if (!(roles.includes(req.body.userData.status))) {
                         throw customException.accessDeniedException()
                     }
                     next();
@@ -48,7 +48,7 @@ export class UserAccess {
                     if (user !== req.body.userData.userType) {
                         throw customException.accessDeniedException()
                     }
-                    if (!(req.body.userData.status === CONSTANT.STATUS.ACTIVE)) {
+                    if (req.body.userData.status !== CONSTANT.STATUS.ACTIVE) {
                         throw customException.accessDeniedException()
                     }
                     next();

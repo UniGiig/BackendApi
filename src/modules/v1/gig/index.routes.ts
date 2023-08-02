@@ -26,11 +26,25 @@ export class GigRoute extends BaseRoute {
 
     private init() {
         this.router.get("/",
+            gigValidator.validateGetGig,
             auth.UserAuth,
             userAccess.userType(UserType.student),
             async (req, res) => {
                 try {
-                    const docs = await gigController.getGigs(req.body)
+                    const docs = await gigController.getGigs(req.query)
+                    sendResp(res, docs)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
+
+        this.router.get("/mine",
+            auth.UserAuth,
+            userAccess.userType(UserType.client),
+            async (req, res) => {
+                try {
+                    console.log(req.body)
+                    const docs = await gigController.getMyGigs(req.body)
                     sendResp(res, docs)
                 } catch (error) {
                     handleError(res, error)
@@ -40,7 +54,7 @@ export class GigRoute extends BaseRoute {
         this.router.post("/",
             gigValidator.validatePostGigRequired,
             auth.UserAuth,
-            userAccess.userType(UserType.client),
+            userAccess.activeUserType(UserType.client),
             async (req, res) => {
                 try {
                     const newDoc = await gigController.postGig(req.body)
@@ -50,5 +64,18 @@ export class GigRoute extends BaseRoute {
                 }
             }
         )
+
+        this.router.post("/hire",
+            gigValidator.validateHireApplicant,
+            auth.UserAuth,
+            userAccess.activeUserType(UserType.client),
+        async (req, res) => {
+            try {
+                const result = gigController.hireApplicant(req.body)
+                sendResp(res, result)
+            } catch (error) {
+                handleError(res, error)
+            }
+        })
     }
 }

@@ -26,7 +26,7 @@ export class BootStrap extends BaseDao {
 				adminUserDao.createAdmin(adminData);
 			}
 
-			
+
 			// cronUtils.init();
 		} catch (error) {
 			return Promise.resolve();

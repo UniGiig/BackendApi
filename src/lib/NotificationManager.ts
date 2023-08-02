@@ -75,12 +75,12 @@ export async function studentApplied(token, platform: 'ios' | 'android', gig: IG
               console.log(`${name}: ${headers[name]}`);
             }
           });
-          
+
         let data = '';
         request.on('data', chunk => {
             data += chunk;
         });
-          
+
         request.on('end', () => {
             console.log(`\n${data}`);
             client.close();

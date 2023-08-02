@@ -7,10 +7,10 @@ export const MESSAGES = {
             message: "Gig successfully posted",
             type: "POST_GIG"
         },
-        STUDENT_APPLIED: {
+        HIRED: {
             statusCode: CONSTANT.HTTP_STATUS_CODE.UPDATED,
-            message: "User successfully applied",
-            type: "STUDENT_APPLIED"
+            message: "Student successfully hired",
+            type: "HIRED"
         }
     },
     ERROR: {

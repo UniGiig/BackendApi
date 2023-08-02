@@ -2,6 +2,10 @@ import { UserType } from "../modules/v1/models";
 import { Device, TokenData, UserData, UserId } from "./Shared";
 export declare namespace UserRequest {
 
+	interface UserDetails extends UserData {
+		userId?: string;
+	}
+
 	interface Signup extends Device {
 		address?: object;
 		addresses?: Array<object>;
@@ -43,6 +47,25 @@ export declare namespace UserRequest {
 		email: string,
 		password: string
 		platform: 'ios' | 'android'
+	}
+
+	interface StudentSetup extends UserData {
+		firstName: string,
+		lastName: string,
+
+		countryCode: string,
+		mobileNo: string,
+		zipcode: number
+	}
+
+	interface StudentSetupOtp extends UserData {
+		countryCode: string,
+		mobileNo: string,
+		otp: number
+	}
+
+	interface StudentSetupFinish extends UserData {
+		about: string
 	}
 
 	interface AddPushKey extends UserData {

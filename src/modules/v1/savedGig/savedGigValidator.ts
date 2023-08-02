@@ -1,7 +1,7 @@
 import { Joi, celebrate } from "celebrate";
 
-export const validatePostGigRequired = celebrate({
+export const validateSaveGig = celebrate({
     body: {
-        
+        gigId: Joi.string().required()
     }
 })

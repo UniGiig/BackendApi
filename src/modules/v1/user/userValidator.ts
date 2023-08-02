@@ -142,7 +142,7 @@ export const verifyToken = celebrate({
 
 export const validateUserDetail = celebrate({
     query: {
-        userId: Joi.string().required()
+        userId: Joi.string()
     }
 });
 
@@ -229,7 +229,26 @@ export const validateStudentSetup = celebrate({
     body: {
         firstName: Joi.string().required(),
         lastName: Joi.string().required(),
+
+        countryCode: fieldsValidator.countryCode['required'],
+        mobileNo: fieldsValidator.mobileNo["required"],
+
         zipcode: Joi.number().min(10 ** 5).max(10 ** 6 - 1).required()
+    }
+})
+
+export const validateStudentSetupOtp = celebrate({
+    body: {
+        countryCode: fieldsValidator.countryCode['required'],
+        mobileNo: fieldsValidator.mobileNo["required"],
+        
+        otp: fieldsValidator.otp
+    }
+})
+
+export const validateStudentSetupFinish = celebrate({
+    body: {
+        about: Joi.string().required()
     }
 })
 

@@ -1,11 +1,9 @@
 import * as config from "../../../config";
 import * as userConstant from "./userConstant";
-import * as _ from "lodash";
-import { UserRequest, VerifyOtp, CreateOtp, CreateEmailOtp, VerifyEmailOtp} from "../../../interface";
+import { UserRequest, VerifyOtp, VerifyEmailOtp, UserData} from "../../../interface";
 import { sendEmailOTP, sendOTP, verifyEmailOTP, verifyOTP } from "../../../lib/TwilioManager";
 import { userDao } from "./userDao";
 import * as tokenManger from '../../../utils/tokenManager'
-import * as crypto from 'crypto'
 import { UserType } from "./userModel";
 import { verifyHash } from "../../../utils";
 
@@ -39,7 +37,7 @@ export class UserController {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP)
             }
             if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-                const result = verifyEmailOTP(params.email, Number(params.otp))
+                const result = await verifyEmailOTP(params.email, Number(params.otp))
                 if (!result) {
                     return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
                 }
@@ -92,7 +90,7 @@ export class UserController {
     async verifyOtp (params: VerifyOtp) {
         try {
             if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-                const result = verifyOTP(params.mobileNo, params.countryCode, Number(params.otp))
+                const result = await verifyOTP(params.mobileNo, params.countryCode, Number(params.otp))
                 if (!result) {
                     return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
                 }
@@ -100,7 +98,8 @@ export class UserController {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP)
             }
             const user = await userDao.updateUser({ isMobileVerified: true }, params.userData)
-            if (user.status === config.CONSTANT.STATUS.PENDING) {
+
+            if (params.userData.status === config.CONSTANT.STATUS.ACTIVE) {
                 return userConstant.MESSAGES.SUCCESS.OTP_VERIFIED({userSignup: false})
             } else {
                 return userConstant.MESSAGES.SUCCESS.OTP_VERIFIED({userSignup: true})
@@ -115,7 +114,7 @@ export class UserController {
             await userDao.updateUser({
                 firstName: params.firstName,
                 lastName: params.lastName,
-                addresss: params.address,
+                address: params.address,
                 isPushNotification: !!params.pushNotificationKey,
                 pushNotificationKey: params.pushNotificationKey,
                 status: config.CONSTANT.STATUS.ACTIVE
@@ -130,11 +129,11 @@ export class UserController {
         try {
             const user = await userDao.findUserByEmailOrMobileNo({email: params.email})
             console.log(user);
-            if (user.status === config.CONSTANT.STATUS.PENDING) {
+            if (user.status === config.CONSTANT.STATUS.PENDING || user.status === config.CONSTANT.STATUS.DELETED) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_CREDENTIALS)
             }
             // Check the hash either way - time based attacks
-            const hash = (user && user.password) ? user.password : ''
+            const hash = (user?.password) ? user.password : ''
             console.log(hash);
             
             
@@ -147,7 +146,10 @@ export class UserController {
                         platform: params.platform
                     }
                 })
-                return userConstant.MESSAGES.SUCCESS.LOGIN({token})
+                return userConstant.MESSAGES.SUCCESS.LOGIN({
+                    token,
+                    status: user.status === config.CONSTANT.STATUS.ACTIVE
+                })
             } else {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_CREDENTIALS)
             }
@@ -157,6 +159,80 @@ export class UserController {
             // There are 2 promises that may go wrong, finding the user(account doesn't exist) or verifying the hash(corrupted data)
             // I find it reasonable to return invalid credentials on these cases.
             return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_CREDENTIALS)
+        }
+    }
+
+    isStudentSetup (params: UserData) {
+        console.log(params.userData.status);
+        console.log(config.CONSTANT.STATUS.ACTIVE)
+        console.log(params.userData.status === config.CONSTANT.STATUS.ACTIVE)
+        
+        return userConstant.MESSAGES.SUCCESS.RESPONSE(params.userData.status === config.CONSTANT.STATUS.ACTIVE)
+    }
+
+    async studentSetup (params: UserRequest.StudentSetup) {
+        try {
+            if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
+                sendOTP(params.mobileNo, params.countryCode, params.userData.platform === 'android')
+            }
+
+            await userDao.updateUser({
+                firstName: params.firstName,
+                lastName: params.lastName,
+
+                countryCode: params.countryCode,
+                mobileNo: params.mobileNo,
+                zipcode: params.zipcode
+            }, params.userData)
+
+            return userConstant.MESSAGES.SUCCESS.UPDATED
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
+    async studentSetupOtp (params: UserRequest.StudentSetupOtp) {
+        try {
+            if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
+                const result = await verifyOTP(params.mobileNo, params.countryCode, Number(params.otp))
+                if (!result) {
+                    return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
+                }
+            } else if (params.otp !== Number(config.SERVER.DEFAULT_OTP)) {
+                return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP)
+            }
+            await userDao.updateUser({
+                isMobileVerified: true,
+                mobileNo: params.mobileNo,
+                countryCode: params.countryCode,
+                fullMobileNo: params.countryCode + params.mobileNo
+            }, params.userData)
+            return userConstant.MESSAGES.SUCCESS.OTP_VERIFIED({})
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
+    async studentSetupFinish (params: UserRequest.StudentSetupFinish) {
+        try {
+            await userDao.updateUser({
+                aboutYourSelf: params.about,
+                status: config.CONSTANT.STATUS.ACTIVE
+            }, params.userData)
+            return userConstant.MESSAGES.SUCCESS.UPDATED
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
+    async userData (params: UserRequest.UserDetails) {
+        try {
+            if (!params.userId) {
+                params.userId = params.userData.id
+            }
+            return await userDao.userDetails(params)
+        } catch (error) {
+            return Promise.reject(error)
         }
     }
 

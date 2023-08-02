@@ -21,6 +21,7 @@ export enum UserType {
 export interface IUser extends mongoose.Document {
 	firstName?: string;
 	lastName?: string;
+	address?: string;
 	email?: string;
 	password?: string;
 
@@ -46,7 +47,7 @@ export interface IUser extends mongoose.Document {
 
 	services: Array<mongoose.Schema.Types.ObjectId>;
 
-	aboutYourSelf: String
+	aboutYourSelf: string
 	jobsCompleted: mongoose.Schema.Types.ObjectId[]
 	jobsApplied: number,
 
@@ -57,6 +58,7 @@ const userSchema = new Schema({
 	_id: { type: mongoose.Schema.Types.ObjectId, required: true, auto: true },
 	firstName: String,
 	lastName: String,
+	address: String,
 	email: String,
 	password: String,
 

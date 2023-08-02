@@ -3,11 +3,13 @@ import * as userValidator from "./userValidator";
 import { handleError, sendResp } from "../../../utils/response";
 import { userController } from "./userController";
 import { auth } from "../../../middleware/AuthToken";
-import * as tokenManager from "../../../utils/tokenManager";
 import { studentApplied } from '../../../lib/NotificationManager';
 import { gigDao } from '../gig';
 import { userDao } from './userDao';
-import { MESSAGES } from './userConstant';
+import { userAccess } from '../../../middleware/userAccess';
+import { UserType } from './userModel';
+import { CONSTANT } from '../../../config';
+import { upload } from '../../../lib/UploadManager';
 export class UserRoute extends BaseRoute {
 
     public static path = '/user';
@@ -112,8 +114,76 @@ export class UserRoute extends BaseRoute {
                 }
             })
 
+        this.router.get("/student/isSetup", 
+            auth.UserAuth,
+            userAccess.userType(UserType.student),
+            async (req, res) => {
+                try {
+                    const result = userController.isStudentSetup(req.body)
+                    sendResp(res, result)
+                } catch (e) {
+                    handleError(res, e)
+                }
+            })
+
         this.router.post("/student/setup",
-            userValidator.validateStudentSetup)
+            userValidator.validateStudentSetup,
+            auth.UserAuth,
+            userAccess.userType(UserType.student),
+            userAccess.allowList(CONSTANT.STATUS.INACTIVE),
+            async (req, res) => {
+                try {
+                    const result = userController.studentSetup(req.body)
+                    sendResp(res, result)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
+
+        this.router.post("/student/setup/otp",
+            userValidator.validateStudentSetupOtp,
+            auth.UserAuth,
+            userAccess.userType(UserType.student),
+            userAccess.allowList(CONSTANT.STATUS.INACTIVE), 
+            async (req, res) => {
+                try {
+                    const result = userController.studentSetup(req.body)
+                    sendResp(res, result)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
+
+        this.router.post("/student/setup/finish",
+            userValidator.validateStudentSetupFinish,
+            auth.UserAuth,
+            userAccess.userType(UserType.student),
+            userAccess.allowList(CONSTANT.STATUS.INACTIVE), 
+            async (req, res) => {
+                try {
+                    const result = userController.studentSetup(req.body)
+                    sendResp(res, result)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
+
+        this.router.post('/profileInfo',
+            userValidator.validateUserDetail,
+            auth.UserAuth,
+            userAccess.allowList(CONSTANT.STATUS.ACTIVE),
+            async (req, res) => {
+                try {
+                    const reqData = {
+                        ...req.body,
+                        userId: req.query.userId
+                    }
+                    const result = await userController.userData(reqData)
+                    sendResp(res, result)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
 
         this.router.post("/push/add",
             userValidator.validatePushKey,
@@ -127,29 +197,14 @@ export class UserRoute extends BaseRoute {
                 }
             })
 
-        // These routes are just for testing. I feel like there is no harm in keeping it for now. 
-        // In future use, this would go to admin with validation, a user controller file, and a request type.
-        this.router.post("/qwertyuiop/testing/push", 
-            auth.UserAuth, 
-            async (req, res) => {
-                try {
-                    const gig = await gigDao.findOneLean('gigs', {_id: req.body.id}, {}, {})
-                    studentApplied(req.body.userData.pushNotificationKey, req.body.userData.platform, gig)
-                    sendResp(res, {})
-                } catch (error) {
-                    handleError(res, error)
-                }
-            })
-
-        this.router.post("/qwertyuiop/testing/list", 
-            auth.BasicAuth,
-            async (req, res) => {
-                try {
-                    const users = await userDao.findLean('users', {}, {}, {})
-                    sendResp(res, users)
-                } catch (error) {
-                    handleError(res, error)
-                }
-            })
+        this.router.post('/upload', async (req: any, res, next) => {
+            req.uploadDirName = "profilePics"
+            req.uploadFileName = 'tmp'
+            next()
+        }, upload.single('avatar'), async (req, res, next) => {
+            console.log(req.body)
+            console.log('?')
+            next()
+        })
     }
 }

@@ -16,7 +16,7 @@ export class LoginHistoryDao extends BaseDao {
 		}
 		query.isLogin = false;
 
-		let projection = { lastLogin: 1 };
+		let projection = { createdAt: 1 };
 
 		let options: any = { lean: true };
 
@@ -29,7 +29,6 @@ export class LoginHistoryDao extends BaseDao {
 	 */
 	async createUserLoginHistory(params: LoginHistoryRequest) {
 		params.isLogin = true;
-		params.created = Date.now();
 		return await this.save("login_histories", params);
 	}
 
@@ -46,8 +45,7 @@ export class LoginHistoryDao extends BaseDao {
 
 		let update = {};
 		update["$set"] = {
-			"isLogin": false,
-			"lastLogin": Date.now()
+			"isLogin": false
 		};
 		update["$unset"] = { deviceToken: "", arn: "", refreshToken: "" };
 
@@ -63,12 +61,9 @@ export class LoginHistoryDao extends BaseDao {
 		let query: any = {};
 		query.deviceId = params.deviceId;
 		query.userId = params.userId;
-		if (params.salt) {
-			query.salt = params.salt;
-		}
 		query.isLogin = true;
 
-		let projection = { salt: 1, refreshToken: 1, lastLogin: 1 };
+		let projection = { refreshToken: 1 };
 
 		let options = { lean: true };
 

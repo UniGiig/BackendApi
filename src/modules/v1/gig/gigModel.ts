@@ -13,7 +13,7 @@ import { IUser } from "../models";
 // let elasticSearch = new Elasticsearch();
 let Schema = mongoose.Schema;
 
-export enum Status {
+export enum GigStatus {
 	Scheduled="scheduled",
 	Pending="pending",
 	Past="past"
@@ -43,7 +43,7 @@ export interface IGig extends mongoose.Document {
 	appliedUsers: number;
 	viewedUsers: number;
 	
-	status: Status;
+	status: GigStatus;
 	createdAt: Date;
 	updatedAt: Date;
 }
@@ -72,7 +72,7 @@ const gigSchema = new Schema({
 	appliedUsers: { type: Number, default: 0},
 	viewedUsers: { type: Number, default: 0},
 	
-	status: { type: Number, required: false}
+	status: { type: String, required: false, default: GigStatus.Pending}
 }, {
 	versionKey: false,
 	timestamps: true
