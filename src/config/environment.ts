@@ -158,6 +158,7 @@ export const SERVER: Server = {
         AWS_BUCKET: process.env["AWS_BUCKET"],
         AWS_ACCESS_KEY: process.env["AWS_ACCESS_KEY"],
         AWS_SECRET_KEY: process.env["AWS_SECRET_KEY"],
+        AWS_SESSION_KEY: process.env["AWS_SESSION_KEY"],
         AWS_REGION: process.env["AWS_REGION"]
     }
 }

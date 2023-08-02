@@ -61,7 +61,7 @@ export class GigDao extends BaseDao {
 
         const studentGig = await this.findOne('studentGigs', {
             gigId: params.gigId,
-            studentId: params.applicantId,
+            userId: params.applicantId,
             status: GigStatus.Pending
         }, {}, {}, {})
 

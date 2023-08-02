@@ -2,6 +2,10 @@ import { UserType } from "../modules/v1/models";
 import { Device, TokenData, UserData, UserId } from "./Shared";
 export declare namespace UserRequest {
 
+	interface UserDetails extends UserData {
+		userId?: string;
+	}
+
 	interface Signup extends Device {
 		address?: object;
 		addresses?: Array<object>;

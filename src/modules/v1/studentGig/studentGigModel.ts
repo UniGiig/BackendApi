@@ -6,15 +6,15 @@ import { Model } from "mongoose";
 
 import * as appUtils from "../../../utils/appUtils";
 import * as config from "../../../config/index";
-import { GigStatus } from "../models";
+import { GigStatus, IGig, IUser } from "../models";
 
 let Schema = mongoose.Schema;
 
 export interface IStudentGig extends mongoose.Document {
 	_id: string;
 
-	userId: string;
-	gigId: string;
+	userId: string | IUser;
+	gigId: string | IGig;
 
 	status: GigStatus
 	

@@ -24,7 +24,7 @@ export class StudentGigRoute extends BaseRoute {
     }
 
     private init() {
-        this.router.get("/applicants", 
+        this.router.get("/applicants",
             studentGigValidator.validateGetApplicants,
             auth.UserAuth,
             userAccess.activeUserType(UserType.client),
@@ -38,7 +38,7 @@ export class StudentGigRoute extends BaseRoute {
             }
         )
 
-        this.router.post("/apply", 
+        this.router.post("/apply",
             studentGigValidator.validateApply,
             auth.UserAuth,
             userAccess.activeUserType(UserType.student),
@@ -51,5 +51,17 @@ export class StudentGigRoute extends BaseRoute {
                 }
             }
         )
+
+        this.router.get('/mine',
+            auth.UserAuth,
+            userAccess.activeUserType(UserType.client),
+            async (req, res) => {
+                try {
+                    const result = await studentGigController.getMyGigs(req.body)
+                    sendResp(res, result)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
     }
 }

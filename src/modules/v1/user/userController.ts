@@ -114,7 +114,7 @@ export class UserController {
             await userDao.updateUser({
                 firstName: params.firstName,
                 lastName: params.lastName,
-                addresss: params.address,
+                address: params.address,
                 isPushNotification: !!params.pushNotificationKey,
                 pushNotificationKey: params.pushNotificationKey,
                 status: config.CONSTANT.STATUS.ACTIVE
@@ -220,6 +220,17 @@ export class UserController {
                 status: config.CONSTANT.STATUS.ACTIVE
             }, params.userData)
             return userConstant.MESSAGES.SUCCESS.UPDATED
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
+    async userData (params: UserRequest.UserDetails) {
+        try {
+            if (!params.userId) {
+                params.userId = params.userData.id
+            }
+            return await userDao.userDetails(params)
         } catch (error) {
             return Promise.reject(error)
         }

@@ -9,6 +9,7 @@ import { userDao } from './userDao';
 import { userAccess } from '../../../middleware/userAccess';
 import { UserType } from './userModel';
 import { CONSTANT } from '../../../config';
+import { upload } from '../../../lib/UploadManager';
 export class UserRoute extends BaseRoute {
 
     public static path = '/user';
@@ -167,6 +168,23 @@ export class UserRoute extends BaseRoute {
                 }
             })
 
+        this.router.post('/profileInfo',
+            userValidator.validateUserDetail,
+            auth.UserAuth,
+            userAccess.allowList(CONSTANT.STATUS.ACTIVE),
+            async (req, res) => {
+                try {
+                    const reqData = {
+                        ...req.body,
+                        userId: req.query.userId
+                    }
+                    const result = await userController.userData(reqData)
+                    sendResp(res, result)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
+
         this.router.post("/push/add",
             userValidator.validatePushKey,
             auth.UserAuth,
@@ -178,5 +196,15 @@ export class UserRoute extends BaseRoute {
                     handleError(res, error)
                 }
             })
+
+        this.router.post('/upload', async (req: any, res, next) => {
+            req.uploadDirName = "profilePics"
+            req.uploadFileName = 'tmp'
+            next()
+        }, upload.single('avatar'), async (req, res, next) => {
+            console.log(req.body)
+            console.log('?')
+            next()
+        })
     }
 }

@@ -142,7 +142,7 @@ export const verifyToken = celebrate({
 
 export const validateUserDetail = celebrate({
     query: {
-        userId: Joi.string().required()
+        userId: Joi.string()
     }
 });
 

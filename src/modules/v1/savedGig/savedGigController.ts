@@ -6,7 +6,8 @@ import { CONSTANT } from "../../../config";
 export class SavedGigController {
     async saveGig(params: SavedGigRequest.SaveGig) {
         try {
-            savedGigDao.saveGig(params)
+            await savedGigDao.saveGig(params)
+            return MESSAGES.SUCCESS.GIG_SAVED
         } catch (error) {
             return Promise.reject(error)
         }

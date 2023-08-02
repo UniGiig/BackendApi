@@ -47,7 +47,7 @@ export interface IUser extends mongoose.Document {
 
 	services: Array<mongoose.Schema.Types.ObjectId>;
 
-	aboutYourSelf: String
+	aboutYourSelf: string
 	jobsCompleted: mongoose.Schema.Types.ObjectId[]
 	jobsApplied: number,
 

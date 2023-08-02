@@ -85,6 +85,7 @@ export declare interface Server {
         AWS_BUCKET: string | null;
         AWS_ACCESS_KEY: string | null;
         AWS_SECRET_KEY: string | null;
+        AWS_SESSION_KEY: string | null;
         AWS_REGION: string | null
     }
 } 

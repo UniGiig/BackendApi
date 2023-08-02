@@ -12,14 +12,32 @@ import { MESSAGES } from "./userConstant";
 
 export class UserDao extends BaseDao {
 
-	async userDetails(params) {
+	async userDetails(params: UserRequest.UserDetails) {
 		let query: any = {};
 		query._id = params.userId;
 		query.status = { "$ne": config.CONSTANT.STATUS.DELETED };
 
-		let projection = { updatedAt: 0, action: 0, hash: 0, salt: 0, otp:0, otpCreated: 0 };
+		let softProjection = { updatedAt: 0, password: 0, pushNotificationKey: 0 };
+		let projection = {
+			...softProjection,
+			address: 0,
+			email: 0,
+			fullMobileNo: 0,
+			mobileNo: 0,
+			facebookId: 0,
+			googleId: 0,
+			appleId: 0,
+			isMobileVerified: 0,
+			isEmailVerified: 0,
+		}
 
 		let options = {};
+
+		// Save mongo requests when we don't need them
+		if (params.userData.id === query._id) {
+			// Clone existing data and overwrite what we don't want to give.
+			return {...params.userData, ...softProjection}
+		}
 
 		return await this.findOneLean("users", query, projection, options);
 	}
@@ -251,7 +269,9 @@ export class UserDao extends BaseDao {
 		return await this.updateOne("users", query, params, {});
 	}
 
-	async updateUser (update: object, userData: AuthParams) {
+	async updateUser (update: Partial<IUser>, userData: AuthParams) {
+		delete update.password;
+
 		return await this.updateOne('users', {_id: userData._id}, update, {})
 	}
 

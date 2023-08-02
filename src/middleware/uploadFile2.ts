@@ -1,0 +1,56 @@
+import * as multer from 'multer';
+import { NextFunction, Request, Response } from "express";
+import { handleError } from "../utils/response";
+import * as config from '../config'
+import { fromInstanceMetadata } from "@aws-sdk/credential-providers";
+import { S3Client } from '@aws-sdk/client-s3';
+import multerS3 = require('multer-s3');
+
+const s3 = new S3Client({
+    region: config.SERVER.S3.AWS_REGION,
+    // credentials: fromInstanceMetadata()
+    // During production, we should uncomment the line above to use the credentials from EC2
+    // I have already set up the appropiate IAM rules for it.
+    credentials: {
+        accessKeyId: config.SERVER.S3.AWS_ACCESS_KEY,
+        secretAccessKey: config.SERVER.S3.AWS_SECRET_KEY,
+        sessionToken: config.SERVER.S3.AWS_SESSION_KEY,
+    }
+})
+
+export class UploadFile {
+
+    constructor() {
+    }
+
+    file = (uploadDirName: string, uploadFileName: string) => async (req: Request, res: Response, next: NextFunction) => {
+        try {
+
+            const storage = multerS3({
+                s3,
+                bucket: config.SERVER.S3.AWS_BUCKET,
+                metadata: function (req, file, cb) {
+                    cb(null, {fieldName: file.fieldname});
+                },
+                key: function (req, file, cb) {
+                    cb(null, uploadDirName + '/' + uploadFileName)
+                }
+            })
+
+            const upload = multer({ storage });
+            return upload.single('pic')(req, res, () => {
+                // Remember, the middleware will call it's next function
+                // so we can inject our controller manually as the next()
+
+                // @ts-ignore
+                if (!req.file) return res.json({ error: "ErrorMessages.invalidFiletype" })
+                next()
+            })
+        } catch (err) {
+            return handleError(res, err);
+        }
+
+    }
+
+}
+export const uploadFiles = new UploadFile();

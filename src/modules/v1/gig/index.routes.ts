@@ -54,7 +54,7 @@ export class GigRoute extends BaseRoute {
         this.router.post("/",
             gigValidator.validatePostGigRequired,
             auth.UserAuth,
-            userAccess.userType(UserType.client),
+            userAccess.activeUserType(UserType.client),
             async (req, res) => {
                 try {
                     const newDoc = await gigController.postGig(req.body)
@@ -71,7 +71,8 @@ export class GigRoute extends BaseRoute {
             userAccess.activeUserType(UserType.client),
         async (req, res) => {
             try {
-                sendResp(res, {})
+                const result = gigController.hireApplicant(req.body)
+                sendResp(res, result)
             } catch (error) {
                 handleError(res, error)
             }

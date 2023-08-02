@@ -23,9 +23,6 @@ export class GigController {
 
     async postGig(params: GigRequest.PostGig) {
         try {
-            if (params.userData.status != CONSTANT.STATUS.ACTIVE) {
-                return Promise.reject(MESSAGES.ERROR.AUTH)
-            }
             await gigDao.addGig(params)
             return MESSAGES.SUCCESS.POST_GIG
         } catch (error) {

@@ -1,18 +1,25 @@
 import { AuthParams } from "../../../interface";
 import { StudentGigRequest } from "../../../interface/StudentGigRequest";
 import { BaseDao } from "../base";
-import { GigStatus } from "../models";
+import { GigStatus, IGig, IStudentGig, IUser } from "../models";
 import { MESSAGES } from "./studentGigConstant";
 
 export class StudentGigDao extends BaseDao {
     async getApplicants(params, userData: AuthParams) {
         const gig = await this.findOne('gigs', {_id: params.gigId}, {}, {}, {})
-        if (gig.userId !== userData.id) {
+        // console.log(gig.userId)
+        // console.log(userData.id)
+        // The test results show the only way to prove inequality.
+        // console.log(gig.userId == userData.id) false
+        // console.log(gig.userId === userData.id) false
+        // console.log(gig.userId == userData._id) true
+        // console.log(gig.userId === userData._id) false
+        if (gig.userId != userData._id) {
             return Promise.reject(MESSAGES.ERROR.NO_SUCH_ITEM_EXISTS)
         }
         return await this.find('studentGigs', {gigId: params.gigId}, {}, {}, {}, {}, {
             path: 'userId',
-            select: { 'email': 1,'aboutYourSelf':1, 'services': 1, 'jobsCompleted': 1}
+            select: 'firstName lastName profilePicture aboutYourSelf jobsCompleted userType zipcode'
          })
     }
 
@@ -36,6 +43,34 @@ export class StudentGigDao extends BaseDao {
         } catch (error) {
             return Promise.reject(error)
         }
+    }
+
+    async getMyGigs(params) {
+        // Get all gigs that this user has created
+        const gigs: IGig[] = await this.find('gigs', {userId: params.userData._id}, {}, {}, {}, {}, {})
+        let applicants = []
+
+        // Go through each one and get all of the applicants for them.
+        // Workaround: foreach loops are annoying when used with promises, so manual repeating
+        for (let item of gigs) {
+            // Save mongodb requests when unnessacary
+            if (item.appliedUsers === 0) {
+                continue
+            }
+            // Add the user - will delete most information
+            const studentGigItems: IStudentGig[] = await this.find('studentGigs', {gigId: item.id}, {}, {}, {}, {}, {
+                path: 'userId',
+                select: 'firstName lastName profilePicture aboutYourSelf jobsCompleted userType zipcode'
+            })
+            for (let applicant of studentGigItems) {
+                applicant.gigId = item
+
+                applicants.push(applicant)
+                console.log(applicant)
+            }
+        }
+        console.log(applicants)
+        return applicants
     }
 }
 
