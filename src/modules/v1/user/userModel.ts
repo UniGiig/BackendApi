@@ -40,7 +40,7 @@ export interface IUser extends mongoose.Document {
 	isEmailVerified: boolean;
 
 	userType: UserType
-	zipcode?: number;
+	zipcode?: string;
 	isPushNotification: boolean;
 	pushNotificationKey?: string;
 	profilePicture?: string;
@@ -70,7 +70,7 @@ const userSchema = new Schema({
 	isEmailVerified: {type: Boolean, default: false},
 
 	userType: Number,
-	zipcode: Number,
+	zipcode: String,
 	isPushNotification: {type: Boolean, default: false},
 	pushNotificationKey: String,
 	profilePicture: String,

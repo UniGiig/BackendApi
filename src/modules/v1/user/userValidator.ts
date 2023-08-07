@@ -233,7 +233,9 @@ export const validateStudentSetup = celebrate({
         countryCode: fieldsValidator.countryCode['required'],
         mobileNo: fieldsValidator.mobileNo["required"],
 
-        zipcode: Joi.number().min(10 ** 5).max(10 ** 6 - 1).required()
+        // zipcode: Joi.number().min(10 ** 4).max(10 ** 5 - 1).required()
+        // New examples that now work 01867 and 01867-3665
+        zipcode: Joi.string().regex(/^[0-9]{5}(-[0-9]{4})?$/)
     }
 })
 
