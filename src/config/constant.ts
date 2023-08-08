@@ -290,8 +290,8 @@ export const CONSTANT = {
         }
     },
     USER_TYPES: {
-        admin: 1,
-        users: 2,
+        client: "client",
+        student: "student"
     },
     GENDER: {
         MALE: 1,
@@ -377,7 +377,7 @@ export const CONSTANT = {
         },
         CRASH_REPORT_EMAIL_TO: "",
         BCC_MAIL: [""],
-        FROM_MAIL: ""
+        FROM_MAIL: "noreply@unigiig.com"
     },
     JOB_SCHEDULER_TYPE : {
         AUTO_SESSION_EXPIRE: "AUTO_SESSION_EXPIRE"
@@ -414,6 +414,12 @@ export const CONSTANT = {
     },
     SETTING_TYPE: {
         MAINTENANCE: "maintenance"
+    },
+    SMS: {
+        TOKEN: "[TOKEN]",
+        TEMPLATES: {
+            SEND_OTP: "Use this otp to verify your mobile number OTP_NUMBER - UniGiig",
+        }
     }
 };
 

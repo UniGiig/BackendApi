@@ -116,7 +116,7 @@ export class UserRoute extends BaseRoute {
 
         this.router.get("/student/isSetup", 
             auth.UserAuth,
-            userAccess.userType(UserType.student),
+            //userAccess.userType(UserType.student),
             async (req, res) => {
                 try {
                     const result = userController.isStudentSetup(req.body)
@@ -129,8 +129,8 @@ export class UserRoute extends BaseRoute {
         this.router.post("/student/setup",
             userValidator.validateStudentSetup,
             auth.UserAuth,
-            userAccess.userType(UserType.student),
-            userAccess.allowList(CONSTANT.STATUS.INACTIVE),
+            //userAccess.userType(UserType.student),
+            //userAccess.allowList(CONSTANT.STATUS.INACTIVE),
             async (req, res) => {
                 try {
                     const result = userController.studentSetup(req.body)
@@ -143,8 +143,8 @@ export class UserRoute extends BaseRoute {
         this.router.post("/student/setup/otp",
             userValidator.validateStudentSetupOtp,
             auth.UserAuth,
-            userAccess.userType(UserType.student),
-            userAccess.allowList(CONSTANT.STATUS.INACTIVE), 
+            //userAccess.userType(UserType.student),
+            //userAccess.allowList(CONSTANT.STATUS.INACTIVE), 
             async (req, res) => {
                 try {
                     const result = userController.studentSetup(req.body)
@@ -157,8 +157,8 @@ export class UserRoute extends BaseRoute {
         this.router.post("/student/setup/finish",
             userValidator.validateStudentSetupFinish,
             auth.UserAuth,
-            userAccess.userType(UserType.student),
-            userAccess.allowList(CONSTANT.STATUS.INACTIVE), 
+            //userAccess.userType(UserType.student),
+            //userAccess.allowList(CONSTANT.STATUS.INACTIVE), 
             async (req, res) => {
                 try {
                     const result = userController.studentSetup(req.body)
@@ -171,7 +171,7 @@ export class UserRoute extends BaseRoute {
         this.router.post('/profileInfo',
             userValidator.validateUserDetail,
             auth.UserAuth,
-            userAccess.allowList(CONSTANT.STATUS.ACTIVE),
+            //userAccess.allowList(CONSTANT.STATUS.ACTIVE),
             async (req, res) => {
                 try {
                     const reqData = {

@@ -94,14 +94,6 @@ export class AuthToken {
     
             let jwtPayload = await tokenManager.decodeToken({ accessToken });
             let tokenData = await tokenManager.verifyToken({ "accessToken": accessToken }, CONSTANT.ACCOUNT_LEVEL.USER);
-                // let isValid = await this.apiKeyFunction(request.headers.api_key);
-                // if (!isValid) {
-                //     return ({ isValid: false, credentials: { accessToken: accessToken, tokenData: {} } });
-                //     // throw customException.unauthorizedAccessException();
-                // } else {
-
-                // let tokenData = await tokenManager.verifyToken({ "accessToken": accessToken, "salt": jwtPayload.payload.salt }, CONSTANT.ACCOUNT_LEVEL.USER);
-                // console.log("DDF");
             if (SERVER.IS_REDIS_ENABLE) {
                 let step1 = await redisClient.getValue(accessToken);
                 if (!step1) {

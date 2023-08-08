@@ -25,6 +25,14 @@ const sesTransporter = nodemailer.createTransport(ses({
 class MailManager {
     constructor() {
         this.fromEmail = config.CONSTANT.EMAIL_TEMPLATE.FROM_MAIL;
+        this.mailUtils = {
+            supportMail: config.SERVER.SUPPORT_MAIL,
+            projectName: config.SERVER.APP_NAME,
+            appUrl: config.SERVER.APP_URL,
+            facebook: config.CONSTANT.SOCIAL_LINKS.FACEBOOK,
+            instagram: config.CONSTANT.SOCIAL_LINKS.INSTAGRAM,
+            twitter: config.CONSTANT.SOCIAL_LINKS.TWITTER
+        };
     }
     async sendMailViaSmtp(params) {
         try {
@@ -79,89 +87,38 @@ class MailManager {
     }
     async forgotPasswordEmailToAdmin(params, url) {
         const mailContent = await (new TemplateUtil_1.TemplateUtil(config.SERVER.TEMPLATE_PATH + "forgot-password.html"))
-            .compileFile({
-            "url": `${url}` + `/account/reset-password/${params.accessToken}`,
-            "year": new Date().getFullYear(),
-            "name": params.name,
-            "validity": appUtils.timeConversion(10 * 60 * 1000),
-            "appUrl": config.SERVER.APP_URL,
-            "projectName": config.SERVER.APP_NAME,
-            "facebook": config.CONSTANT.SOCIAL_LINKS.FACEBOOK,
-            "instagram": config.CONSTANT.SOCIAL_LINKS.INSTAGRAM,
-            "twitter": config.CONSTANT.SOCIAL_LINKS.TWITTER
-        });
+            .compileFile(Object.assign({ "url": `${url}` + `/account/reset-password/${params.accessToken}`, "year": new Date().getFullYear(), "name": params.name, "validity": appUtils.timeConversion(10 * 60 * 1000) }, this.mailUtils));
         await this.sendMail({ "email": params.email, "subject": config.CONSTANT.EMAIL_TEMPLATE.SUBJECT.FORGOT_PWD_EMAIL, "content": mailContent });
     }
     async sendWelcomeEmail(params) {
         const mailContent = await (new TemplateUtil_1.TemplateUtil(config.SERVER.TEMPLATE_PATH + "welcome-email.html"))
-            .compileFile({
-            "password": params.password,
-            "year": new Date().getFullYear(),
-            "userName": params.name,
-            "mobileNo": params.mobileNo,
-            "supportMail": config.SERVER.SUPPORT_MAIL,
-            "projectName": config.SERVER.APP_NAME,
-            "appUrl": config.SERVER.APP_URL,
-            "facebook": config.CONSTANT.SOCIAL_LINKS.FACEBOOK,
-            "instagram": config.CONSTANT.SOCIAL_LINKS.INSTAGRAM,
-            "twitter": config.CONSTANT.SOCIAL_LINKS.TWITTER
-        });
+            .compileFile(Object.assign({ "year": new Date().getFullYear(), "userName": params.name, "mobileNo": params.mobileNo }, this.mailUtils));
+        await this.sendMail({ "email": params.email, "subject": config.CONSTANT.EMAIL_TEMPLATE.SUBJECT.WELCOME, "content": mailContent });
+    }
+    async sendStudentSignup(params) {
+        const mailContent = await (new TemplateUtil_1.TemplateUtil(config.SERVER.TEMPLATE_PATH + "student-signup-otp.html"))
+            .compileFile(Object.assign({ "year": new Date().getFullYear(), "otp": params.otp, "email": params.email }, this.mailUtils));
         await this.sendMail({ "email": params.email, "subject": config.CONSTANT.EMAIL_TEMPLATE.SUBJECT.WELCOME, "content": mailContent });
     }
     async appCrashReportEmail(params) {
         console.log("send mail report", params);
         const mailContent = await (new TemplateUtil_1.TemplateUtil(config.SERVER.TEMPLATE_PATH + "crash-email.html"))
-            .compileFile({
-            "crashReport": params,
-            "supportMail": config.SERVER.SUPPORT_MAIL,
-            "projectName": config.SERVER.APP_NAME,
-            "appUrl": config.SERVER.APP_URL,
-            "facebook": config.CONSTANT.SOCIAL_LINKS.FACEBOOK,
-            "instagram": config.CONSTANT.SOCIAL_LINKS.INSTAGRAM,
-            "twitter": config.CONSTANT.SOCIAL_LINKS.TWITTER
-        });
+            .compileFile(Object.assign({ "crashReport": params }, this.mailUtils));
         await this.sendMail({ "email": config.CONSTANT.EMAIL_TEMPLATE.CRASH_REPORT_EMAIL_TO, "subject": config.CONSTANT.EMAIL_TEMPLATE.SUBJECT.CARSH_EMAIL, "content": mailContent });
     }
     async appCronEmail(params) {
         const mailContent = await (new TemplateUtil_1.TemplateUtil(config.SERVER.TEMPLATE_PATH + "cronTime.html"))
-            .compileFile({
-            "MSG": params.MSG,
-            "appUrl": config.SERVER.APP_URL,
-            "facebook": config.CONSTANT.SOCIAL_LINKS.FACEBOOK,
-            "instagram": config.CONSTANT.SOCIAL_LINKS.INSTAGRAM,
-            "twitter": config.CONSTANT.SOCIAL_LINKS.TWITTER
-        });
+            .compileFile(Object.assign({ "MSG": params.MSG }, this.mailUtils));
         await this.sendMail({ "email": config.CONSTANT.EMAIL_TEMPLATE.CRASH_REPORT_EMAIL_TO, "subject": config.CONSTANT.EMAIL_TEMPLATE.SUBJECT.CARSH_EMAIL, "content": mailContent });
     }
     async sendAdminWelcomeEmail(params) {
         const mailContent = await (new TemplateUtil_1.TemplateUtil(config.SERVER.TEMPLATE_PATH + "welcome-email-admin.html"))
-            .compileFile({
-            "email": params.email,
-            "password": params.password,
-            "supportMail": config.SERVER.SUPPORT_MAIL,
-            "projectName": config.SERVER.APP_NAME,
-            "name": params.adminName,
-            "year": new Date().getFullYear(),
-            "appUrl": config.SERVER.APP_URL,
-            "loginUrl": params.loginUrl,
-            "facebook": config.CONSTANT.SOCIAL_LINKS.FACEBOOK,
-            "instagram": config.CONSTANT.SOCIAL_LINKS.INSTAGRAM,
-            "twitter": config.CONSTANT.SOCIAL_LINKS.TWITTER
-        });
+            .compileFile(Object.assign({ "email": params.email, "password": params.password, "name": params.adminName, "year": new Date().getFullYear() }, this.mailUtils));
         await this.sendMail({ "email": params.email, "subject": config.CONSTANT.EMAIL_TEMPLATE.SUBJECT.WELCOME, "content": mailContent });
     }
     async sendPassword(payload) {
         const mailContent = await (new TemplateUtil_1.TemplateUtil(config.SERVER.TEMPLATE_PATH + "register-user.html"))
-            .compileFile({
-            "name": payload.firstName + " " + payload.middleName + " " + payload.lastName,
-            "email": payload.email,
-            "password": payload.password,
-            "url": `${config.SERVER.APP_URL}${config.SERVER.API_BASE_URL}/common/deepLink?fallback=${config.SERVER.ADMIN_URL}/login&android=${config.CONSTANT.DEEPLINK.ANDROID_SCHEME}?type=login&ios=${config.CONSTANT.DEEPLINK.IOS_SCHEME}login@&type=login`,
-            "year": new Date().getFullYear(),
-            "facebook": config.CONSTANT.SOCIAL_LINKS.FACEBOOK,
-            "instagram": config.CONSTANT.SOCIAL_LINKS.INSTAGRAM,
-            "twitter": config.CONSTANT.SOCIAL_LINKS.TWITTER
-        });
+            .compileFile(Object.assign({ "name": payload.firstName + " " + payload.middleName + " " + payload.lastName, "email": payload.email, "password": payload.password, "url": `${config.SERVER.APP_URL}${config.SERVER.API_BASE_URL}/common/deepLink?fallback=${config.SERVER.ADMIN_URL}/login&android=${config.CONSTANT.DEEPLINK.ANDROID_SCHEME}?type=login&ios=${config.CONSTANT.DEEPLINK.IOS_SCHEME}login@&type=login`, "year": new Date().getFullYear() }, this.mailUtils));
         await this.sendMail({
             "email": payload.email,
             "subject": config.CONSTANT.EMAIL_TEMPLATE.SUBJECT.WELCOME,

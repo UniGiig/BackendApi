@@ -15,7 +15,7 @@ let Schema = mongoose.Schema;
 
 export enum UserType {
 	client,
-	student
+	student,
 }
 
 export interface IUser extends mongoose.Document {
@@ -56,24 +56,32 @@ export interface IUser extends mongoose.Document {
 
 const userSchema = new Schema({
 	_id: { type: mongoose.Schema.Types.ObjectId, required: true, auto: true },
-	firstName: String,
-	lastName: String,
-	address: String,
-	email: String,
-	password: String,
+	firstName: { type: String, trim: true, index: true, default: "" },
+	lastName: { type: String, trim: true, index: true, default: "" },
+	address: { type: String, trim: true, default: "" },
+	email: { type: String, trim: true, default: "" },
+	// password: String,
+	hash: { type: String, default: "" },
 
-	countryCode: String,
-	mobileNo: String,
-	fullMobileNo: String,
+	otp: { type: String, default: "" },
+	otpCreated: { type: Date, default: "" },
 
-	isMobileVerified: {type: Boolean, default: false},
-	isEmailVerified: {type: Boolean, default: false},
+	countryCode: { type: String, default: "" },
+	mobileNo: { type: String, default: "" },
+	fullMobileNo: { type: String, default: "" },
 
-	userType: Number,
-	zipcode: Number,
-	isPushNotification: {type: Boolean, default: false},
-	pushNotificationKey: String,
-	profilePicture: String,
+	isMobileVerified: { type: Boolean, default: false },
+	isEmailVerified: { type: Boolean, default: false },
+
+	userType: {
+		type: Number,
+		enum: Object.values(config.CONSTANT.USER_TYPES),
+		default: config.CONSTANT.USER_TYPES.student
+	},
+	zipcode: { type: String, trim: true, default: "" },
+	isPushNotification: { type: Boolean, default: false },
+	pushNotificationKey: { type: String, trim: true, default: "" },
+	profilePicture: { type: String, trim: true, default: "" },
 
 	facebookId: { type: String, trim: true, index: true },
 	isFacebookLogin: { type: Boolean, default: false },
@@ -82,11 +90,11 @@ const userSchema = new Schema({
 	appleId: { type: String, trim: true, index: true },
 	isAppleLogin: { type: Boolean, default: false },
 
-	services: {type: Array<mongoose.Schema.Types.ObjectId>, default: []},
+	services: { type: Array<mongoose.Schema.Types.ObjectId>, default: [] },
 
-	aboutYourSelf: {type: String, default: ''},
-	jobsCompleted: {type: Array<mongoose.Schema.Types.ObjectId>, default: []},
-	jobsApplied: {type: Number, default: 0},
+	aboutYourSelf: { type: String, default: '' },
+	jobsCompleted: { type: Array<mongoose.Schema.Types.ObjectId>, default: [] },
+	jobsApplied: { type: Number, default: 0 },
 
 	status: {
 		type: String,

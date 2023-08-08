@@ -292,8 +292,8 @@ exports.CONSTANT = {
         }
     },
     USER_TYPES: {
-        admin: 1,
-        users: 2,
+        client: 1,
+        student: 2
     },
     GENDER: {
         MALE: 1,
@@ -379,7 +379,7 @@ exports.CONSTANT = {
         },
         CRASH_REPORT_EMAIL_TO: "",
         BCC_MAIL: [""],
-        FROM_MAIL: ""
+        FROM_MAIL: "noreply@unigiig.com"
     },
     JOB_SCHEDULER_TYPE: {
         AUTO_SESSION_EXPIRE: "AUTO_SESSION_EXPIRE"

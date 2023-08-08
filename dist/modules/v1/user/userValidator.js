@@ -1,99 +1,9 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.validateUserList = exports.validateLoginWithOtp = exports.validateLogin = exports.changeForgetPassword = exports.resendOtp = exports.commonVerifyOtp = exports.validatePushKey = exports.validateStudentSetupFinish = exports.validateStudentSetupOtp = exports.validateStudentSetup = exports.validateFinishClientSignup = exports.VerifyOtp = exports.ClientSignup = exports.validateFinishStudentSignup = exports.VerifyEmailOtp = exports.StudentSignup = exports.changePassword = exports.validateMultiBlock = exports.validateBlockUser = exports.validateDeleteUser = exports.validateUserDetail = exports.verifyToken = exports.changeForgotPassword = exports.forgotPassword = exports.profile = exports.validateDeleteAddress = exports.validateEditAddress = exports.validateAddAddress = exports.validateEditUserByAdmin = exports.validateSignup = void 0;
+exports.validateUserList = exports.validateLoginWithOtp = exports.validateLogin = exports.changeForgetPassword = exports.resendOtp = exports.commonVerifyOtp = exports.validatePushKey = exports.validateStudentSetupFinish = exports.validateStudentSetupOtp = exports.validateStudentSetup = exports.validateFinishClientSignup = exports.VerifyOtp = exports.ClientSignup = exports.validateFinishStudentSignup = exports.VerifyEmailOtp = exports.StudentSignup = exports.changePassword = exports.validateMultiBlock = exports.validateBlockUser = exports.validateDeleteUser = exports.validateUserDetail = exports.verifyToken = exports.changeForgotPassword = exports.forgotPassword = exports.profile = void 0;
 const constant_1 = require("../../../config/constant");
 const celebrate_1 = require("celebrate");
 const utils_1 = require("../../../utils");
-exports.validateSignup = (0, celebrate_1.celebrate)({
-    body: {
-        name: utils_1.fieldsValidator.name["minlength"],
-        contactPerson: utils_1.fieldsValidator.name["minlength"],
-        gstIn: celebrate_1.Joi.string().trim().min(5),
-        panNo: celebrate_1.Joi.string().trim().min(5),
-        email: utils_1.fieldsValidator.email["optional"],
-        countryCode: utils_1.fieldsValidator.countryCode["optional"],
-        mobileNo: utils_1.fieldsValidator.mobileNo["optional"],
-        password: utils_1.fieldsValidator.password["required"],
-        deviceId: utils_1.fieldsValidator.deviceId,
-        deviceToken: utils_1.fieldsValidator.deviceToken,
-        // distribution: Joi.string().optional(),
-        transport: celebrate_1.Joi.string().optional(),
-        salesStaf: celebrate_1.Joi.string().optional(),
-        NoOFEmp: celebrate_1.Joi.string().optional(),
-        customerGroup: celebrate_1.Joi.string().optional(),
-        dispatchPlant: celebrate_1.Joi.string().allow("").optional(),
-        transporterName: celebrate_1.Joi.string().optional(),
-        cartridge: celebrate_1.Joi.string().allow("").optional(),
-        transportationMode: celebrate_1.Joi.string().allow("").optional(),
-        discount: celebrate_1.Joi.number().allow("").optional(),
-        distributionArea: celebrate_1.Joi.string().allow("").optional(),
-        constitutionApplication: celebrate_1.Joi.array().optional(),
-        businessAssociations: celebrate_1.Joi.array().optional(),
-        panImage: celebrate_1.Joi.string().optional(),
-        gsTImage: celebrate_1.Joi.string().optional(),
-        address: celebrate_1.Joi.object({
-            address: utils_1.fieldsValidator.address,
-            landmark: utils_1.fieldsValidator.landmark,
-            houseNo: utils_1.fieldsValidator.houseNo,
-            state: utils_1.fieldsValidator.state,
-            district: celebrate_1.Joi.string().allow(""),
-            city: utils_1.fieldsValidator.city,
-            pincode: utils_1.fieldsValidator.pincode
-        }).optional()
-    }
-});
-exports.validateEditUserByAdmin = (0, celebrate_1.celebrate)({
-    body: {
-        Id: utils_1.fieldsValidator.userId["required"],
-        name: utils_1.fieldsValidator.name["minlength"],
-        contactPerson: utils_1.fieldsValidator.name["minlength"],
-        gstIn: celebrate_1.Joi.string().trim().allow("").optional(),
-        panNo: celebrate_1.Joi.string().trim().allow("").optional(),
-        email: utils_1.fieldsValidator.email["optional"],
-        countryCode: utils_1.fieldsValidator.countryCode["optional"],
-        mobileNo: utils_1.fieldsValidator.mobileNo["optional"],
-        priceGroup: celebrate_1.Joi.string().optional(),
-        productCategory: celebrate_1.Joi.string().optional(),
-        customerGroup: celebrate_1.Joi.string().optional(),
-        dispatchPlant: celebrate_1.Joi.string().allow("").optional(),
-        transportationMode: celebrate_1.Joi.string().allow("").optional(),
-        cartridge: celebrate_1.Joi.string().allow("").optional(),
-        discount: celebrate_1.Joi.number().allow("").optional(),
-        distributionArea: celebrate_1.Joi.string().allow("").optional(),
-        transporterName: celebrate_1.Joi.string().allow("").optional(),
-        userCode: celebrate_1.Joi.string().allow("").optional(),
-        password: celebrate_1.Joi.string().optional(),
-        status: celebrate_1.Joi.string().valid(constant_1.CONSTANT.STATUS.ACTIVE, constant_1.CONSTANT.STATUS.BLOCKED, constant_1.CONSTANT.STATUS.INACTIVE).optional(),
-    }
-});
-exports.validateAddAddress = (0, celebrate_1.celebrate)({
-    body: {
-        address: utils_1.fieldsValidator.address,
-        landmark: utils_1.fieldsValidator.landmark,
-        houseNo: utils_1.fieldsValidator.houseNo,
-        state: utils_1.fieldsValidator.state,
-        district: celebrate_1.Joi.string().allow(""),
-        city: utils_1.fieldsValidator.city,
-        pincode: utils_1.fieldsValidator.pincode
-    }
-});
-exports.validateEditAddress = (0, celebrate_1.celebrate)({
-    body: {
-        addressId: utils_1.fieldsValidator.addressId,
-        address: utils_1.fieldsValidator.address,
-        landmark: utils_1.fieldsValidator.landmark,
-        houseNo: utils_1.fieldsValidator.houseNo,
-        state: utils_1.fieldsValidator.state,
-        district: celebrate_1.Joi.string().allow(""),
-        city: utils_1.fieldsValidator.city,
-        pincode: utils_1.fieldsValidator.pincode
-    }
-});
-exports.validateDeleteAddress = (0, celebrate_1.celebrate)({
-    query: {
-        addressId: utils_1.fieldsValidator.addressId
-    }
-});
 exports.profile = (0, celebrate_1.celebrate)({
     body: {
         name: celebrate_1.Joi.string().regex(constant_1.CONSTANT.REGEX.NAME).allow('').optional(),
@@ -160,10 +70,12 @@ exports.StudentSignup = (0, celebrate_1.celebrate)({
             .trim()
             .lowercase()
             .email()
-            .regex(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.edu$/)
+            // .regex(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.edu$/)
             .required(),
         password: utils_1.fieldsValidator.password['required'],
-        platform: celebrate_1.Joi.string().valid("ios", "android").required()
+        platform: celebrate_1.Joi.string().valid("ios", "android").required(),
+        deviceId: utils_1.fieldsValidator.deviceId,
+        deviceToken: utils_1.fieldsValidator.deviceToken
     }
 });
 exports.VerifyEmailOtp = (0, celebrate_1.celebrate)({

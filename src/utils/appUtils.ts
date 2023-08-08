@@ -213,7 +213,7 @@ let tinyUrl = (url: string) => {
 	});
 };
 
-let getRandomOtp = function () {
+let getRandomOtp = async function () {
 	return randomstring.generate({ charset: "numeric", length: 4 });
 };
 

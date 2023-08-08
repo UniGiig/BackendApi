@@ -20,9 +20,13 @@ export declare namespace UserRequest {
 		role?: string[];
 	}
 
-	interface ClientSignup {
+	export interface ClientSignup {
+		userId: string;
 		countryCode: string;
 		mobileNo: string;
+		userType?: string;
+		otpCreated?: string;
+		fullMobileNo?: string;
 		platform: 'ios' | 'android';
 	}
 
@@ -33,9 +37,15 @@ export declare namespace UserRequest {
 		pushNotificationKey?: string
 	}
 
-	interface StudentSignup {
+	export interface StudentSignup {
 		email: string,
 		password: string,
+		otp?: string,
+		otpCreated?: Date,
+		userId?: string,
+		hash?: string;
+		deviceId: string,
+		deviceToken: string,
 		platform: 'ios' | 'android'
 	}
 

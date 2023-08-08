@@ -121,6 +121,12 @@ export const MESSAGES = {
 			"type": "OTP_VERIFIED",
 			"data": data
 		}},
+		EMAIL_OTP_ALREADY_VERIFIED: data=>{ return {
+			"statusCode": config.CONSTANT.HTTP_STATUS_CODE.OK,
+			"message": "Otp already verified.",
+			"type": "EMAIL_OTP_ALREADY_VERIFIED",
+			"data": data
+		}},
 		OTP_SENT: {
 			"statusCode": config.CONSTANT.HTTP_STATUS_CODE.CREATED,
 			"message": "OTP has been sent to the specified phone number",

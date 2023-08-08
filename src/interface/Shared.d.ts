@@ -20,6 +20,7 @@ declare interface UserSetting extends TokenData {
 declare interface TokenData {
 	_id: string;
 	accountLevel: UserType.client | UserType.student;
+	otp?: string;
 	platform: "ios" | "android";
 }
 
@@ -151,7 +152,7 @@ declare interface CreateEmailOtp {
 }
 
 declare interface VerifyEmailOtp extends UserData {
-	otp: number;
+	otp: string;
 	email: string;
 }
 
@@ -161,7 +162,7 @@ declare interface CreateOtp {
 }
 
 declare interface VerifyOtp extends UserData {
-	otp: number;
+	otp: string;
 	mobileNo: string;
 	countryCode: string;
 }

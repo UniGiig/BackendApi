@@ -2,109 +2,6 @@ import { CONSTANT } from '../../../config/constant';
 import { celebrate, Joi, errors, Segments } from 'celebrate';
 import { fieldsValidator } from "../../../utils";
 
-export const validateSignup = celebrate({
-    body: {
-        name: fieldsValidator.name["minlength"],
-        contactPerson: fieldsValidator.name["minlength"],
-        gstIn: Joi.string().trim().min(5),
-        panNo: Joi.string().trim().min(5),
-        email: fieldsValidator.email["optional"],
-        countryCode: fieldsValidator.countryCode["optional"],
-        mobileNo: fieldsValidator.mobileNo["optional"],
-        password: fieldsValidator.password["required"],
-        deviceId: fieldsValidator.deviceId,
-        deviceToken: fieldsValidator.deviceToken,
-
-
-        // distribution: Joi.string().optional(),
-        transport: Joi.string().optional(),
-        salesStaf: Joi.string().optional(),
-        NoOFEmp: Joi.string().optional(),
-        customerGroup: Joi.string().optional(),
-        dispatchPlant: Joi.string().allow("").optional(),
-        transporterName: Joi.string().optional(),
-        cartridge: Joi.string().allow("").optional(),
-
-        transportationMode: Joi.string().allow("").optional(),
-        discount: Joi.number().allow("").optional(),
-        distributionArea: Joi.string().allow("").optional(),
-
-        constitutionApplication: Joi.array().optional(),
-        businessAssociations: Joi.array().optional(),
-
-        panImage: Joi.string().optional(),
-        gsTImage: Joi.string().optional(),
-
-        address: Joi.object({
-                    address: fieldsValidator.address,
-                    landmark: fieldsValidator.landmark,
-                    houseNo: fieldsValidator.houseNo,
-                    state: fieldsValidator.state,
-                    district: Joi.string().allow(""),
-                    city: fieldsValidator.city,
-                    pincode: fieldsValidator.pincode
-                }).optional()
-    }
-});
-
-export const validateEditUserByAdmin = celebrate({
-    body: {
-        Id: fieldsValidator.userId["required"],
-        name: fieldsValidator.name["minlength"],
-        contactPerson: fieldsValidator.name["minlength"],
-        gstIn: Joi.string().trim().allow("").optional(),
-        panNo: Joi.string().trim().allow("").optional(),
-        email: fieldsValidator.email["optional"],
-        countryCode: fieldsValidator.countryCode["optional"],
-        mobileNo: fieldsValidator.mobileNo["optional"],
-        priceGroup: Joi.string().optional(),
-        productCategory: Joi.string().optional(),
-
-        customerGroup: Joi.string().optional(),
-        dispatchPlant: Joi.string().allow("").optional(),
-        transportationMode: Joi.string().allow("").optional(),
-        cartridge: Joi.string().allow("").optional(),
-        discount: Joi.number().allow("").optional(),
-        distributionArea: Joi.string().allow("").optional(),
-        transporterName: Joi.string().allow("").optional(),
-
-        userCode: Joi.string().allow("").optional(),
-        password: Joi.string().optional(),
-        status: Joi.string().valid(CONSTANT.STATUS.ACTIVE, CONSTANT.STATUS.BLOCKED, CONSTANT.STATUS.INACTIVE).optional(),
-    }
-});
-
-export const validateAddAddress = celebrate({
-    body: {
-        address: fieldsValidator.address,
-        landmark: fieldsValidator.landmark,
-        houseNo: fieldsValidator.houseNo,
-        state: fieldsValidator.state,
-        district: Joi.string().allow(""),
-        city: fieldsValidator.city,
-        pincode: fieldsValidator.pincode
-    }
-});
-
-export const validateEditAddress = celebrate({
-    body: {
-        addressId: fieldsValidator.addressId,
-        address: fieldsValidator.address,
-        landmark: fieldsValidator.landmark,
-        houseNo: fieldsValidator.houseNo,
-        state: fieldsValidator.state,
-        district: Joi.string().allow(""),
-        city: fieldsValidator.city,
-        pincode: fieldsValidator.pincode
-    }
-});
-
-export const validateDeleteAddress = celebrate({
-    query: {
-        addressId: fieldsValidator.addressId
-    }
-});
-
 export const profile = celebrate({
     body: {
         name: Joi.string().regex(CONSTANT.REGEX.NAME).allow('').optional(),
@@ -180,10 +77,12 @@ export const StudentSignup = celebrate({
 		.trim()
 		.lowercase()
 		.email()
-		.regex(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.edu$/)
+		// .regex(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.edu$/)
 		.required(),
         password: fieldsValidator.password['required'],
-        platform: Joi.string().valid("ios", "android").required()
+        platform: Joi.string().valid("ios", "android").required(),
+        deviceId: fieldsValidator.deviceId,
+        deviceToken: fieldsValidator.deviceToken
     }
 })
 

@@ -96,10 +96,10 @@ exports.SERVER = {
             PASSWORD: process.env["SMTP_PASSWORD"]
         },
         SES: {
-            SNS_ACCESS_KEY_ID: process.env["SNS_ACCESS_KEY_ID"],
-            SNS_SECRET_ACCESS_KEY: process.env["SNS_SECRET_ACCESS_KEY"],
-            SNS_API_VERSION: process.env["SNS_API_VERSION"],
-            SNS_REGION: process.env["SNS_REGION"]
+            SNS_ACCESS_KEY_ID: process.env["SES_ACCESS_KEY_ID"],
+            SNS_SECRET_ACCESS_KEY: process.env["SES_SECRET_ACCESS_KEY"],
+            SNS_API_VERSION: process.env["SES_API_VERSION"],
+            SNS_REGION: process.env["SES_REGION"]
         }
     },
     BASIC_AUTH: {
@@ -150,7 +150,7 @@ exports.SERVER = {
         TOPIC_ARN: process.env["TOPIC_ARN"],
         PROTOCOL: process.env["SNS_PROTOCOL"]
     },
-    SMS_TYPE: 3,
+    SMS_TYPE: 2,
     S3: {
         AWS_BUCKET: process.env["AWS_BUCKET"],
         AWS_ACCESS_KEY: process.env["AWS_ACCESS_KEY"],

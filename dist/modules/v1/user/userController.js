@@ -8,13 +8,31 @@ const userDao_1 = require("./userDao");
 const tokenManger = require("../../../utils/tokenManager");
 const userModel_1 = require("./userModel");
 const utils_1 = require("../../../utils");
+const SmsManager_1 = require("./../../../lib/SmsManager");
+const MailManager_1 = require("./../../../lib/MailManager");
+const appUtils = require("../../../utils/appUtils");
+const userConstant_1 = require("./userConstant");
 class UserController {
     async studentSignup(params) {
         try {
-            const user = await userDao_1.userDao.studentSignup(params);
-            if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-                (0, TwilioManager_1.sendEmailOTP)(params.email, params.platform === 'android');
+            const existingUser = await userDao_1.userDao.getUserByEmail(params);
+            if ((existingUser === null || existingUser === void 0 ? void 0 : existingUser.status) === config.CONSTANT.STATUS.ACTIVE) {
+                return Promise.reject(userConstant_1.MESSAGES.ERROR.EMAIL_ALREADY_EXIST);
             }
+            params.hash = await appUtils.encryptHashPassword(params.password);
+            const otp = await appUtils.getRandomOtp();
+            let user = {};
+            if ((existingUser === null || existingUser === void 0 ? void 0 : existingUser.status) === config.CONSTANT.STATUS.PENDING) {
+                params.userId = existingUser._id;
+                user = await userDao_1.userDao.modifyUser(Object.assign(Object.assign({}, params), { otp }));
+            }
+            else {
+                user = await userDao_1.userDao.createUser(Object.assign(Object.assign({}, params), { otp }));
+            }
+            MailManager_1.mailManager.sendStudentSignup({
+                email: params.email,
+                otp
+            });
             const jwt = tokenManger.generateUserToken({
                 type: config.CONSTANT.TOKEN_TYPE.USER_SIGNUP,
                 object: {
@@ -34,16 +52,14 @@ class UserController {
     }
     async verifyEmailOtp(params) {
         try {
-            if (params.userData.email !== params.email) {
+            const user = await userDao_1.userDao.findUserById(params.userData);
+            if (user === null || user === void 0 ? void 0 : user.isEmailVerified) {
+                return userConstant.MESSAGES.SUCCESS.EMAIL_OTP_ALREADY_VERIFIED({});
+            }
+            if ((user === null || user === void 0 ? void 0 : user.email) !== params.email) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
-            if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-                const result = await (0, TwilioManager_1.verifyEmailOTP)(params.email, Number(params.otp));
-                if (!result) {
-                    return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
-                }
-            }
-            else if (params.otp !== Number(config.SERVER.DEFAULT_OTP)) {
+            if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
             await userDao_1.userDao.updateUser({ isEmailVerified: true }, params.userData);
@@ -67,6 +83,7 @@ class UserController {
             if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
                 (0, TwilioManager_1.sendOTP)(params.mobileNo, params.countryCode, params.platform === 'android');
             }
+            SmsManager_1.smsManager._sendMessage("91", "9716455398", "Hi Raj");
             // For code simplicity, it is much easier to just add something here. 
             const user = await userDao_1.userDao.clientSignup(params);
             const jwt = tokenManger.generateUserToken({
