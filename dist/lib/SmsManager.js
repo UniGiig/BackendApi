@@ -118,6 +118,16 @@ class SmsManager {
             return Promise.reject(error);
         }
     }
+    async sendOtpMessage(countryCode, mobileNo, otp) {
+        try {
+            const sms = config.CONSTANT.SMS.TEMPLATES.SEND_OTP.replace("OTP_NUMBER", String(otp)); //.replace("Name", name)
+            return await this._sendMessage(countryCode, mobileNo, sms);
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
+    ;
 }
 exports.SmsManager = SmsManager;
 exports.smsManager = new SmsManager();

@@ -238,14 +238,12 @@ export class UserController {
 
     async studentSetupOtp(params: UserRequest.StudentSetupOtp) {
         try {
-            if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-                const result = await verifyOTP(params.mobileNo, params.countryCode, Number(params.otp))
-                if (!result) {
-                    return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
-                }
-            } else if (params.otp !== Number(config.SERVER.DEFAULT_OTP)) {
-                return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP)
+            const user = await userDao.findUserById(params.userData);
+            
+            if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp ) {
+                return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
+
             await userDao.updateUser({
                 isMobileVerified: true,
                 mobileNo: params.mobileNo,

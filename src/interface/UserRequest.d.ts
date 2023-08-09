@@ -71,7 +71,7 @@ export declare namespace UserRequest {
 	interface StudentSetupOtp extends UserData {
 		countryCode: string,
 		mobileNo: string,
-		otp: number
+		otp: string,
 	}
 
 	interface StudentSetupFinish extends UserData {

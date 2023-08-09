@@ -121,7 +121,8 @@ exports.CONSTANT = {
         LOGIN_HISTORY: "login_history",
         CATEGORIES: "categories",
         SAVED_GIGS: "savedGigs",
-        STUDENT_GIGS: "studentGigs"
+        STUDENT_GIGS: "studentGigs",
+        GIG_REVIEW: "gigReviews"
     },
     DEVICE_TYPE: {
         IOS: 1,
@@ -292,8 +293,8 @@ exports.CONSTANT = {
         }
     },
     USER_TYPES: {
-        client: 1,
-        student: 2
+        client: "client",
+        student: "student"
     },
     GENDER: {
         MALE: 1,
@@ -415,6 +416,12 @@ exports.CONSTANT = {
     },
     SETTING_TYPE: {
         MAINTENANCE: "maintenance"
+    },
+    SMS: {
+        TOKEN: "[TOKEN]",
+        TEMPLATES: {
+            SEND_OTP: "Use this otp to verify your mobile number OTP_NUMBER - UniGiig",
+        }
     }
 };
 //# sourceMappingURL=constant.js.map

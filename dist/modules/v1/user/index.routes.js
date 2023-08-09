@@ -20,7 +20,7 @@ class UserRoute extends routes_1.BaseRoute {
         return UserRoute.instance.router;
     }
     init() {
-        this.router.post("/student/signup", userValidator.StudentSignup, AuthToken_1.auth.BasicAuth, async (req, res) => {
+        this.router.post("/student/signup", userValidator.studentSignup, AuthToken_1.auth.BasicAuth, async (req, res) => {
             try {
                 let result = await userController_1.userController.studentSignup(req.body);
                 return (0, response_1.sendResp)(res, result);
@@ -29,7 +29,7 @@ class UserRoute extends routes_1.BaseRoute {
                 return (0, response_1.handleError)(res, error);
             }
         });
-        this.router.post("/email/verify", userValidator.VerifyEmailOtp, AuthToken_1.auth.UserAuth, async (req, res) => {
+        this.router.post("/email/verify", userValidator.verifyEmailOtp, AuthToken_1.auth.UserAuth, async (req, res) => {
             try {
                 let result = await userController_1.userController.verifyEmailOtp(req.body);
                 return (0, response_1.sendResp)(res, result);
@@ -47,7 +47,7 @@ class UserRoute extends routes_1.BaseRoute {
                 return (0, response_1.handleError)(res, error);
             }
         });
-        this.router.post("/client/signup", userValidator.ClientSignup, AuthToken_1.auth.BasicAuth, async (req, res) => {
+        this.router.post("/client/signup", userValidator.clientSignup, AuthToken_1.auth.BasicAuth, async (req, res) => {
             try {
                 let result = await userController_1.userController.clientSignup(req.body);
                 return (0, response_1.sendResp)(res, result);
@@ -56,7 +56,7 @@ class UserRoute extends routes_1.BaseRoute {
                 return (0, response_1.handleError)(res, err);
             }
         });
-        this.router.post("/otp/verify", userValidator.VerifyOtp, AuthToken_1.auth.UserAuth, async (req, res) => {
+        this.router.post("/otp/verify", userValidator.verifyOtp, AuthToken_1.auth.UserAuth, async (req, res) => {
             try {
                 let result = await userController_1.userController.verifyOtp(req.body);
                 return (0, response_1.sendResp)(res, result);
@@ -74,7 +74,7 @@ class UserRoute extends routes_1.BaseRoute {
                 return (0, response_1.handleError)(res, error);
             }
         });
-        this.router.post("/student/login", userValidator.StudentSignup, AuthToken_1.auth.BasicAuth, async (req, res) => {
+        this.router.post("/student/login", userValidator.studentSignup, AuthToken_1.auth.BasicAuth, async (req, res) => {
             try {
                 let result = await userController_1.userController.studentLogin(req.body);
                 return (0, response_1.sendResp)(res, result);

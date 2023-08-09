@@ -28,7 +28,11 @@ const userSchema = new Schema({
     fullMobileNo: { type: String, default: "" },
     isMobileVerified: { type: Boolean, default: false },
     isEmailVerified: { type: Boolean, default: false },
-    userType: { type: Number, default: 1 },
+    userType: {
+        type: Number,
+        enum: Object.values(config.CONSTANT.USER_TYPES),
+        default: config.CONSTANT.USER_TYPES.student
+    },
     zipcode: { type: String, trim: true, default: "" },
     isPushNotification: { type: Boolean, default: false },
     pushNotificationKey: { type: String, trim: true, default: "" },

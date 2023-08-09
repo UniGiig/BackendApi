@@ -80,17 +80,28 @@ class UserController {
     }
     async clientSignup(params) {
         try {
-            if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-                (0, TwilioManager_1.sendOTP)(params.mobileNo, params.countryCode, params.platform === 'android');
-            }
-            SmsManager_1.smsManager._sendMessage("91", "9716455398", "Hi Raj");
+            // if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
+            //     sendOTP(params.mobileNo, params.countryCode, params.platform === 'android')
+            // }
+            const existingUser = await userDao_1.userDao.getUserByMobileNo(params);
+            const otp = await appUtils.getRandomOtp();
+            SmsManager_1.smsManager.sendOtpMessage(params.countryCode, params.mobileNo, otp);
             // For code simplicity, it is much easier to just add something here. 
-            const user = await userDao_1.userDao.clientSignup(params);
+            params.userType = config.CONSTANT.USER_TYPES.client;
+            params.fullMobileNo = params.countryCode + params.mobileNo;
+            let user = {};
+            if (!existingUser) {
+                user = await userDao_1.userDao.createUser(params);
+            }
+            else {
+                user = existingUser;
+                await userDao_1.userDao.modifyUser(params);
+            }
             const jwt = tokenManger.generateUserToken({
                 type: config.CONSTANT.TOKEN_TYPE.USER_SIGNUP,
                 object: {
-                    _id: user.id,
-                    accountLevel: userModel_1.UserType.student,
+                    _id: user._id,
+                    accountLevel: config.CONSTANT.USER_TYPES.client,
                     platform: params.platform
                 },
                 salt: config.SERVER.JWT_CERT_KEY
@@ -108,16 +119,17 @@ class UserController {
      */
     async verifyOtp(params) {
         try {
-            if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-                const result = await (0, TwilioManager_1.verifyOTP)(params.mobileNo, params.countryCode, Number(params.otp));
-                if (!result) {
-                    return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
-                }
+            const user = await userDao_1.userDao.findUserById(params.userData);
+            if (user === null || user === void 0 ? void 0 : user.isMobileVerified) {
+                return userConstant.MESSAGES.SUCCESS.EMAIL_OTP_ALREADY_VERIFIED({});
             }
-            else if (params.otp !== Number(config.SERVER.DEFAULT_OTP)) {
+            if ((user === null || user === void 0 ? void 0 : user.mobileNo) !== params.mobileNo) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
-            const user = await userDao_1.userDao.updateUser({ isMobileVerified: true }, params.userData);
+            if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
+                return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
+            }
+            await userDao_1.userDao.updateUser({ isMobileVerified: true }, params.userData);
             if (params.userData.status === config.CONSTANT.STATUS.ACTIVE) {
                 return userConstant.MESSAGES.SUCCESS.OTP_VERIFIED({ userSignup: false });
             }
@@ -207,13 +219,8 @@ class UserController {
     }
     async studentSetupOtp(params) {
         try {
-            if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-                const result = await (0, TwilioManager_1.verifyOTP)(params.mobileNo, params.countryCode, Number(params.otp));
-                if (!result) {
-                    return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
-                }
-            }
-            else if (params.otp !== Number(config.SERVER.DEFAULT_OTP)) {
+            const user = await userDao_1.userDao.findUserById(params.userData);
+            if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
             await userDao_1.userDao.updateUser({

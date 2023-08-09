@@ -30,7 +30,7 @@ export class UserRoute extends BaseRoute {
 
     private init() {
         this.router.post("/student/signup",
-            userValidator.StudentSignup,
+            userValidator.studentSignup,
             auth.BasicAuth,
             async (req, res) => {
                 try {
@@ -42,7 +42,7 @@ export class UserRoute extends BaseRoute {
             })
 
         this.router.post("/email/verify",
-            userValidator.VerifyEmailOtp,
+            userValidator.verifyEmailOtp,
             auth.UserAuth,
             async (req, res) => {
                 try {
@@ -66,7 +66,7 @@ export class UserRoute extends BaseRoute {
             })
 
         this.router.post("/client/signup", 
-            userValidator.ClientSignup,
+            userValidator.clientSignup,
             auth.BasicAuth,
             async (req, res) => {
                 try {
@@ -78,7 +78,7 @@ export class UserRoute extends BaseRoute {
         })
 
         this.router.post("/otp/verify",
-            userValidator.VerifyOtp,
+            userValidator.verifyOtp,
             auth.UserAuth,
             async (req: any, res: any) => {
                 try {
@@ -103,7 +103,7 @@ export class UserRoute extends BaseRoute {
         
 
         this.router.post("/student/login", 
-            userValidator.StudentSignup,
+            userValidator.studentSignup,
             auth.BasicAuth,
             async (req, res) => {
                 try {

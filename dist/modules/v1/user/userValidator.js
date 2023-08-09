@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.validateUserList = exports.validateLoginWithOtp = exports.validateLogin = exports.changeForgetPassword = exports.resendOtp = exports.commonVerifyOtp = exports.validatePushKey = exports.validateStudentSetupFinish = exports.validateStudentSetupOtp = exports.validateStudentSetup = exports.validateFinishClientSignup = exports.VerifyOtp = exports.ClientSignup = exports.validateFinishStudentSignup = exports.VerifyEmailOtp = exports.StudentSignup = exports.changePassword = exports.validateMultiBlock = exports.validateBlockUser = exports.validateDeleteUser = exports.validateUserDetail = exports.verifyToken = exports.changeForgotPassword = exports.forgotPassword = exports.profile = void 0;
+exports.validateUserList = exports.validateLoginWithOtp = exports.validateLogin = exports.changeForgetPassword = exports.resendOtp = exports.commonVerifyOtp = exports.validatePushKey = exports.validateStudentSetupFinish = exports.validateStudentSetupOtp = exports.validateStudentSetup = exports.validateFinishClientSignup = exports.verifyOtp = exports.clientSignup = exports.validateFinishStudentSignup = exports.verifyEmailOtp = exports.studentSignup = exports.changePassword = exports.validateMultiBlock = exports.validateBlockUser = exports.validateDeleteUser = exports.validateUserDetail = exports.verifyToken = exports.changeForgotPassword = exports.forgotPassword = exports.profile = void 0;
 const constant_1 = require("../../../config/constant");
 const celebrate_1 = require("celebrate");
 const utils_1 = require("../../../utils");
@@ -63,7 +63,7 @@ exports.changePassword = (0, celebrate_1.celebrate)({
         deviceId: utils_1.fieldsValidator.deviceId
     }
 });
-exports.StudentSignup = (0, celebrate_1.celebrate)({
+exports.studentSignup = (0, celebrate_1.celebrate)({
     body: {
         // Same code - need to customize regex
         email: celebrate_1.Joi.string()
@@ -78,7 +78,7 @@ exports.StudentSignup = (0, celebrate_1.celebrate)({
         deviceToken: utils_1.fieldsValidator.deviceToken
     }
 });
-exports.VerifyEmailOtp = (0, celebrate_1.celebrate)({
+exports.verifyEmailOtp = (0, celebrate_1.celebrate)({
     body: {
         email: utils_1.fieldsValidator.email['required'],
         otp: utils_1.fieldsValidator.otp
@@ -89,14 +89,16 @@ exports.validateFinishStudentSignup = (0, celebrate_1.celebrate)({
         categories: celebrate_1.Joi.array().unique()
     }
 });
-exports.ClientSignup = (0, celebrate_1.celebrate)({
+exports.clientSignup = (0, celebrate_1.celebrate)({
     body: {
         countryCode: utils_1.fieldsValidator.countryCode["required"],
         mobileNo: utils_1.fieldsValidator.mobileNo["required"],
-        platform: celebrate_1.Joi.string().valid("ios", "android")
+        platform: celebrate_1.Joi.string().valid("ios", "android"),
+        deviceId: utils_1.fieldsValidator.deviceId,
+        deviceToken: utils_1.fieldsValidator.deviceToken
     }
 });
-exports.VerifyOtp = (0, celebrate_1.celebrate)({
+exports.verifyOtp = (0, celebrate_1.celebrate)({
     body: {
         countryCode: utils_1.fieldsValidator.countryCode["required"],
         mobileNo: utils_1.fieldsValidator.mobileNo["required"],

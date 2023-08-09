@@ -70,7 +70,7 @@ export const changePassword = celebrate({
     }
 });
 
-export const StudentSignup = celebrate({
+export const studentSignup = celebrate({
     body: {
         // Same code - need to customize regex
         email: Joi.string()
@@ -86,7 +86,7 @@ export const StudentSignup = celebrate({
     }
 })
 
-export const VerifyEmailOtp = celebrate({
+export const verifyEmailOtp = celebrate({
     body: {
         email: fieldsValidator.email['required'],
         otp: fieldsValidator.otp
@@ -99,15 +99,17 @@ export const validateFinishStudentSignup = celebrate({
     }
 })
 
-export const ClientSignup = celebrate({
+export const clientSignup = celebrate({
     body: {
         countryCode: fieldsValidator.countryCode["required"],
         mobileNo: fieldsValidator.mobileNo["required"],
-        platform: Joi.string().valid("ios", "android")
+        platform: Joi.string().valid("ios", "android"),
+        deviceId: fieldsValidator.deviceId,
+        deviceToken: fieldsValidator.deviceToken
     }
 })
 
-export const VerifyOtp = celebrate({
+export const verifyOtp = celebrate({
     body: {
         countryCode: fieldsValidator.countryCode["required"],
         mobileNo: fieldsValidator.mobileNo["required"],

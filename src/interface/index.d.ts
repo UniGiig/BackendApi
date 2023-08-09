@@ -6,3 +6,4 @@
 /// <reference path="CategoryRequest.d.ts"/>
 /// <reference path="SavedGigRequest.d.ts"/>
 /// <reference path="StudentGigRequest.d.ts"/>
+/// <reference path="GigReviewRequest.d.ts"/>

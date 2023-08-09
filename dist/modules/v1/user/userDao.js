@@ -392,22 +392,24 @@ async changePassword(params: ChangeForgotPasswordRequest | ChangePasswordRequest
         delete update.password;
         return await this.updateOne('users', { _id: userData._id }, update, {});
     }
-    async clientSignup(params) {
-        const existingUser = await this.findOne('users', {
-            mobileNo: params.mobileNo,
-            countryCode: params.countryCode,
-            fullMobileNo: params.countryCode + params.mobileNo,
-            userType: userModel_1.UserType.client
-        }, {}, {}, {});
-        if (existingUser) {
-            return existingUser;
+    async getUserByMobileNo(params) {
+        try {
+            const query = {};
+            query.mobileNo = params.mobileNo;
+            query.countryCode = params.countryCode;
+            query.status = { $ne: config.CONSTANT.STATUS.DELETED };
+            return await this.findOne('users', query, {}, {}, {});
         }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
+    async clientSignup(params) {
         return await this.save("users", {
             countryCode: params.countryCode,
             mobileNo: params.mobileNo,
             fullMobileNo: params.countryCode + params.mobileNo,
             userType: userModel_1.UserType.client,
-            isMobileVerified: false
         });
     }
     async getUserByEmail(params) {
