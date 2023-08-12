@@ -25,10 +25,10 @@ export class GigRoute extends BaseRoute {
     }
 
     private init() {
+        // Get all the gigs - used on student home page
         this.router.get("/",
             gigValidator.validateGetGig,
             auth.UserAuth,
-            userAccess.userType(UserType.student),
             async (req, res) => {
                 try {
                     const docs = await gigController.getGigs(req.query)
@@ -71,7 +71,7 @@ export class GigRoute extends BaseRoute {
             userAccess.activeUserType(UserType.client),
         async (req, res) => {
             try {
-                const result = gigController.hireApplicant(req.body)
+                const result = await gigController.hireApplicant(req.body)
                 sendResp(res, result)
             } catch (error) {
                 handleError(res, error)

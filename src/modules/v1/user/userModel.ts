@@ -7,7 +7,6 @@ import { Model } from "mongoose";
 import * as appUtils from "../../../utils/appUtils";
 import * as config from "../../../config/index";
 import { UserRequest } from "../../../interface";
-import { IGig } from "../models";
 // import { Elasticsearch } from "../../../lib/elasticsearch";
 
 // let elasticSearch = new Elasticsearch();
@@ -36,11 +35,14 @@ export interface IUser extends mongoose.Document {
 	appleId?: string;
 	isAppleLogin: boolean;
 
+	averageRating: number;
+	numOfReviews: number;
+
 	isMobileVerified: boolean;
 	isEmailVerified: boolean;
 
 	userType: UserType
-	zipcode?: number;
+	zipcode?: string;
 	isPushNotification: boolean;
 	pushNotificationKey?: string;
 	profilePicture?: string;
@@ -70,7 +72,7 @@ const userSchema = new Schema({
 	isEmailVerified: {type: Boolean, default: false},
 
 	userType: Number,
-	zipcode: Number,
+	zipcode: String,
 	isPushNotification: {type: Boolean, default: false},
 	pushNotificationKey: String,
 	profilePicture: String,
@@ -81,6 +83,9 @@ const userSchema = new Schema({
 	isGoogleLogin: { type: Boolean, default: false },
 	appleId: { type: String, trim: true, index: true },
 	isAppleLogin: { type: Boolean, default: false },
+
+	averageRating: { type: Number, default: 0 },
+	numOfReviews: { type: Number, default: 0 },
 
 	services: {type: Array<mongoose.Schema.Types.ObjectId>, default: []},
 

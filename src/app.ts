@@ -83,6 +83,9 @@ class App {
     });
     this.app.use(cors());
     this.app.use(helmet());
+    // Set the nginx proxy setting
+    // Depending on how AWS parses requests, this value might have to be higher
+    this.app.set('trust proxy', 1)
     this.errorHandler();
     // this.app.use(passports.initialize());
     // this.app.use(passports.session());

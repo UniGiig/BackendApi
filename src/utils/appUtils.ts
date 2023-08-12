@@ -28,7 +28,6 @@ const userLoginResponse = (data: any) => {
 
 	delete data.salt;
 	delete data.password;
-	delete data.isMobileVerified;
 	delete data.otpCreated;
 	delete data.isForgotPassword;
 	delete data.otp;

@@ -16,7 +16,8 @@ let Schema = mongoose.Schema;
 export enum GigStatus {
 	Scheduled="scheduled",
 	Pending="pending",
-	Past="past"
+	Past="past",
+	Canceled="canceled"
 }
 
 export interface IGig extends mongoose.Document {
@@ -38,6 +39,7 @@ export interface IGig extends mongoose.Document {
 	comment?: string;
 	
 	dateTime: Date
+	endDateTime: Date;
     isDateTimeFlexible: boolean;
 
 	appliedUsers: number;
@@ -67,6 +69,7 @@ const gigSchema = new Schema({
 	comment: { type: String, required: false, default: ''},
 
 	dateTime: { type: Date, required: true },
+	endDateTime: { type: Date, required: true },
 	isDateTimeFlexible: { type: Boolean, required: true, default: true },
 	
 	appliedUsers: { type: Number, default: 0},
