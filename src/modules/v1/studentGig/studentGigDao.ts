@@ -1,7 +1,7 @@
-import { AuthParams } from "../../../interface";
+import { AuthParams, UserData } from "../../../interface";
 import { StudentGigRequest } from "../../../interface/StudentGigRequest";
 import { BaseDao } from "../base";
-import { GigStatus, IGig, IStudentGig, IUser } from "../models";
+import { GigStatus, IReview, IStudentGig, IUser } from "../models";
 import { MESSAGES } from "./studentGigConstant";
 
 export class StudentGigDao extends BaseDao {
@@ -38,15 +38,15 @@ export class StudentGigDao extends BaseDao {
                 return Promise.reject(MESSAGES.ERROR.STUDENT_ALREADY_APPLIED)
             }
             await this.save('studentGigs', data)
-            await this.findOneAndUpdate('users', { _id: params.userData.id }, {$inc: {'jobsApplied': 1}}, {})
+            await this.findOneAndUpdate('users', { _id: params.userData._id }, {$inc: {'jobsApplied': 1}}, {})
             await this.findOneAndUpdate('gigs', { _id: params.gigId }, {$inc : {'appliedUsers' : 1}}, {})
         } catch (error) {
             return Promise.reject(error)
         }
     }
 
-    async getMyGigs(params) {
-        // Get all gigs that this user has created
+    async getMyGigs(params: UserData) {
+        /*// Get all gigs that this user has created
         const gigs: IGig[] = await this.find('gigs', {userId: params.userData._id}, {}, {}, {}, {}, {})
         let applicants = []
 
@@ -70,7 +70,40 @@ export class StudentGigDao extends BaseDao {
             }
         }
         console.log(applicants)
-        return applicants
+        return applicants*/
+        const gigs = await this.find('studentGigs', {
+            status: {
+                $ne: GigStatus.Pending
+            }
+        }, {}, {}, {}, {}, [
+            {
+                path: 'userId',
+                select: 'firstName lastName profilePicture'
+            }, 
+            {
+                path: 'gigId'
+            }
+        ])
+
+        const pendingGigs = await this.find('gigs', {
+            userId: params.userData._id,
+            status: GigStatus.Pending
+        }, {}, {}, {}, {}, {})
+
+        return [...gigs, ...pendingGigs.map(item => ({
+            ...item,
+            gigId: item
+        }))]
+    }
+
+    async getMyStudentGigs(params: UserData) {
+        const gigs: IStudentGig[] = await this.find('studentGigs', {
+            userId: params.userData._id,
+        }, {}, {}, {}, {}, {
+            path: 'gigId',
+            select: '-userId'
+        })
+        return gigs
     }
 }
 

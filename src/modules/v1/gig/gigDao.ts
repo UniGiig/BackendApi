@@ -1,6 +1,7 @@
 import { GigRequest } from "../../../interface/GigRequest";
 import { BaseDao } from "../base";
-import { GigStatus, IGig, gigs } from "./gigModel";
+import { MESSAGES } from "./gigConstant";
+import { GigStatus, IGig } from "./gigModel";
 
 export class GigDao extends BaseDao {
 
@@ -13,20 +14,14 @@ export class GigDao extends BaseDao {
     }
 
     async getGigs (params) {
-        let gigs;
+        let gigs: any[];
         if (params.id) {
-            gigs = await this.findOne('gigs', {_id: params.id}, {}, {}, '')
+            // gigs = await this.findOne('gigs', {_id: params.id}, {}, {}, '')
+            gigs = await this.findOne('gigs', {_id: params.id}, {}, {}, {
+                path: 'userId',
+                select: '_id firstName'
+            })
             console.log(gigs)
-            if (gigs.userId && typeof gigs.userId !== 'string') {
-                const user = gigs.userId
-                console.log(gigs)
-                delete gigs.userId
-                console.log(user)
-                gigs.userData = {
-                    id: user._id,
-                    name: user.firstName
-                }
-            }
             gigs = Array(gigs)
         } else {
             gigs = await this.findLean('gigs', {}, {}, {})
@@ -65,6 +60,12 @@ export class GigDao extends BaseDao {
             status: GigStatus.Pending
         }, {}, {}, {})
 
+        if (!gig || !studentGig) {
+            console.log(gig)
+            console.log(studentGig)
+            return Promise.reject(MESSAGES.ERROR.INVALID_DATA)
+        }
+
         // Set the status to scheduled
         gig.status = GigStatus.Scheduled
         studentGig.status = GigStatus.Scheduled
@@ -72,15 +73,18 @@ export class GigDao extends BaseDao {
         await gig.save()
         await studentGig.save()
 
-        await this.deleteMany('studentGigs', {
+        /*
+        await this.updateMany('studentGigs', {
             gigId: params.gigId,
             studentId: {
                 $ne: params.applicantId
             },
             // This ensures that the documents were created and modified correctly
             // If I don't do this, it will delete any arguments that may have been incorrectly made.
+            status: GigStatus.Pending
+        }, {
             status: GigStatus.Past
-        })
+        }, {})*/
     }
 }
 

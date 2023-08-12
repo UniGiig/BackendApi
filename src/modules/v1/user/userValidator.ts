@@ -254,6 +254,11 @@ export const validateStudentSetupFinish = celebrate({
     }
 })
 
+export const validateAddProfilePic = celebrate({
+    body: {
+        profilePicURL: Joi.string().required(),
+    }
+})
 export const validatePushKey = celebrate({
     body: {
         pushKey: Joi.string().required()

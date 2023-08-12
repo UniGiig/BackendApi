@@ -3,9 +3,6 @@ import * as userValidator from "./userValidator";
 import { handleError, sendResp } from "../../../utils/response";
 import { userController } from "./userController";
 import { auth } from "../../../middleware/AuthToken";
-import { studentApplied } from '../../../lib/NotificationManager';
-import { gigDao } from '../gig';
-import { userDao } from './userDao';
 import { userAccess } from '../../../middleware/userAccess';
 import { UserType } from './userModel';
 import { CONSTANT } from '../../../config';
@@ -119,7 +116,7 @@ export class UserRoute extends BaseRoute {
             userAccess.userType(UserType.student),
             async (req, res) => {
                 try {
-                    const result = userController.isStudentSetup(req.body)
+                    const result = await userController.isStudentSetup(req.body)
                     sendResp(res, result)
                 } catch (e) {
                     handleError(res, e)
@@ -133,7 +130,7 @@ export class UserRoute extends BaseRoute {
             userAccess.allowList(CONSTANT.STATUS.INACTIVE),
             async (req, res) => {
                 try {
-                    const result = userController.studentSetup(req.body)
+                    const result = await userController.studentSetup(req.body)
                     sendResp(res, result)
                 } catch (error) {
                     handleError(res, error)
@@ -147,7 +144,7 @@ export class UserRoute extends BaseRoute {
             userAccess.allowList(CONSTANT.STATUS.INACTIVE), 
             async (req, res) => {
                 try {
-                    const result = userController.studentSetup(req.body)
+                    const result = await userController.studentSetupOtp(req.body)
                     sendResp(res, result)
                 } catch (error) {
                     handleError(res, error)
@@ -161,7 +158,7 @@ export class UserRoute extends BaseRoute {
             userAccess.allowList(CONSTANT.STATUS.INACTIVE), 
             async (req, res) => {
                 try {
-                    const result = userController.studentSetup(req.body)
+                    const result = await userController.studentSetupFinish(req.body)
                     sendResp(res, result)
                 } catch (error) {
                     handleError(res, error)
@@ -179,6 +176,30 @@ export class UserRoute extends BaseRoute {
                         userId: req.query.userId
                     }
                     const result = await userController.userData(reqData)
+                    sendResp(res, result)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
+ 
+        this.router.get("/profilePic", 
+            auth.UserAuth,
+            userAccess.allowList(CONSTANT.STATUS.ACTIVE),
+            async (req, res) => {
+                try {
+                    const result = await userController.getProfilePic(req.body);
+                    sendResp(res, result)   
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
+ 
+        this.router.post("/profilePic",
+            auth.UserAuth,
+            userAccess.allowList(CONSTANT.STATUS.ACTIVE), 
+            async (req, res) => {
+                try {
+                    const result = await userController;
                     sendResp(res, result)
                 } catch (error) {
                     handleError(res, error)
