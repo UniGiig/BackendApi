@@ -7,3 +7,4 @@ export * from "./GigRequest";
 export * from "./CategoryRequest";
 export * from "./SavedGigRequest";
 export * from "./StudentGigRequest";
+export * from './ReviewRequest';
