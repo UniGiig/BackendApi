@@ -27,7 +27,6 @@ exports.verifyEmailFormat = verifyEmailFormat;
 const userLoginResponse = (data) => {
     delete data.salt;
     delete data.password;
-    delete data.isMobileVerified;
     delete data.otpCreated;
     delete data.isForgotPassword;
     delete data.otp;

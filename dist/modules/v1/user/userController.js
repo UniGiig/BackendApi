@@ -213,6 +213,9 @@ class UserController {
     }
     async studentSetupFinish(params) {
         try {
+            if (!params.userData.isMobileVerified) {
+                return Promise.reject(userConstant.MESSAGES.ERROR.MOBILE_NO_NOT_REGISTERED);
+            }
             await userDao_1.userDao.updateUser({
                 aboutYourSelf: params.about,
                 status: config.CONSTANT.STATUS.ACTIVE
@@ -226,9 +229,27 @@ class UserController {
     async userData(params) {
         try {
             if (!params.userId) {
-                params.userId = params.userData.id;
+                params.userId = params.userData._id;
             }
             return await userDao_1.userDao.userDetails(params);
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
+    async getProfilePic(params) {
+        try {
+            return params.userData.profilePicture;
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
+    async saveProfilePic(params) {
+        try {
+            await userDao_1.userDao.updateUser({
+                profilePicture: params.profilePictureURL
+            }, params.userData);
         }
         catch (error) {
             return Promise.reject(error);

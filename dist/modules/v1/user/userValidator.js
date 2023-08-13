@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.validateUserList = exports.validateLoginWithOtp = exports.validateLogin = exports.changeForgetPassword = exports.resendOtp = exports.commonVerifyOtp = exports.validatePushKey = exports.validateStudentSetupFinish = exports.validateStudentSetupOtp = exports.validateStudentSetup = exports.validateFinishClientSignup = exports.VerifyOtp = exports.ClientSignup = exports.validateFinishStudentSignup = exports.VerifyEmailOtp = exports.StudentSignup = exports.changePassword = exports.validateMultiBlock = exports.validateBlockUser = exports.validateDeleteUser = exports.validateUserDetail = exports.verifyToken = exports.changeForgotPassword = exports.forgotPassword = exports.profile = exports.validateDeleteAddress = exports.validateEditAddress = exports.validateAddAddress = exports.validateEditUserByAdmin = exports.validateSignup = void 0;
+exports.validateUserList = exports.validateLoginWithOtp = exports.validateLogin = exports.changeForgetPassword = exports.resendOtp = exports.commonVerifyOtp = exports.validatePushKey = exports.validateAddProfilePic = exports.validateStudentSetupFinish = exports.validateStudentSetupOtp = exports.validateStudentSetup = exports.validateFinishClientSignup = exports.VerifyOtp = exports.ClientSignup = exports.validateFinishStudentSignup = exports.VerifyEmailOtp = exports.StudentSignup = exports.changePassword = exports.validateMultiBlock = exports.validateBlockUser = exports.validateDeleteUser = exports.validateUserDetail = exports.verifyToken = exports.changeForgotPassword = exports.forgotPassword = exports.profile = exports.validateDeleteAddress = exports.validateEditAddress = exports.validateAddAddress = exports.validateEditUserByAdmin = exports.validateSignup = void 0;
 const constant_1 = require("../../../config/constant");
 const celebrate_1 = require("celebrate");
 const utils_1 = require("../../../utils");
@@ -205,7 +205,9 @@ exports.validateStudentSetup = (0, celebrate_1.celebrate)({
         lastName: celebrate_1.Joi.string().required(),
         countryCode: utils_1.fieldsValidator.countryCode['required'],
         mobileNo: utils_1.fieldsValidator.mobileNo["required"],
-        zipcode: celebrate_1.Joi.number().min(10 ** 5).max(10 ** 6 - 1).required()
+        // zipcode: Joi.number().min(10 ** 4).max(10 ** 5 - 1).required()
+        // New examples that now work 01867 and 01867-3665
+        zipcode: celebrate_1.Joi.string().regex(/^[0-9]{5}(-[0-9]{4})?$/)
     }
 });
 exports.validateStudentSetupOtp = (0, celebrate_1.celebrate)({
@@ -218,6 +220,11 @@ exports.validateStudentSetupOtp = (0, celebrate_1.celebrate)({
 exports.validateStudentSetupFinish = (0, celebrate_1.celebrate)({
     body: {
         about: celebrate_1.Joi.string().required()
+    }
+});
+exports.validateAddProfilePic = (0, celebrate_1.celebrate)({
+    body: {
+        profilePicURL: celebrate_1.Joi.string().required(),
     }
 });
 exports.validatePushKey = (0, celebrate_1.celebrate)({

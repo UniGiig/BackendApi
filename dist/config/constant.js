@@ -121,7 +121,8 @@ exports.CONSTANT = {
         LOGIN_HISTORY: "login_history",
         CATEGORIES: "categories",
         SAVED_GIGS: "savedGigs",
-        STUDENT_GIGS: "studentGigs"
+        STUDENT_GIGS: "studentGigs",
+        REVIEW_GIGS: "reviewGigs",
     },
     DEVICE_TYPE: {
         IOS: 1,

@@ -13,6 +13,7 @@ var GigStatus;
     GigStatus["Scheduled"] = "scheduled";
     GigStatus["Pending"] = "pending";
     GigStatus["Past"] = "past";
+    GigStatus["Canceled"] = "canceled";
 })(GigStatus = exports.GigStatus || (exports.GigStatus = {}));
 const gigSchema = new Schema({
     _id: { type: mongoose.Schema.Types.ObjectId, required: true, auto: true },
@@ -27,6 +28,7 @@ const gigSchema = new Schema({
     isShowLocation: { type: Boolean, required: true },
     comment: { type: String, required: false, default: '' },
     dateTime: { type: Date, required: true },
+    endDateTime: { type: Date, required: true },
     isDateTimeFlexible: { type: Boolean, required: true, default: true },
     appliedUsers: { type: Number, default: 0 },
     viewedUsers: { type: Number, default: 0 },

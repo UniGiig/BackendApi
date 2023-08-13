@@ -37,7 +37,7 @@ class StudentGigDao extends base_1.BaseDao {
                 return Promise.reject(studentGigConstant_1.MESSAGES.ERROR.STUDENT_ALREADY_APPLIED);
             }
             await this.save('studentGigs', data);
-            await this.findOneAndUpdate('users', { _id: params.userData.id }, { $inc: { 'jobsApplied': 1 } }, {});
+            await this.findOneAndUpdate('users', { _id: params.userData._id }, { $inc: { 'jobsApplied': 1 } }, {});
             await this.findOneAndUpdate('gigs', { _id: params.gigId }, { $inc: { 'appliedUsers': 1 } }, {});
         }
         catch (error) {
@@ -45,29 +45,58 @@ class StudentGigDao extends base_1.BaseDao {
         }
     }
     async getMyGigs(params) {
-        // Get all gigs that this user has created
-        const gigs = await this.find('gigs', { userId: params.userData._id }, {}, {}, {}, {}, {});
-        let applicants = [];
+        /*// Get all gigs that this user has created
+        const gigs: IGig[] = await this.find('gigs', {userId: params.userData._id}, {}, {}, {}, {}, {})
+        let applicants = []
+
         // Go through each one and get all of the applicants for them.
         // Workaround: foreach loops are annoying when used with promises, so manual repeating
         for (let item of gigs) {
             // Save mongodb requests when unnessacary
             if (item.appliedUsers === 0) {
-                continue;
+                continue
             }
             // Add the user - will delete most information
-            const studentGigItems = await this.find('studentGigs', { gigId: item.id }, {}, {}, {}, {}, {
+            const studentGigItems: IStudentGig[] = await this.find('studentGigs', {gigId: item.id}, {}, {}, {}, {}, {
                 path: 'userId',
                 select: 'firstName lastName profilePicture aboutYourSelf jobsCompleted userType zipcode'
-            });
+            })
             for (let applicant of studentGigItems) {
-                applicant.gigId = item;
-                applicants.push(applicant);
-                console.log(applicant);
+                applicant.gigId = item
+
+                applicants.push(applicant)
+                console.log(applicant)
             }
         }
-        console.log(applicants);
-        return applicants;
+        console.log(applicants)
+        return applicants*/
+        const gigs = await this.find('studentGigs', {
+            status: {
+                $ne: models_1.GigStatus.Pending
+            }
+        }, {}, {}, {}, {}, [
+            {
+                path: 'userId',
+                select: 'firstName lastName profilePicture'
+            },
+            {
+                path: 'gigId'
+            }
+        ]);
+        const pendingGigs = await this.find('gigs', {
+            userId: params.userData._id,
+            status: models_1.GigStatus.Pending
+        }, {}, {}, {}, {}, {});
+        return [...gigs, ...pendingGigs.map(item => (Object.assign(Object.assign({}, item), { gigId: item })))];
+    }
+    async getMyStudentGigs(params) {
+        const gigs = await this.find('studentGigs', {
+            userId: params.userData._id,
+        }, {}, {}, {}, {}, {
+            path: 'gigId',
+            select: '-userId'
+        });
+        return gigs;
     }
 }
 exports.StudentGigDao = StudentGigDao;

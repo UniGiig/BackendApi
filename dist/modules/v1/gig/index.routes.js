@@ -20,7 +20,8 @@ class GigRoute extends routes_1.BaseRoute {
         return GigRoute.instance.router;
     }
     init() {
-        this.router.get("/", gigValidator.validateGetGig, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.userType(models_1.UserType.student), async (req, res) => {
+        // Get all the gigs - used on student home page
+        this.router.get("/", gigValidator.validateGetGig, AuthToken_1.auth.UserAuth, async (req, res) => {
             try {
                 const docs = await gigController_1.gigController.getGigs(req.query);
                 (0, response_1.sendResp)(res, docs);
@@ -50,7 +51,7 @@ class GigRoute extends routes_1.BaseRoute {
         });
         this.router.post("/hire", gigValidator.validateHireApplicant, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.activeUserType(models_1.UserType.client), async (req, res) => {
             try {
-                const result = gigController_1.gigController.hireApplicant(req.body);
+                const result = await gigController_1.gigController.hireApplicant(req.body);
                 (0, response_1.sendResp)(res, result);
             }
             catch (error) {
