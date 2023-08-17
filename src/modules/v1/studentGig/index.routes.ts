@@ -52,12 +52,24 @@ export class StudentGigRoute extends BaseRoute {
             }
         )
 
-        this.router.get('/mine',
+        this.router.get('/client/mine',
             auth.UserAuth,
             userAccess.activeUserType(UserType.client),
             async (req, res) => {
                 try {
                     const result = await studentGigController.getMyGigs(req.body)
+                    sendResp(res, result)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
+
+        this.router.get('/student/mine',
+            auth.UserAuth,
+            userAccess.activeUserType(UserType.student),
+            async (req, res) => {
+                try {
+                    const result = await studentGigController.getMyStudentGigs(req.body)
                     sendResp(res, result)
                 } catch (error) {
                     handleError(res, error)

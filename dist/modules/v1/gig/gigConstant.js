@@ -26,6 +26,11 @@ exports.MESSAGES = {
             statusCode: config_1.CONSTANT.HTTP_STATUS_CODE.PRICE_MISMATCHED,
             message: "User has already applied",
             type: "STUDENT_ALREADY_APPLIED"
+        },
+        INVALID_DATA: {
+            statusCode: config_1.CONSTANT.HTTP_STATUS_CODE.PRICE_MISMATCHED,
+            message: "The data provided is invalid",
+            type: "INVALID_DATA"
         }
     }
 };

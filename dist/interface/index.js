@@ -23,5 +23,5 @@ __exportStar(require("./GigRequest"), exports);
 __exportStar(require("./CategoryRequest"), exports);
 __exportStar(require("./SavedGigRequest"), exports);
 __exportStar(require("./StudentGigRequest"), exports);
-__exportStar(require("./GigReviewRequest"), exports);
+__exportStar(require("./ReviewRequest"), exports);
 //# sourceMappingURL=index.js.map

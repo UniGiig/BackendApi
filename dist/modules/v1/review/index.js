@@ -15,9 +15,9 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 __exportStar(require("./index.routes"), exports);
-__exportStar(require("./gigReviewConstant"), exports);
-__exportStar(require("./gigReviewController"), exports);
-__exportStar(require("./gigReviewDao"), exports);
-__exportStar(require("./gigReviewValidator"), exports);
-__exportStar(require("./gigReviewModel"), exports);
+__exportStar(require("./reviewModel"), exports);
+__exportStar(require("./reviewConstant"), exports);
+__exportStar(require("./reviewController"), exports);
+__exportStar(require("./reviewDao"), exports);
+__exportStar(require("./reviewValidator"), exports);
 //# sourceMappingURL=index.js.map

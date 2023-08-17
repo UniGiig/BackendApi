@@ -65,7 +65,7 @@ export declare namespace UserRequest {
 
 		countryCode: string,
 		mobileNo: string,
-		zipcode: number
+		zipcode: string
 	}
 
 	interface StudentSetupOtp extends UserData {

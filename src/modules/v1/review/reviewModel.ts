@@ -8,17 +8,20 @@ import * as config from "../../../config/index";
 
 let Schema = mongoose.Schema;
 
-export interface IGigReview extends mongoose.Document {
-	userId?: string;
-	clientId?: string;
-	gigId?: string;
-	rating?: string;
-	review?: string;
+export interface IReview extends mongoose.Document {
+	_id: string;
+	userId: string;
+	clientId: string;
+	gigId: string;
 
-	status: string;
+	rating: number;
+	review: string;
+
+	updatedAt: Date;
+	createdAt: Date;
 }
 
-const gigReviewSchema = new Schema({
+const reviewGigSchema = new Schema({
 	_id: { type: mongoose.Schema.Types.ObjectId, required: true, auto: true },
 	userId: { type: String, trim: true, index: true, default: "" },
 	clientId: { type: String, trim: true, index: true, default: "" },
@@ -36,19 +39,19 @@ const gigReviewSchema = new Schema({
 			config.CONSTANT.STATUS.DELETED
 		],
 		default: config.CONSTANT.STATUS.PENDING
-	},
+	}
 }, {
 	versionKey: false,
 	timestamps: true
 });
 
-gigReviewSchema.set("toObject", {
+reviewGigSchema.set("toObject", {
 	virtuals: true
 });
 
-gigReviewSchema.methods.toJSON = function () {
-	let object = appUtils.clean(this.toObject());
+reviewGigSchema.methods.toJSON = function () {
+	let object = appUtils.smallClean(this.toObject());
 	return object;
 };
 
-export let gigReviews: Model<IGigReview> = mongoose.model<IGigReview>(config.CONSTANT.DB_MODEL_REF.GIG_REVIEW, gigReviewSchema);
+export let reviews: Model<IReview> = mongoose.model<IReview>(config.CONSTANT.DB_MODEL_REF.REVIEW_GIGS, reviewGigSchema);

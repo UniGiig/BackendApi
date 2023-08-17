@@ -122,7 +122,7 @@ exports.CONSTANT = {
         CATEGORIES: "categories",
         SAVED_GIGS: "savedGigs",
         STUDENT_GIGS: "studentGigs",
-        GIG_REVIEW: "gigReviews"
+        REVIEW_GIGS: "reviewGigs",
     },
     DEVICE_TYPE: {
         IOS: 1,

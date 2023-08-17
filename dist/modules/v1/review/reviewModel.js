@@ -1,11 +1,11 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.gigReviews = void 0;
+exports.reviews = void 0;
 const mongoose = require("mongoose");
 const appUtils = require("../../../utils/appUtils");
 const config = require("../../../config/index");
 let Schema = mongoose.Schema;
-const gigReviewSchema = new Schema({
+const reviewGigSchema = new Schema({
     _id: { type: mongoose.Schema.Types.ObjectId, required: true, auto: true },
     userId: { type: String, trim: true, index: true, default: "" },
     clientId: { type: String, trim: true, index: true, default: "" },
@@ -21,17 +21,17 @@ const gigReviewSchema = new Schema({
             config.CONSTANT.STATUS.DELETED
         ],
         default: config.CONSTANT.STATUS.PENDING
-    },
+    }
 }, {
     versionKey: false,
     timestamps: true
 });
-gigReviewSchema.set("toObject", {
+reviewGigSchema.set("toObject", {
     virtuals: true
 });
-gigReviewSchema.methods.toJSON = function () {
-    let object = appUtils.clean(this.toObject());
+reviewGigSchema.methods.toJSON = function () {
+    let object = appUtils.smallClean(this.toObject());
     return object;
 };
-exports.gigReviews = mongoose.model(config.CONSTANT.DB_MODEL_REF.GIG_REVIEW, gigReviewSchema);
-//# sourceMappingURL=gigReviewModel.js.map
+exports.reviews = mongoose.model(config.CONSTANT.DB_MODEL_REF.REVIEW_GIGS, reviewGigSchema);
+//# sourceMappingURL=reviewModel.js.map

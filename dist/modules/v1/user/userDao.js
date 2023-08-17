@@ -199,7 +199,7 @@ class UserDao extends BaseDao_1.BaseDao {
         let projection = Object.assign(Object.assign({}, softProjection), { address: 0, email: 0, fullMobileNo: 0, mobileNo: 0, facebookId: 0, googleId: 0, appleId: 0, isMobileVerified: 0, isEmailVerified: 0 });
         let options = {};
         // Save mongo requests when we don't need them
-        if (params.userData.id === query._id) {
+        if (params.userData._id === query._id) {
             // Clone existing data and overwrite what we don't want to give.
             return Object.assign(Object.assign({}, params.userData), softProjection);
         }

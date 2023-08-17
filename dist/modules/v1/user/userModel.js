@@ -43,6 +43,8 @@ const userSchema = new Schema({
     isGoogleLogin: { type: Boolean, default: false },
     appleId: { type: String, trim: true, index: true },
     isAppleLogin: { type: Boolean, default: false },
+    averageRating: { type: Number, default: 0 },
+    numOfReviews: { type: Number, default: 0 },
     services: { type: (Array), default: [] },
     aboutYourSelf: { type: String, default: '' },
     jobsCompleted: { type: (Array), default: [] },

@@ -21,5 +21,5 @@ __exportStar(require("./gig/gigModel"), exports);
 __exportStar(require("./category/categoryModel"), exports);
 __exportStar(require("./savedGig/savedGigModel"), exports);
 __exportStar(require("./studentGig/studentGigModel"), exports);
-__exportStar(require("./gigReview/gigReviewModel"), exports);
+__exportStar(require("./review/reviewModel"), exports);
 //# sourceMappingURL=models.js.map

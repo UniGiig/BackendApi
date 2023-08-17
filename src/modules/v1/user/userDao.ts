@@ -34,7 +34,7 @@ export class UserDao extends BaseDao {
 		let options = {};
 
 		// Save mongo requests when we don't need them
-		if (params.userData.id === query._id) {
+		if (params.userData._id === query._id) {
 			// Clone existing data and overwrite what we don't want to give.
 			return { ...params.userData, ...softProjection }
 		}

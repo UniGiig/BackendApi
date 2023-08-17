@@ -6,3 +6,4 @@ coverage
 service-account-key.json
 .vscode
 *.icloud
+.DS_STORE

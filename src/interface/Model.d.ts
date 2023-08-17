@@ -7,4 +7,5 @@ export declare type ModelNames =
 			"savedGigs" |
 			"studentGigs" |
 			"gigs" |
-			"gigHistories";
+			"gigHistories" |
+			"reviewGigs";

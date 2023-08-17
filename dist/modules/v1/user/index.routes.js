@@ -6,6 +6,8 @@ const userValidator = require("./userValidator");
 const response_1 = require("../../../utils/response");
 const userController_1 = require("./userController");
 const AuthToken_1 = require("../../../middleware/AuthToken");
+const userAccess_1 = require("../../../middleware/userAccess");
+const config_1 = require("../../../config");
 const UploadManager_1 = require("../../../lib/UploadManager");
 class UserRoute extends routes_1.BaseRoute {
     constructor() {
@@ -87,7 +89,7 @@ class UserRoute extends routes_1.BaseRoute {
         //userAccess.userType(UserType.student),
         async (req, res) => {
             try {
-                const result = userController_1.userController.isStudentSetup(req.body);
+                const result = await userController_1.userController.isStudentSetup(req.body);
                 (0, response_1.sendResp)(res, result);
             }
             catch (e) {
@@ -99,7 +101,7 @@ class UserRoute extends routes_1.BaseRoute {
         //userAccess.allowList(CONSTANT.STATUS.INACTIVE),
         async (req, res) => {
             try {
-                const result = userController_1.userController.studentSetup(req.body);
+                const result = await userController_1.userController.studentSetup(req.body);
                 (0, response_1.sendResp)(res, result);
             }
             catch (error) {
@@ -111,7 +113,7 @@ class UserRoute extends routes_1.BaseRoute {
         //userAccess.allowList(CONSTANT.STATUS.INACTIVE), 
         async (req, res) => {
             try {
-                const result = userController_1.userController.studentSetup(req.body);
+                const result = await userController_1.userController.studentSetupOtp(req.body);
                 (0, response_1.sendResp)(res, result);
             }
             catch (error) {
@@ -123,7 +125,7 @@ class UserRoute extends routes_1.BaseRoute {
         //userAccess.allowList(CONSTANT.STATUS.INACTIVE), 
         async (req, res) => {
             try {
-                const result = userController_1.userController.studentSetup(req.body);
+                const result = await userController_1.userController.studentSetupFinish(req.body);
                 (0, response_1.sendResp)(res, result);
             }
             catch (error) {
@@ -136,6 +138,24 @@ class UserRoute extends routes_1.BaseRoute {
             try {
                 const reqData = Object.assign(Object.assign({}, req.body), { userId: req.query.userId });
                 const result = await userController_1.userController.userData(reqData);
+                (0, response_1.sendResp)(res, result);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
+        this.router.get("/profilePic", AuthToken_1.auth.UserAuth, userAccess_1.userAccess.allowList(config_1.CONSTANT.STATUS.ACTIVE), async (req, res) => {
+            try {
+                const result = await userController_1.userController.getProfilePic(req.body);
+                (0, response_1.sendResp)(res, result);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
+        this.router.post("/profilePic", AuthToken_1.auth.UserAuth, userAccess_1.userAccess.allowList(config_1.CONSTANT.STATUS.ACTIVE), async (req, res) => {
+            try {
+                const result = await userController_1.userController;
                 (0, response_1.sendResp)(res, result);
             }
             catch (error) {

@@ -29,6 +29,14 @@ class SavedGigController {
             return Promise.reject(error);
         }
     }
+    async getMyStudentGigs(params) {
+        try {
+            return await studentGigDao_1.studentGigDao.getMyStudentGigs(params);
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
 }
 exports.SavedGigController = SavedGigController;
 exports.studentGigController = new SavedGigController();

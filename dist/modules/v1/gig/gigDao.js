@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.gigDao = exports.GigDao = void 0;
 const base_1 = require("../base");
+const gigConstant_1 = require("./gigConstant");
 const gigModel_1 = require("./gigModel");
 class GigDao extends base_1.BaseDao {
     async addGig(params) {
@@ -10,18 +11,12 @@ class GigDao extends base_1.BaseDao {
     async getGigs(params) {
         let gigs;
         if (params.id) {
-            gigs = await this.findOne('gigs', { _id: params.id }, {}, {}, '');
+            // gigs = await this.findOne('gigs', {_id: params.id}, {}, {}, '')
+            gigs = await this.findOne('gigs', { _id: params.id }, {}, {}, {
+                path: 'userId',
+                select: '_id firstName'
+            });
             console.log(gigs);
-            if (gigs.userId && typeof gigs.userId !== 'string') {
-                const user = gigs.userId;
-                console.log(gigs);
-                delete gigs.userId;
-                console.log(user);
-                gigs.userData = {
-                    id: user._id,
-                    name: user.firstName
-                };
-            }
             gigs = Array(gigs);
         }
         else {
@@ -56,20 +51,28 @@ class GigDao extends base_1.BaseDao {
             userId: params.applicantId,
             status: gigModel_1.GigStatus.Pending
         }, {}, {}, {});
+        if (!gig || !studentGig) {
+            console.log(gig);
+            console.log(studentGig);
+            return Promise.reject(gigConstant_1.MESSAGES.ERROR.INVALID_DATA);
+        }
         // Set the status to scheduled
         gig.status = gigModel_1.GigStatus.Scheduled;
         studentGig.status = gigModel_1.GigStatus.Scheduled;
         await gig.save();
         await studentGig.save();
-        await this.deleteMany('studentGigs', {
+        /*
+        await this.updateMany('studentGigs', {
             gigId: params.gigId,
             studentId: {
                 $ne: params.applicantId
             },
             // This ensures that the documents were created and modified correctly
             // If I don't do this, it will delete any arguments that may have been incorrectly made.
-            status: gigModel_1.GigStatus.Past
-        });
+            status: GigStatus.Pending
+        }, {
+            status: GigStatus.Past
+        }, {})*/
     }
 }
 exports.GigDao = GigDao;
