@@ -26,7 +26,7 @@ export class FirestoreDb {
 		}
 	}
 
-	listenObserver = () => {
+	listenObserver = async () => {
 		try {
 			// Write logic for listing events from firestore
             

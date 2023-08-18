@@ -21,9 +21,15 @@ class FirestoreDb {
                 return err;
             }
         };
-        this.listenObserver = () => {
+        this.listenObserver = async () => {
             try {
                 // Write logic for listing events from firestore
+                this.db.listCollections().then(snapshot => {
+                    snapshot.forEach(snaps => {
+                        console.log(snaps["_queryOptions"].collectionId); // LIST OF ALL COLLECTIONS
+                    });
+                })
+                    .catch(error => console.error(error));
             }
             catch (err) {
                 return err;
