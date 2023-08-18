@@ -112,6 +112,10 @@ exports.SERVER = {
         PASSWORD: "",
         NAME: "",
     },
+    FIRESTORE: {
+        PROJECT_ID: process.env["FIRESTORE_PROJECT_ID"],
+        KEY_FILE_NAME: process.env["FIRESTORE_FILE_NAME"]
+    },
     REDIS_HOST: process.env['REDIS_HOST'] || '',
     REDIS_PORT: process.env['REDIS_PORT'] || '',
     REDIS_DB: process.env['REDIS_DB'] || 9,

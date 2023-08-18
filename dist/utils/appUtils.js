@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.currentDate = exports.toFixedAmount = exports.userLoginResponse = exports.generatePassword = exports.isTimeExpired = exports.generateRandomString = exports.timeConversion = exports.validateLatLong = exports.basicAuthFunction = exports.makeBaseAuth = exports.stringifyNumber = exports.deleteFiles = exports.getDynamicName = exports.excelFilter = exports.convertStringDateToTimestamp = exports.convertTimestampToLocalDate = exports.convertTimestampToUnixDate = exports.convertTimestampToDate = exports.captalizeFirstLetter = exports.convertMillisToEndOfTheDay = exports.clean = exports.smallClean = exports.isValidMobileNumber = exports.stringReplace = exports.stringToBoolean = exports.isValidEmail = exports.getRandomOtp = exports.tinyUrl = exports.decodeBase64 = exports.encodeToBase64 = exports.CryptDataMD5 = exports.convertRegExpToString = exports.convertStringToRegExp = exports.calculateAge = exports.convertISODateToTimestamp = exports.failActionFunction = exports.toObjectId = exports.verifyHash = exports.encryptHashPassword = exports.genRandomString = exports.buildToken = exports.unsetInsertObject = exports.setInsertObject = exports.verifyEmailFormat = exports.formatedTimeWithZoneSync = exports.formatedDateTimeWithZoneSync = exports.formatedDateWithZoneSync = exports.formatedTimeDateWithZoneSync = exports.financialYearWithCustomDate = exports.getCurrentFinancialYear = void 0;
-exports.formatDateForCSV = exports.dateOfBeforeOneWeek = exports.dateOfPreviousWeek = exports.previousDate = exports.nextDate = exports.currentTimeInMillisecond = exports.nowTimeInMillisecond = void 0;
+exports.basePath = exports.formatDateForCSV = exports.dateOfBeforeOneWeek = exports.dateOfPreviousWeek = exports.previousDate = exports.nextDate = exports.currentTimeInMillisecond = exports.nowTimeInMillisecond = void 0;
 const _ = require("lodash");
 // import * as atob from "atob";
 // import * as bcrypt from "bcrypt";
@@ -425,6 +425,10 @@ const formatedTimeWithZoneSync = (time) => {
     return moment(time).tz("Asia/Kolkata").format("h:mm a");
 };
 exports.formatedTimeWithZoneSync = formatedTimeWithZoneSync;
+const basePath = (filePath) => {
+    return path.join(path.dirname(require.main.filename), filePath);
+};
+exports.basePath = basePath;
 const nowTimeInMillisecond = async () => {
     return new Date((moment().add(0, "hours")).seconds(0).milliseconds(0).toISOString()).getTime();
 };

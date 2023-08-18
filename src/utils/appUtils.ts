@@ -18,6 +18,7 @@ import * as TinyURL from "tinyurl";
 import * as validator from "validator";
 import { SERVER } from "../config/environment";
 import { CONSTANT } from "../config/constant";
+
 const TAG = "uni-gig-uploads";
 
 let verifyEmailFormat = function (value: string) {
@@ -428,6 +429,9 @@ const formatedTimeWithZoneSync = (time) => {
 	return moment(time).tz("Asia/Kolkata").format("h:mm a");
 };
 
+const basePath = (filePath) => {
+	return path.join(path.dirname(require.main.filename), filePath);
+};
 
 const nowTimeInMillisecond = async () => {
 	return new Date((moment().add(0, "hours")).seconds(0).milliseconds(0).toISOString()).getTime();
@@ -538,5 +542,6 @@ export {
 	previousDate,
 	dateOfPreviousWeek,
 	dateOfBeforeOneWeek,
-	formatDateForCSV
+	formatDateForCSV,
+	basePath
 };

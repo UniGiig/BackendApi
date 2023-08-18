@@ -32,6 +32,7 @@ export declare interface Server {
             SNS_REGION: string | null
         }
     };
+    FIRESTORE: any,
     BASIC_AUTH: {
 		NAME: string;
 		PASS: string
