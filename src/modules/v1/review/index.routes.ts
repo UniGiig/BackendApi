@@ -6,11 +6,12 @@ import { reviewController } from "./reviewController";
 import { userAccess } from "../../../middleware/userAccess";
 import { CONSTANT } from "../../../config";
 import { UserType } from "../models";
+import { reviewDao } from "./reviewDao";
 
-export class GigRoute extends BaseRoute {
+export class ReviewRoute extends BaseRoute {
 
     public static path = '/review'
-    public static instance: GigRoute;
+    public static instance: ReviewRoute;
 
     private constructor() {
         super()
@@ -18,10 +19,10 @@ export class GigRoute extends BaseRoute {
     }
 
     static get router() {
-        if (!GigRoute.instance) {
-            GigRoute.instance = new GigRoute()
+        if (!ReviewRoute.instance) {
+            ReviewRoute.instance = new ReviewRoute()
         }
-        return GigRoute.instance.router
+        return ReviewRoute.instance.router
     }
 
     private init() {
@@ -51,5 +52,16 @@ export class GigRoute extends BaseRoute {
                 }
             }
         )
+
+        // this.router.get("/recalc",
+        //     async (req, res) => {
+        //         try {                    
+        //             const result = await reviewDao.recalculateRating(req.body.t);
+        //             sendResp(res, result)
+        //         } catch (error) {
+        //             handleError(res, error)
+        //         }
+        //     }
+        // )
     }
 }

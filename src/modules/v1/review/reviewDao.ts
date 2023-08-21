@@ -9,21 +9,43 @@ export class ReviewDao extends BaseDao {
         return await this.findOne('reviewGigs', params, {}, {}, {})
     }
 
-    async recalculateReview(userId) {
-        const reviews = await this.findLean('reviewGigs', {
-            userId,
-        }, {
-            rating: 1
-        }, {})
+    async recalculateRating(userId) {
+        let aggPipe = [
+            {
+                $match: {
+                    userId
+                }
+            },
+            {
+                $project: {
+                    rating: 1
+                }
+            },
+            {
+                $group: {
+                    _id: null,
+                    rating: {
+                        $sum: "$rating"
+                    },
+                    numRatings: {
+                        $sum: 1
+                    },
+                    averageRating: {
+                        $avg: "$rating"
+                    },
+                }
+            }
+        ];
 
-        const sum = reviews.reduce((x, y) => x + y.rating, 0)
+        const results = await this.aggregate('reviewGigs', aggPipe, {})
 
         await this.updateOne('users', {
             _id: userId
         }, {
-            averageRating: sum/reviews.length,
-            numOfReviews: reviews.length,
+            averageRating: results[0].averageRating,
+            numOfReviews: results[0].numRatings
         }, {})
+        return results[0].averageRating
     }
 
     async submitReview(params: Required<ReviewRequest.SubmitReview>) {

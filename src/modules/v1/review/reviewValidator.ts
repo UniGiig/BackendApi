@@ -9,7 +9,7 @@ export const validateGetReviews = celebrate({
 export const validateSubmitReview = celebrate({
     body: {
         rating: Joi.number().max(5).min(0).required(),
-        review: Joi.string().required(),
+        review: Joi.string(),
         studentId: Joi.string(),
         gigId: Joi.string().required()
     }

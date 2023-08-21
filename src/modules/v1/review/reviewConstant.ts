@@ -2,6 +2,11 @@ import { CONSTANT } from "../../../config"
 
 export const MESSAGES = {
     SUCCESS: {
+        REVIEWED: {
+            statusCode: CONSTANT.HTTP_STATUS_CODE.UPDATED,
+            message: "The gig has successfully been reviewed.",
+            type: "REVIEWED"
+        }
     },
     ERROR: {
         REVIEW_EXISTS: {

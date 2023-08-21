@@ -27,8 +27,8 @@ const reviewGigSchema = new Schema({
 	clientId: { type: mongoose.Schema.Types.ObjectId, required: true, ref: config.CONSTANT.DB_MODEL_REF.USERS },
 	gigId: { type: mongoose.Schema.Types.ObjectId, required: true, ref: config.CONSTANT.DB_MODEL_REF.GIGS },
 
-	rating: { type: Number, min: 0, max: 5 },
-	review: { type: String }
+	rating: { type: Number, min: 0, max: 5, required: true },
+	review: { type: String, default: "" }
 }, {
 	versionKey: false,
 	timestamps: true
@@ -43,4 +43,4 @@ reviewGigSchema.methods.toJSON = function () {
 	return object;
 };
 
-export let reviews: Model<IReview> = mongoose.model<IReview>(config.CONSTANT.DB_MODEL_REF.REVIEW_GIGS, reviewGigSchema);
+export let reviewGigs: Model<IReview> = mongoose.model<IReview>(config.CONSTANT.DB_MODEL_REF.REVIEW_GIGS, reviewGigSchema);

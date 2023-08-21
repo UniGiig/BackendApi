@@ -93,6 +93,8 @@ const userSchema = new Schema({
 	jobsCompleted: {type: Array<mongoose.Schema.Types.ObjectId>, default: []},
 	jobsApplied: {type: Number, default: 0},
 
+	// clientsContacted: { type: Array<mongoose.Schema.Types.ObjectId>, default: [] },
+
 	status: {
 		type: String,
 		enum: [

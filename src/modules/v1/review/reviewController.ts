@@ -24,7 +24,10 @@ export class ReviewController {
                 gigId: params.gigId
             }, {}, {}, {})
             if (existingReview) {
-                return MESSAGES.ERROR.REVIEW_EXISTS;
+                existingReview.rating = params.rating;
+                existingReview.review = params.review;
+                existingReview.save();
+                return MESSAGES.SUCCESS.REVIEWED;
             }
 
             await reviewDao.save('reviewGigs', {
@@ -34,6 +37,7 @@ export class ReviewController {
                 rating: params.rating,
                 review: params.review
             })
+            return MESSAGES.SUCCESS.REVIEWED;
         } catch (error) {
             return Promise.reject(error);
         }

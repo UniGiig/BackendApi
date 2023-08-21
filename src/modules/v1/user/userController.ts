@@ -44,7 +44,7 @@ export class UserController {
             } else if (params.otp !== Number(config.SERVER.DEFAULT_OTP)) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP)
             }
-            await userDao.updateUser({isEmailVerified: true}, params.userData)
+            await userDao.updateUserDetails({isEmailVerified: true}, params.userData)
             return userConstant.MESSAGES.SUCCESS.EMAIL_OTP_VERIFIED({})
         } catch (error) {
             return Promise.reject(error);
@@ -97,7 +97,7 @@ export class UserController {
             } else if (params.otp !== Number(config.SERVER.DEFAULT_OTP)) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP)
             }
-            const user = await userDao.updateUser({ isMobileVerified: true }, params.userData)
+            const user = await userDao.updateUserDetails({ isMobileVerified: true }, params.userData)
 
             if (params.userData.status === config.CONSTANT.STATUS.ACTIVE) {
                 return userConstant.MESSAGES.SUCCESS.OTP_VERIFIED({userSignup: false})
@@ -111,7 +111,7 @@ export class UserController {
 
     async finishClientSignup (params: UserRequest.FinishClientSignup) {
         try {
-            await userDao.updateUser({
+            await userDao.updateUserDetails({
                 firstName: params.firstName,
                 lastName: params.lastName,
                 address: params.address,
@@ -176,7 +176,7 @@ export class UserController {
                 sendOTP(params.mobileNo, params.countryCode, params.userData.platform === 'android')
             }
 
-            await userDao.updateUser({
+            await userDao.updateUserDetails({
                 firstName: params.firstName,
                 lastName: params.lastName,
 
@@ -201,7 +201,7 @@ export class UserController {
             } else if (params.otp !== Number(config.SERVER.DEFAULT_OTP)) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP)
             }
-            await userDao.updateUser({
+            await userDao.updateUserDetails({
                 isMobileVerified: true,
                 mobileNo: params.mobileNo,
                 countryCode: params.countryCode,
@@ -218,7 +218,7 @@ export class UserController {
             if (!params.userData.isMobileVerified) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.MOBILE_NO_NOT_REGISTERED)
             }
-            await userDao.updateUser({
+            await userDao.updateUserDetails({
                 aboutYourSelf: params.about,
                 status: config.CONSTANT.STATUS.ACTIVE
             }, params.userData)
@@ -241,7 +241,9 @@ export class UserController {
 
     async getProfilePic(params: UserData) {
         try {
-            return params.userData.profilePicture;
+            return {
+                data: params.userData.profilePicture
+            }
         } catch (error) {
             return Promise.reject(error)
         }
@@ -249,9 +251,10 @@ export class UserController {
 
     async saveProfilePic(params) {
         try {
-            await userDao.updateUser({
-                profilePicture: params.profilePictureURL
+            await userDao.updateUserDetails({
+                profilePicture: params.profilePicURL
             }, params.userData)
+            return userConstant.MESSAGES.SUCCESS.PROFILE({})
         } catch (error) {
             return Promise.reject(error)
         }
@@ -259,7 +262,7 @@ export class UserController {
 
     async addPushKey(params) {
         try {
-            await userDao.updateUser({isPushNotification: true, pushNotificationKey: params.key}, params.userData)
+            await userDao.updateUserDetails({isPushNotification: true, pushNotificationKey: params.key}, params.userData)
             return userConstant.MESSAGES.SUCCESS.UPDATED
         } catch (error) {
             return Promise.reject(error)

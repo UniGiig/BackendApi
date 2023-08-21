@@ -7,3 +7,5 @@ service-account-key.json
 .vscode
 *.icloud
 .DS_STORE
+.idea
+qodana.yaml

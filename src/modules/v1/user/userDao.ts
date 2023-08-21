@@ -87,11 +87,11 @@ export class UserDao extends BaseDao {
 	}
 
 
-	async updateUserDetails(params) {
+	async updateUserDetails(params: Partial<IUser>, userData: AuthParams) {
 		delete params.password;
 		
 		let query: any = {};
-		query._id = params.Id;
+		query._id = userData._id;
 
 		let update = {};
 		update["$set"] = params;
@@ -264,15 +264,7 @@ export class UserDao extends BaseDao {
 			delete params.address
 		}
 		
-		params.created = Date.now();
-
 		return await this.updateOne("users", query, params, {});
-	}
-
-	async updateUser (update: Partial<IUser>, userData: AuthParams) {
-		delete update.password;
-
-		return await this.updateOne('users', {_id: userData._id}, update, {})
 	}
 
 	async clientSignup(params: UserRequest.ClientSignup): Promise<IUser> {

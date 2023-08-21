@@ -35,7 +35,9 @@ export async function verifyEmailOTP(email: string, otp: number) {
 }
 
 export function sendOTP(phoneNumber: string, countryCode: string, android: boolean) {
-    _validateNumber(countryCode, phoneNumber)
+    _validateNumber(countryCode, phoneNumber).catch(e => {
+        throw e;
+    })
     client.verify.v2.services(config.SERVER.TWILIO.TWILIO_NUMBER)
         .verifications.create({
             to: '+' + countryCode + phoneNumber,
@@ -45,7 +47,7 @@ export function sendOTP(phoneNumber: string, countryCode: string, android: boole
 }
 
 export async function verifyOTP(phoneNumber: string, countryCode: string, otp: number) {
-    _validateNumber(countryCode, phoneNumber)
+    await _validateNumber(countryCode, phoneNumber)
     const result = await client.verify.v2
         .services(config.SERVER.TWILIO.TWILIO_NUMBER)
         .verificationChecks.create({ to: '+' + countryCode + otp, code: otp })
