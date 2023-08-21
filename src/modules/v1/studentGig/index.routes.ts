@@ -38,6 +38,20 @@ export class StudentGigRoute extends BaseRoute {
             }
         )
 
+        this.router.get("/applicant",
+            studentGigValidator.validateGetApplicant,
+            auth.UserAuth,
+            userAccess.activeUserType(UserType.client),
+            async (req, res) => {
+                try {
+                    const result = await studentGigController.getApplicant(req.query, req.body.userData)
+                    sendResp(res, result)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            }
+        )
+
         this.router.post("/apply",
             studentGigValidator.validateApply,
             auth.UserAuth,
@@ -52,12 +66,17 @@ export class StudentGigRoute extends BaseRoute {
             }
         )
 
+        // Provides specalized information for the client my gigs screen. Once I finish migrating to redux I will delete this
         this.router.get('/client/mine',
             auth.UserAuth,
             userAccess.activeUserType(UserType.client),
             async (req, res) => {
                 try {
-                    const result = await studentGigController.getMyGigs(req.body)
+                    const params = {
+                        ...req.body,
+                        ...req.query
+                    }
+                    const result = await studentGigController.getMyGigs(params)
                     sendResp(res, result)
                 } catch (error) {
                     handleError(res, error)

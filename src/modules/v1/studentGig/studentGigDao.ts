@@ -23,6 +23,40 @@ export class StudentGigDao extends BaseDao {
          })
     }
 
+    async getApplicant(params, userData: AuthParams) {
+        const gig = await this.findOne('gigs', {_id: params.gigId}, {
+            _id: 1,
+            userId: 1,
+            title: 1,
+            description: 1,
+        }, {}, {})
+        if (!gig || gig.userId != userData._id) {
+            return Promise.reject(MESSAGES.ERROR.NO_SUCH_ITEM_EXISTS)
+        }
+        const result = await this.findOne('studentGigs', {
+            gigId: gig._id,
+            userId: params.studentId
+        }, {}, {}, [
+            {
+                path: 'userId',
+                select: 'firstName lastName profilePicture aboutYourSelf jobsCompleted userType zipcode'
+            }
+        ])
+
+        console.log('a');
+        console.log(gig);
+        console.log('b');
+        console.log(result);
+
+        result.gigId = gig;
+
+        console.log('c');
+        console.log(result);
+
+
+        return result
+    }
+
     async applyToGig(params: StudentGigRequest.ApplyGig) {
         try {
             const data = {
@@ -43,6 +77,29 @@ export class StudentGigDao extends BaseDao {
         } catch (error) {
             return Promise.reject(error)
         }
+    }
+
+    // Gets all of the clients applicants for the gigs that they specify
+    async getAllApplicants (params: StudentGigRequest.GetAllApplicants) {
+        const applicants = await this.find('studentGigs', {
+            gigId: {
+                $in: params.gigs
+            }
+        }, {}, {}, {}, {}, [{
+            path: 'userId',
+            select: 'firstName lastName profilePicture aboutYourSelf jobsCompleted userType zipcode'
+        }, {
+            path: 'gigId',
+            select: 'userId'
+        }])
+
+        for (let applicant of applicants) {
+            if (applicant.gigId.userId != params.userData._id) {
+                return Promise.reject(MESSAGES.ERROR.NO_SUCH_ITEM_EXISTS)
+            }
+        }
+
+        return applicants
     }
 
     async getMyGigs(params: UserData) {
@@ -101,7 +158,10 @@ export class StudentGigDao extends BaseDao {
             userId: params.userData._id,
         }, {}, {}, {}, {}, {
             path: 'gigId',
-            select: '-userId'
+            populate: {
+                path: 'userId',
+                select: 'firstName lastName profilePicture'
+            }
         })
         return gigs
     }

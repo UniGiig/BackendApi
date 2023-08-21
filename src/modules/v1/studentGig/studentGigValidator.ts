@@ -6,6 +6,13 @@ export const validateGetApplicants = celebrate({
     }
 })
 
+export const validateGetApplicant = celebrate({
+    query: {
+        gigId: Joi.string().required(),
+        studentId: Joi.string().required()
+    }
+})
+
 export const validateApply = celebrate({
     body: {
         gigId: Joi.string().required()

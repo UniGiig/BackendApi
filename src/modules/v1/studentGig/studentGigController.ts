@@ -11,6 +11,14 @@ export class SavedGigController {
         }
     }
 
+    async getApplicant(params, userData: AuthParams) {
+        try {
+            return await studentGigDao.getApplicant(params, userData)
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
     async applyToGig(params: StudentGigRequest.ApplyGig) {
         try {
             await studentGigDao.applyToGig(params)
@@ -23,7 +31,7 @@ export class SavedGigController {
 
     async getMyGigs(params) {
         try {
-            return await studentGigDao.getMyGigs(params)
+            return await studentGigDao.getAllApplicants(params)
         } catch (error) {
             return Promise.reject(error)
         }
