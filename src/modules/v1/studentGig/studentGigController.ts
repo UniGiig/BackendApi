@@ -13,7 +13,31 @@ export class SavedGigController {
 
     async getApplicant(params, userData: AuthParams) {
         try {
-            return await studentGigDao.getApplicant(params, userData)
+            // return await studentGigDao.getApplicant(params, userData)
+            // Get the gig to confirm properties
+            const gig = await studentGigDao.findOne('gigs', {_id: params.gigId}, {
+                _id: 1,
+                userId: 1
+            }, {}, {})
+            if (!gig || gig.userId != userData._id) {
+                return Promise.reject(MESSAGES.ERROR.NO_SUCH_ITEM_EXISTS)
+            }
+
+            // Get the applicant
+            const result = await studentGigDao.findOne('studentGigs', {
+                gigId: gig._id,
+                userId: params.studentId
+            }, {}, {}, [
+                {
+                    path: 'userId',
+                    select: 'firstName lastName profilePicture aboutYourSelf jobsCompleted userType zipcode'
+                }
+            ])
+            // Add the gig to the result
+            result.gigId = gig;
+    
+            // Return the result
+            return result
         } catch (error) {
             return Promise.reject(error)
         }

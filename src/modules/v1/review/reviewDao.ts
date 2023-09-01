@@ -48,22 +48,66 @@ export class ReviewDao extends BaseDao {
         return results[0].averageRating
     }
 
-    async submitReview(params: Required<ReviewRequest.SubmitReview>) {
-        await reviewDao.save('reviewGigs', {
+    async updateRatingIfExists(params: ReviewRequest.SubmitReview) {
+        const existingReview: IReview = await this.findOne('reviewGigs', {
             clientId: params.userData._id,
-            userId: params.studentId,
-            gigId: params.gigId,
+            // If it's undefined, it won't go through in the request
+            userId: params.studentId || undefined,
+            gigId: params.gigId
+        }, {}, {}, {})
+
+        if (existingReview) {
+            const existingRating = existingReview.rating;
+            existingReview.rating = params.rating;
+            existingReview.review = params.review;
+            existingReview.save();
+            await reviewDao.applyRatingToStudent({
+                studentId: existingReview.userId,
+                rating: params.rating
+            }, existingRating);
+            return true;
+        }
+        return false;
+    }
+
+    async updateRating(params) {
+        const review = await this.findOne('reviewGigs', {
+            _id: params.reviewId
+        }, {}, {}, {})
+        if (!review) {
+            // return Promise.reject(MESSAGES.ERROR.NO_SUCH_ITEM_EXISTS)
+        }
+        if (review.userId != params.userData._id) {
+            // return Promise.reject(MESSAGES.ERROR.NO_SUCH_ITEM_EXISTS)
+        }
+        await this.updateOne('reviewGigs', {
+            _id: params.reviewId
+        }, {
             rating: params.rating,
             review: params.review
-        })
+        }, {})
+        return await this.recalculateRating(review.userId)
+    }
 
+    async applyRatingToStudent(params: { studentId: string; rating: number; }, existingRating?: number) {
         const user: IUser = await this.findOne("users", {
             _id: params.studentId
         }, {}, {}, {})
 
+        if (!params.studentId) {
+            // We should never get here
+            return Promise.reject("No student id provided")
+        }
+
         if (user.numOfReviews === 0) {
             user.numOfReviews = 1
-            user.averageRating= params.rating
+            user.averageRating = params.rating
+            user.save()
+            return
+        }
+
+        if (existingRating) {
+            user.averageRating =  (user.averageRating * user.numOfReviews - existingRating + params.rating) / user.numOfReviews
             user.save()
             return
         }
@@ -71,6 +115,7 @@ export class ReviewDao extends BaseDao {
         // Calculate sum of ratings and add new one. Then divide by new number(num of existing reviews + 1)
         user.averageRating =  (user.averageRating * user.numOfReviews + params.rating) / (user.numOfReviews + 1)
         user.numOfReviews++;
+        user.save();
     }
 }
 

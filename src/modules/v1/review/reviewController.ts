@@ -2,12 +2,13 @@ import { ReviewRequest } from "../../../interface/ReviewRequest";
 import { reviewDao } from "./reviewDao";
 import { MESSAGES } from "./reviewConstant";
 import { CONSTANT } from "../../../config";
+import { IReview } from "./reviewModel";
 
 export class ReviewController {
     async getAllReviews(params) {
         try {
             const reviews = await reviewDao.findLean('reviewGigs', {
-                userId: params.studentId
+                userId: params.userId
             }, {}, {})
             return reviews
         } catch (error) {
@@ -17,16 +18,7 @@ export class ReviewController {
 
     async submitReview(params: ReviewRequest.SubmitReview) {
         try {
-            const existingReview = await reviewDao.findOne('reviewGigs', {
-                clientId: params.userData._id,
-                // If it's undefined, it won't go through in the request
-                userId: params.studentId || undefined,
-                gigId: params.gigId
-            }, {}, {}, {})
-            if (existingReview) {
-                existingReview.rating = params.rating;
-                existingReview.review = params.review;
-                existingReview.save();
+            if (await reviewDao.updateRatingIfExists(params)) {
                 return MESSAGES.SUCCESS.REVIEWED;
             }
 
@@ -37,6 +29,10 @@ export class ReviewController {
                 rating: params.rating,
                 review: params.review
             })
+            await reviewDao.applyRatingToStudent({
+                studentId: params.studentId,
+                rating: params.rating
+            });
             return MESSAGES.SUCCESS.REVIEWED;
         } catch (error) {
             return Promise.reject(error);

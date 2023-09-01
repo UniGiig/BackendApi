@@ -24,6 +24,7 @@ export class StudentGigRoute extends BaseRoute {
     }
 
     private init() {
+        // Get all the applicants for a gig (client)
         this.router.get("/applicants",
             studentGigValidator.validateGetApplicants,
             auth.UserAuth,
@@ -38,6 +39,7 @@ export class StudentGigRoute extends BaseRoute {
             }
         )
 
+        // Get a specific applicant for a gig (client)
         this.router.get("/applicant",
             studentGigValidator.validateGetApplicant,
             auth.UserAuth,
@@ -52,6 +54,7 @@ export class StudentGigRoute extends BaseRoute {
             }
         )
 
+        // Apply to a gig(student)
         this.router.post("/apply",
             studentGigValidator.validateApply,
             auth.UserAuth,
@@ -66,7 +69,8 @@ export class StudentGigRoute extends BaseRoute {
             }
         )
 
-        // Provides specalized information for the client my gigs screen. Once I finish migrating to redux I will delete this
+        // FIXME: Inefficent
+        // This route has been transformed to getting all of the applicants for a some specified gigs (used in my gigs screen)
         this.router.get('/client/mine',
             auth.UserAuth,
             userAccess.activeUserType(UserType.client),
@@ -83,6 +87,7 @@ export class StudentGigRoute extends BaseRoute {
                 }
             })
 
+        // Get all of the student's gigs that they have applied to (my gigs screen)
         this.router.get('/student/mine',
             auth.UserAuth,
             userAccess.activeUserType(UserType.student),

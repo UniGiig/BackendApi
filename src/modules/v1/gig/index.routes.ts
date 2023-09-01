@@ -4,7 +4,6 @@ import * as gigValidator from "./gigValidator";
 import { handleError, sendResp } from "../../../utils/response";
 import { gigController } from "./gigController";
 import { userAccess } from "../../../middleware/userAccess";
-import { CONSTANT } from "../../../config";
 import { UserType } from "../models";
 
 export class GigRoute extends BaseRoute {
@@ -38,19 +37,22 @@ export class GigRoute extends BaseRoute {
                 }
             })
 
+        // Get all of the client's gigs
         this.router.get("/mine",
+            gigValidator.validatePaginationInput,
             auth.UserAuth,
             userAccess.userType(UserType.client),
             async (req, res) => {
                 try {
                     console.log(req.body)
-                    const docs = await gigController.getMyGigs(req.body)
+                    const docs = await gigController.getMyGigs({...req.query, ...req.body})
                     sendResp(res, docs)
                 } catch (error) {
                     handleError(res, error)
                 }
             })
 
+        // Post a gig
         this.router.post("/",
             gigValidator.validatePostGigRequired,
             auth.UserAuth,
@@ -65,6 +67,7 @@ export class GigRoute extends BaseRoute {
             }
         )
 
+        // Hire a student
         this.router.post("/hire",
             gigValidator.validateHireApplicant,
             auth.UserAuth,

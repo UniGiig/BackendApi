@@ -1,5 +1,12 @@
 import { Joi, celebrate } from "celebrate";
 
+export const validatePaginationInput = celebrate({
+    query: {
+        pageNo: Joi.number().min(1),
+        limit: Joi.number().min(1)
+    }
+})
+
 export const validatePostGigRequired = celebrate({
     body: {
         title: Joi.string().required(),
