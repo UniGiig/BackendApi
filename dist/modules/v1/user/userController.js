@@ -121,7 +121,7 @@ class UserController {
         try {
             const user = await userDao_1.userDao.findUserById(params.userData);
             if (user === null || user === void 0 ? void 0 : user.isMobileVerified) {
-                return userConstant.MESSAGES.SUCCESS.EMAIL_OTP_ALREADY_VERIFIED({ userSignup: false });
+                return userConstant.MESSAGES.SUCCESS.EMAIL_OTP_ALREADY_VERIFIED({ userSignup: true });
             }
             if ((user === null || user === void 0 ? void 0 : user.mobileNo) !== params.mobileNo) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
