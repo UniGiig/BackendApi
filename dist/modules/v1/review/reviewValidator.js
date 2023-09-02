@@ -10,7 +10,7 @@ exports.validateGetReviews = (0, celebrate_1.celebrate)({
 exports.validateSubmitReview = (0, celebrate_1.celebrate)({
     body: {
         rating: celebrate_1.Joi.number().max(5).min(0).required(),
-        review: celebrate_1.Joi.string().required(),
+        review: celebrate_1.Joi.string().allow(''),
         studentId: celebrate_1.Joi.string(),
         gigId: celebrate_1.Joi.string().required()
     }

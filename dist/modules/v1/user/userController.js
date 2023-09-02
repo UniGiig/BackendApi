@@ -144,7 +144,7 @@ class UserController {
     ;
     async finishClientSignup(params) {
         try {
-            await userDao_1.userDao.updateUser({
+            await userDao_1.userDao.updateUserDetails({
                 firstName: params.firstName,
                 lastName: params.lastName,
                 address: params.address,
@@ -204,7 +204,7 @@ class UserController {
             if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
                 (0, TwilioManager_1.sendOTP)(params.mobileNo, params.countryCode, params.userData.platform === 'android');
             }
-            await userDao_1.userDao.updateUser({
+            await userDao_1.userDao.updateUserDetails({
                 firstName: params.firstName,
                 lastName: params.lastName,
                 countryCode: params.countryCode,
@@ -240,7 +240,7 @@ class UserController {
             if (!params.userData.isMobileVerified) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.MOBILE_NO_NOT_REGISTERED);
             }
-            await userDao_1.userDao.updateUser({
+            await userDao_1.userDao.updateUserDetails({
                 aboutYourSelf: params.about,
                 status: config.CONSTANT.STATUS.ACTIVE
             }, params.userData);
@@ -263,7 +263,9 @@ class UserController {
     }
     async getProfilePic(params) {
         try {
-            return params.userData.profilePicture;
+            return {
+                data: params.userData.profilePicture
+            };
         }
         catch (error) {
             return Promise.reject(error);
@@ -271,9 +273,10 @@ class UserController {
     }
     async saveProfilePic(params) {
         try {
-            await userDao_1.userDao.updateUser({
-                profilePicture: params.profilePictureURL
+            await userDao_1.userDao.updateUserDetails({
+                profilePicture: params.profilePicURL
             }, params.userData);
+            return userConstant.MESSAGES.SUCCESS.PROFILE({});
         }
         catch (error) {
             return Promise.reject(error);

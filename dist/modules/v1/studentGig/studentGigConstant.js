@@ -14,7 +14,7 @@ exports.MESSAGES = {
         STUDENT_ALREADY_APPLIED: {
             // It isn't price, but they still mismatched user data, so it's the same status code.
             statusCode: config_1.CONSTANT.HTTP_STATUS_CODE.PRICE_MISMATCHED,
-            message: "User has already applied",
+            message: "You have already applied for this Gig. Please chat with Gig owner if you have any questions.",
             type: "STUDENT_ALREADY_APPLIED"
         },
         NO_SUCH_ITEM_EXISTS: {

@@ -12,6 +12,36 @@ class SavedGigController {
             return Promise.reject(error);
         }
     }
+    async getApplicant(params, userData) {
+        try {
+            // return await studentGigDao.getApplicant(params, userData)
+            // Get the gig to confirm properties
+            const gig = await studentGigDao_1.studentGigDao.findOne('gigs', { _id: params.gigId }, {
+                _id: 1,
+                userId: 1
+            }, {}, {});
+            if (!gig || gig.userId != userData._id) {
+                return Promise.reject(studentGigConstant_1.MESSAGES.ERROR.NO_SUCH_ITEM_EXISTS);
+            }
+            // Get the applicant
+            const result = await studentGigDao_1.studentGigDao.findOne('studentGigs', {
+                gigId: gig._id,
+                userId: params.studentId
+            }, {}, {}, [
+                {
+                    path: 'userId',
+                    select: 'firstName lastName profilePicture aboutYourSelf jobsCompleted userType zipcode'
+                }
+            ]);
+            // Add the gig to the result
+            result.gigId = gig;
+            // Return the result
+            return result;
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
     async applyToGig(params) {
         try {
             await studentGigDao_1.studentGigDao.applyToGig(params);
@@ -23,7 +53,7 @@ class SavedGigController {
     }
     async getMyGigs(params) {
         try {
-            return await studentGigDao_1.studentGigDao.getMyGigs(params);
+            return await studentGigDao_1.studentGigDao.getAllApplicants(params);
         }
         catch (error) {
             return Promise.reject(error);

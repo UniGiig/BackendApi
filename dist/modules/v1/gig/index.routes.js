@@ -30,16 +30,27 @@ class GigRoute extends routes_1.BaseRoute {
                 (0, response_1.handleError)(res, error);
             }
         });
-        this.router.get("/mine", AuthToken_1.auth.UserAuth, userAccess_1.userAccess.userType(models_1.UserType.client), async (req, res) => {
+        this.router.get("/past", gigValidator.validateGetGig, AuthToken_1.auth.UserAuth, async (req, res) => {
             try {
-                console.log(req.body);
-                const docs = await gigController_1.gigController.getMyGigs(req.body);
+                const docs = await gigController_1.gigController.getPastGigs(req.query);
                 (0, response_1.sendResp)(res, docs);
             }
             catch (error) {
                 (0, response_1.handleError)(res, error);
             }
         });
+        // Get all of the client's gigs
+        this.router.get("/mine", gigValidator.validatePaginationInput, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.userType(models_1.UserType.client), async (req, res) => {
+            try {
+                console.log(req.body);
+                const docs = await gigController_1.gigController.getMyGigs(Object.assign(Object.assign({}, req.query), req.body));
+                (0, response_1.sendResp)(res, docs);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
+        // Post a gig
         this.router.post("/", gigValidator.validatePostGigRequired, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.activeUserType(models_1.UserType.client), async (req, res) => {
             try {
                 const newDoc = await gigController_1.gigController.postGig(req.body);
@@ -49,6 +60,7 @@ class GigRoute extends routes_1.BaseRoute {
                 (0, response_1.handleError)(res, error);
             }
         });
+        // Hire a student
         this.router.post("/hire", gigValidator.validateHireApplicant, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.activeUserType(models_1.UserType.client), async (req, res) => {
             try {
                 const result = await gigController_1.gigController.hireApplicant(req.body);

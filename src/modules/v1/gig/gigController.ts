@@ -1,13 +1,23 @@
 import { GigRequest } from "../../../interface/GigRequest";
 import { gigDao } from "./gigDao";
 import { MESSAGES } from "./gigConstant";
-import { CONSTANT } from "../../../config";
+import * as config from "../../../config";
 import { GigStatus } from "./gigModel";
 
 export class GigController {
     async getGigs(params) {
         try {
-            return await gigDao.getGigs(params)
+            const gigs = await gigDao.gigsList(params);
+            return config.MESSAGES.SUCCESS.RESPONSE(gigs);
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
+    async getPastGigs(params) {
+        try {
+            const gigs = await gigDao.gigsList(params);
+            return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         } catch (error) {
             return Promise.reject(error)
         }
@@ -15,7 +25,9 @@ export class GigController {
 
     async getMyGigs(params) {
         try {
-            return await gigDao.getMyGigs(params)
+
+            const myGigs = await gigDao.getMyGigs(params);
+            return config.MESSAGES.SUCCESS.RESPONSE(myGigs);
         } catch (error) {
             return Promise.reject(error)
         }

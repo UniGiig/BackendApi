@@ -20,6 +20,7 @@ class StudentGigRoute extends routes_1.BaseRoute {
         return StudentGigRoute.instance.router;
     }
     init() {
+        // Get all the applicants for a gig (client)
         this.router.get("/applicants", studentGigValidator.validateGetApplicants, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.activeUserType(models_1.UserType.client), async (req, res) => {
             try {
                 const result = await studentGigController_1.studentGigController.getApplicants(req.query, req.body.userData);
@@ -29,6 +30,17 @@ class StudentGigRoute extends routes_1.BaseRoute {
                 (0, response_1.handleError)(res, error);
             }
         });
+        // Get a specific applicant for a gig (client)
+        this.router.get("/applicant", studentGigValidator.validateGetApplicant, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.activeUserType(models_1.UserType.client), async (req, res) => {
+            try {
+                const result = await studentGigController_1.studentGigController.getApplicant(req.query, req.body.userData);
+                (0, response_1.sendResp)(res, result);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
+        // Apply to a gig(student)
         this.router.post("/apply", studentGigValidator.validateApply, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.activeUserType(models_1.UserType.student), async (req, res) => {
             try {
                 const result = await studentGigController_1.studentGigController.applyToGig(req.body);
@@ -38,15 +50,19 @@ class StudentGigRoute extends routes_1.BaseRoute {
                 (0, response_1.handleError)(res, error);
             }
         });
+        // FIXME: Inefficent
+        // This route has been transformed to getting all of the applicants for a some specified gigs (used in my gigs screen)
         this.router.get('/client/mine', AuthToken_1.auth.UserAuth, userAccess_1.userAccess.activeUserType(models_1.UserType.client), async (req, res) => {
             try {
-                const result = await studentGigController_1.studentGigController.getMyGigs(req.body);
+                const params = Object.assign(Object.assign({}, req.body), req.query);
+                const result = await studentGigController_1.studentGigController.getMyGigs(params);
                 (0, response_1.sendResp)(res, result);
             }
             catch (error) {
                 (0, response_1.handleError)(res, error);
             }
         });
+        // Get all of the student's gigs that they have applied to (my gigs screen)
         this.router.get('/student/mine', AuthToken_1.auth.UserAuth, userAccess_1.userAccess.activeUserType(models_1.UserType.student), async (req, res) => {
             try {
                 const result = await studentGigController_1.studentGigController.getMyStudentGigs(req.body);

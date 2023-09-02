@@ -2,10 +2,11 @@ import { GigRequest } from "../../../interface/GigRequest";
 import { BaseDao } from "../base";
 import { MESSAGES } from "./gigConstant";
 import { GigStatus, IGig } from "./gigModel";
+import mongoose from "mongoose";
 
 export class GigDao extends BaseDao {
 
-    async addGig (params: GigRequest.PostGig) {
+    async addGig(params: GigRequest.PostGig) {
         await this.save("gigs", {
             ...params,
             userData: undefined,
@@ -13,11 +14,11 @@ export class GigDao extends BaseDao {
         })
     }
 
-    async getGigs (params) {
+    async getGigs(params) {
         let gigs: any[];
         if (params.id) {
             // gigs = await this.findOne('gigs', {_id: params.id}, {}, {}, '')
-            gigs = await this.findOne('gigs', {_id: params.id}, {}, {}, {
+            gigs = await this.findOne('gigs', { _id: params.id }, {}, {}, {
                 path: 'userId',
                 select: '_id firstName'
             })
@@ -26,7 +27,7 @@ export class GigDao extends BaseDao {
         } else {
             gigs = await this.findLean('gigs', {}, {}, {})
         }
-        
+
         gigs = gigs.map(data => {
             if (data.isShowMobileNo) {
                 delete data.mobileNo
@@ -42,8 +43,44 @@ export class GigDao extends BaseDao {
         return gigs
     }
 
+    async gigsList(params) {
+        try {
+            const aggPipe: any = [];
+
+            if (params.id) { 
+                aggPipe.push({
+                    $match: {
+                        _id: new mongoose.Types.ObjectId(params.id)
+                    }
+                })
+            }
+
+            aggPipe.push({
+                $lookup: {
+                    from: "users",
+                    let: { userId: "$userId" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                    "$expr": {
+                                        "$and": [
+                                            { "$eq": ["$_id", "$$userId"]} ]
+                                        }
+                            }
+                        }
+                    ],
+                    as: "client"
+                }
+            });
+
+            return await this.paginate("gigs", aggPipe, params.limit, params.pageNo)
+        } catch (err) {
+            throw err;
+        }
+    }
+
     async getMyGigs(params) {
-        return await this.find('gigs', {userId: params.userData._id}, {}, {}, {}, {
+        return await this.find('gigs', { userId: params.userData._id }, {}, {}, {}, {
             pageNo: params.pageNo || 1,
             limit: params.limit || 20,
         }, {})

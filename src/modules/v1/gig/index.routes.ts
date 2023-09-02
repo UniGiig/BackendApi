@@ -37,6 +37,18 @@ export class GigRoute extends BaseRoute {
                 }
             })
 
+        this.router.get("/past",
+            gigValidator.validateGetGig,
+            auth.UserAuth,
+            async (req, res) => {
+                try {
+                    const docs = await gigController.getPastGigs(req.query)
+                    sendResp(res, docs)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
+
         // Get all of the client's gigs
         this.router.get("/mine",
             gigValidator.validatePaginationInput,
@@ -45,7 +57,7 @@ export class GigRoute extends BaseRoute {
             async (req, res) => {
                 try {
                     console.log(req.body)
-                    const docs = await gigController.getMyGigs({...req.query, ...req.body})
+                    const docs = await gigController.getMyGigs({ ...req.query, ...req.body })
                     sendResp(res, docs)
                 } catch (error) {
                     handleError(res, error)
@@ -72,13 +84,13 @@ export class GigRoute extends BaseRoute {
             gigValidator.validateHireApplicant,
             auth.UserAuth,
             userAccess.activeUserType(UserType.client),
-        async (req, res) => {
-            try {
-                const result = await gigController.hireApplicant(req.body)
-                sendResp(res, result)
-            } catch (error) {
-                handleError(res, error)
-            }
-        })
+            async (req, res) => {
+                try {
+                    const result = await gigController.hireApplicant(req.body)
+                    sendResp(res, result)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
     }
 }

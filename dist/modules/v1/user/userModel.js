@@ -49,6 +49,7 @@ const userSchema = new Schema({
     aboutYourSelf: { type: String, default: '' },
     jobsCompleted: { type: (Array), default: [] },
     jobsApplied: { type: Number, default: 0 },
+    // clientsContacted: { type: Array<mongoose.Schema.Types.ObjectId>, default: [] },
     status: {
         type: String,
         enum: [

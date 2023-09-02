@@ -4,6 +4,7 @@ exports.gigDao = exports.GigDao = void 0;
 const base_1 = require("../base");
 const gigConstant_1 = require("./gigConstant");
 const gigModel_1 = require("./gigModel");
+const mongoose_1 = require("mongoose");
 class GigDao extends base_1.BaseDao {
     async addGig(params) {
         await this.save("gigs", Object.assign(Object.assign({}, params), { userData: undefined, userId: params.userData._id }));
@@ -22,7 +23,7 @@ class GigDao extends base_1.BaseDao {
         else {
             gigs = await this.findLean('gigs', {}, {}, {});
         }
-        gigs.map(data => {
+        gigs = gigs.map(data => {
             if (data.isShowMobileNo) {
                 delete data.mobileNo;
             }
@@ -36,8 +37,45 @@ class GigDao extends base_1.BaseDao {
         });
         return gigs;
     }
+    async gigsList(params) {
+        try {
+            const aggPipe = [];
+            if (params.id) {
+                aggPipe.push({
+                    $match: {
+                        _id: new mongoose_1.default.Types.ObjectId(params.id)
+                    }
+                });
+            }
+            aggPipe.push({
+                $lookup: {
+                    from: "users",
+                    let: { userId: "$userId" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$_id", "$$userId"] }
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    as: "client"
+                }
+            });
+            return await this.paginate("gigs", aggPipe, params.limit, params.pageNo);
+        }
+        catch (err) {
+            throw err;
+        }
+    }
     async getMyGigs(params) {
-        return await this.findLean('gigs', { userId: params.userData._id }, {}, {});
+        return await this.find('gigs', { userId: params.userData._id }, {}, {}, {}, {
+            pageNo: params.pageNo || 1,
+            limit: params.limit || 20,
+        }, {});
     }
     async hireApplicants(params) {
         // Overdo the number of conditions

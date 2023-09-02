@@ -38,6 +38,16 @@ class ReviewRoute extends routes_1.BaseRoute {
                 (0, response_1.handleError)(res, error);
             }
         });
+        // this.router.get("/recalc",
+        //     async (req, res) => {
+        //         try {                    
+        //             const result = await reviewDao.recalculateRating(req.body.t);
+        //             sendResp(res, result)
+        //         } catch (error) {
+        //             handleError(res, error)
+        //         }
+        //     }
+        // )
     }
 }
 exports.ReviewRoute = ReviewRoute;

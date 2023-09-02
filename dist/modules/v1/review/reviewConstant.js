@@ -3,7 +3,13 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.MESSAGES = void 0;
 const config_1 = require("../../../config");
 exports.MESSAGES = {
-    SUCCESS: {},
+    SUCCESS: {
+        REVIEWED: {
+            statusCode: config_1.CONSTANT.HTTP_STATUS_CODE.UPDATED,
+            message: "The gig has successfully been reviewed.",
+            type: "REVIEWED"
+        }
+    },
     ERROR: {
         REVIEW_EXISTS: {
             statusCode: config_1.CONSTANT.HTTP_STATUS_CODE.BAD_REQUEST,

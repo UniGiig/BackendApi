@@ -3,10 +3,21 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.gigController = exports.GigController = void 0;
 const gigDao_1 = require("./gigDao");
 const gigConstant_1 = require("./gigConstant");
+const config = require("../../../config");
 class GigController {
     async getGigs(params) {
         try {
-            return await gigDao_1.gigDao.getGigs(params);
+            const gigs = await gigDao_1.gigDao.gigsList(params);
+            return config.MESSAGES.SUCCESS.RESPONSE(gigs);
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
+    async getPastGigs(params) {
+        try {
+            const gigs = await gigDao_1.gigDao.gigsList(params);
+            return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         }
         catch (error) {
             return Promise.reject(error);
@@ -14,7 +25,8 @@ class GigController {
     }
     async getMyGigs(params) {
         try {
-            return await gigDao_1.gigDao.getMyGigs(params);
+            const myGigs = await gigDao_1.gigDao.getMyGigs(params);
+            return config.MESSAGES.SUCCESS.RESPONSE(myGigs);
         }
         catch (error) {
             return Promise.reject(error);

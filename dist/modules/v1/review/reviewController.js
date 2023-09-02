@@ -7,7 +7,7 @@ class ReviewController {
     async getAllReviews(params) {
         try {
             const reviews = await reviewDao_1.reviewDao.findLean('reviewGigs', {
-                userId: params.studentId
+                userId: params.userId
             }, {}, {});
             return reviews;
         }
@@ -17,14 +17,8 @@ class ReviewController {
     }
     async submitReview(params) {
         try {
-            const existingReview = await reviewDao_1.reviewDao.findOne('reviewGigs', {
-                clientId: params.userData._id,
-                // If it's undefined, it won't go through in the request
-                userId: params.studentId || undefined,
-                gigId: params.gigId
-            }, {}, {}, {});
-            if (existingReview) {
-                return reviewConstant_1.MESSAGES.ERROR.REVIEW_EXISTS;
+            if (await reviewDao_1.reviewDao.updateRatingIfExists(params)) {
+                return reviewConstant_1.MESSAGES.SUCCESS.REVIEWED;
             }
             await reviewDao_1.reviewDao.save('reviewGigs', {
                 clientId: params.userData._id,
@@ -33,6 +27,11 @@ class ReviewController {
                 rating: params.rating,
                 review: params.review
             });
+            await reviewDao_1.reviewDao.applyRatingToStudent({
+                studentId: params.studentId,
+                rating: params.rating
+            });
+            return reviewConstant_1.MESSAGES.SUCCESS.REVIEWED;
         }
         catch (error) {
             return Promise.reject(error);

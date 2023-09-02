@@ -242,10 +242,10 @@ class UserDao extends BaseDao_1.BaseDao {
         };
         return await this.updateOne("users", query, update, {});
     }
-    async updateUserDetails(params) {
+    async updateUserDetails(params, userData) {
         delete params.password;
         let query = {};
-        query._id = params.Id;
+        query._id = userData._id;
         let update = {};
         update["$set"] = params;
         return await this.updateOne("users", query, update, {});

@@ -28,8 +28,8 @@ class BaseDao {
                 if (limit) {
                     limit = Math.abs(limit);
                     // If limit exceeds max limit
-                    if (limit > 500) {
-                        limit = 500;
+                    if (limit > 100) {
+                        limit = 100;
                     }
                 }
                 else {

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.reviews = void 0;
+exports.reviewGigs = void 0;
 const mongoose = require("mongoose");
 const appUtils = require("../../../utils/appUtils");
 const config = require("../../../config/index");
@@ -33,5 +33,5 @@ reviewGigSchema.methods.toJSON = function () {
     let object = appUtils.smallClean(this.toObject());
     return object;
 };
-exports.reviews = mongoose.model(config.CONSTANT.DB_MODEL_REF.REVIEW_GIGS, reviewGigSchema);
+exports.reviewGigs = mongoose.model(config.CONSTANT.DB_MODEL_REF.REVIEW_GIGS, reviewGigSchema);
 //# sourceMappingURL=reviewModel.js.map
