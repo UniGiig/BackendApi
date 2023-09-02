@@ -131,7 +131,7 @@ export class UserController {
             const user = await userDao.findUserById(params.userData);
 
             if (user?.isMobileVerified) {
-                return userConstant.MESSAGES.SUCCESS.EMAIL_OTP_ALREADY_VERIFIED({})
+                return userConstant.MESSAGES.SUCCESS.EMAIL_OTP_ALREADY_VERIFIED({ userSignup: false })
             }
 
             if (user?.mobileNo !== params.mobileNo) {
