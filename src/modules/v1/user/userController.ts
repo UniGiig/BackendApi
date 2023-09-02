@@ -142,9 +142,9 @@ export class UserController {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
 
-            await userDao.updateUser({ isMobileVerified: true }, params.userData)
+            const userData = await userDao.updateUser({ isMobileVerified: true, status: config.CONSTANT.STATUS.ACTIVE }, params.userData)
 
-            if (params.userData.status === config.CONSTANT.STATUS.ACTIVE) {
+            if (userData.status === config.CONSTANT.STATUS.ACTIVE) {
                 return userConstant.MESSAGES.SUCCESS.OTP_VERIFIED({ userSignup: false })
             } else {
                 return userConstant.MESSAGES.SUCCESS.OTP_VERIFIED({ userSignup: true })
