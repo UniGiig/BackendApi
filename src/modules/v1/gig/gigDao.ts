@@ -73,6 +73,13 @@ export class GigDao extends BaseDao {
                 }
             });
 
+            aggPipe.push({
+                $unwind: {
+                    path: "$client",
+                    preserveNullAndEmptyArrays: true
+                }
+            })
+
             return await this.paginate("gigs", aggPipe, params.limit, params.pageNo)
         } catch (err) {
             throw err;

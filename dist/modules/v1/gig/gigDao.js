@@ -65,6 +65,12 @@ class GigDao extends base_1.BaseDao {
                     as: "client"
                 }
             });
+            aggPipe.push({
+                $unwind: {
+                    path: "$client",
+                    preserveNullAndEmptyArrays: true
+                }
+            });
             return await this.paginate("gigs", aggPipe, params.limit, params.pageNo);
         }
         catch (err) {
