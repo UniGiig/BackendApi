@@ -30,10 +30,12 @@ export class UserController {
                 user = await userDao.createUser({ ...params, otp });
             }
 
-            mailManager.sendStudentSignup({
-                email: params.email,
-                otp
-            });
+            if (config.SERVER.ENVIRONMENT !== "development") {
+                mailManager.sendStudentSignup({
+                    email: params.email,
+                    otp
+                });
+            }
 
             const jwt = tokenManger.generateUserToken({
                 type: config.CONSTANT.TOKEN_TYPE.USER_SIGNUP,
@@ -64,10 +66,10 @@ export class UserController {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP)
             }
 
-            if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp ) {
+            if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
-            
+
             await userDao.updateUser({ isEmailVerified: true }, params.userData)
             return userConstant.MESSAGES.SUCCESS.EMAIL_OTP_VERIFIED({})
         } catch (error) {
@@ -86,14 +88,12 @@ export class UserController {
 
     async clientSignup(params: UserRequest.ClientSignup) {
         try {
-            // if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-            //     sendOTP(params.mobileNo, params.countryCode, params.platform === 'android')
-            // }
-
             const existingUser = await userDao.getUserByMobileNo(params);
             const otp = await appUtils.getRandomOtp();
-            smsManager.sendOtpMessage(params.countryCode, params.mobileNo, otp);
-            // For code simplicity, it is much easier to just add something here. 
+
+            if (config.SERVER.ENVIRONMENT !== "development") {
+                smsManager.sendOtpMessage(params.countryCode, params.mobileNo, otp);
+            }
 
             params.userType = config.CONSTANT.USER_TYPES.client;
             params.fullMobileNo = params.countryCode + params.mobileNo
@@ -138,7 +138,7 @@ export class UserController {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP)
             }
 
-            if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp ) {
+            if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
 
@@ -239,8 +239,8 @@ export class UserController {
     async studentSetupOtp(params: UserRequest.StudentSetupOtp) {
         try {
             const user = await userDao.findUserById(params.userData);
-            
-            if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp ) {
+
+            if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
 

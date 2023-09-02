@@ -29,10 +29,12 @@ class UserController {
             else {
                 user = await userDao_1.userDao.createUser(Object.assign(Object.assign({}, params), { otp }));
             }
-            MailManager_1.mailManager.sendStudentSignup({
-                email: params.email,
-                otp
-            });
+            if (config.SERVER.ENVIRONMENT !== "development") {
+                MailManager_1.mailManager.sendStudentSignup({
+                    email: params.email,
+                    otp
+                });
+            }
             const jwt = tokenManger.generateUserToken({
                 type: config.CONSTANT.TOKEN_TYPE.USER_SIGNUP,
                 object: {
@@ -80,13 +82,11 @@ class UserController {
     }
     async clientSignup(params) {
         try {
-            // if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-            //     sendOTP(params.mobileNo, params.countryCode, params.platform === 'android')
-            // }
             const existingUser = await userDao_1.userDao.getUserByMobileNo(params);
             const otp = await appUtils.getRandomOtp();
-            SmsManager_1.smsManager.sendOtpMessage(params.countryCode, params.mobileNo, otp);
-            // For code simplicity, it is much easier to just add something here. 
+            if (config.SERVER.ENVIRONMENT !== "development") {
+                SmsManager_1.smsManager.sendOtpMessage(params.countryCode, params.mobileNo, otp);
+            }
             params.userType = config.CONSTANT.USER_TYPES.client;
             params.fullMobileNo = params.countryCode + params.mobileNo;
             let user = {};

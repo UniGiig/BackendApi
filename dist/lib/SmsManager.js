@@ -11,9 +11,6 @@ class SmsManager {
         this.smsCounter = 0;
     }
     // console.log("TT", config.SERVER.TWILIO.ACCOUNT_SID);
-    // // Twilio Constants
-    // const TWILIO_NUMBER = config.SERVER.TWILIO.TWILIO_NUMBER;
-    // const client = require("twilio")(config.SERVER.TWILIO.ACCOUNT_SID, config.SERVER.TWILIO.AUTH_TOKEN);
     async sendMessageViaBulkSmsPlan(mobileNo, message, sms_type) {
         const url = process.env["BULK_SMS_URL"];
         const body = {
@@ -45,18 +42,21 @@ class SmsManager {
         });
     }
     async sendMessageViaTwilio(countryCode, mobileNo, body) {
-        return {};
-        // client.messages.create({
-        // 	to: countryCode ? "+" + countryCode + mobileNo : "+" + mobileNo,
-        // 	from: TWILIO_NUMBER,
-        // 	body: body,
-        // })
-        // 	.then(function (data) {
-        // 		smsCounter++;
-        // 	})
-        // 	.catch(function (error) {
-        // 		throw error;
-        // 	});
+        let smsCounter = 0;
+        // // Twilio Constants
+        const TWILIO_NUMBER = config.SERVER.TWILIO.TWILIO_NUMBER;
+        const client = require("twilio")(config.SERVER.TWILIO.ACCOUNT_SID, config.SERVER.TWILIO.AUTH_TOKEN);
+        return client.messages.create({
+            to: countryCode ? "+" + countryCode + mobileNo : "+" + mobileNo,
+            from: TWILIO_NUMBER,
+            body: body,
+        })
+            .then(function (data) {
+            smsCounter++;
+        })
+            .catch(function (error) {
+            throw error;
+        });
     }
     async sendMessageViaAWS(countryCode, mobileNo, body) {
         // Set region
