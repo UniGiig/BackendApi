@@ -291,8 +291,8 @@ export const CONSTANT = {
         }
     },
     USER_TYPES: {
-        client: "client",
-        student: "student"
+        client: 0,
+        student: 1
     },
     GENDER: {
         MALE: 1,
