@@ -129,8 +129,8 @@ class UserController {
             if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
-            const userData = await userDao_1.userDao.updateUser({ isMobileVerified: true, status: config.CONSTANT.STATUS.ACTIVE }, params.userData);
-            if (userData.status === config.CONSTANT.STATUS.ACTIVE) {
+            const userData = await userDao_1.userDao.updateUser({ isMobileVerified: true }, params.userData);
+            if (params.userData.status === config.CONSTANT.STATUS.ACTIVE) {
                 return userConstant.MESSAGES.SUCCESS.OTP_VERIFIED({ userSignup: false });
             }
             else {
