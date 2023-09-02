@@ -4,7 +4,7 @@ export declare namespace ReviewRequest {
     interface SubmitReview extends UserData {
         studentId?: string;
         rating: number;
-        review: string;
+        review?: string;
         gigId: string;
     }
 }

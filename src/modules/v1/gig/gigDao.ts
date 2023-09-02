@@ -27,7 +27,7 @@ export class GigDao extends BaseDao {
             gigs = await this.findLean('gigs', {}, {}, {})
         }
         
-        gigs.map(data => {
+        gigs = gigs.map(data => {
             if (data.isShowMobileNo) {
                 delete data.mobileNo
             }
@@ -43,7 +43,10 @@ export class GigDao extends BaseDao {
     }
 
     async getMyGigs(params) {
-        return await this.findLean('gigs', {userId: params.userData._id}, {}, {})
+        return await this.find('gigs', {userId: params.userData._id}, {}, {}, {}, {
+            pageNo: params.pageNo || 1,
+            limit: params.limit || 20,
+        }, {})
     }
 
     async hireApplicants(params: GigRequest.HireApplicant) {
