@@ -54,4 +54,4 @@ reviewGigSchema.methods.toJSON = function () {
 	return object;
 };
 
-export let reviews: Model<IReview> = mongoose.model<IReview>(config.CONSTANT.DB_MODEL_REF.REVIEW_GIGS, reviewGigSchema);
+export let reviewGigs: Model<IReview> = mongoose.model<IReview>(config.CONSTANT.DB_MODEL_REF.REVIEW_GIGS, reviewGigSchema);

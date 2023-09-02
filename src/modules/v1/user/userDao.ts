@@ -87,11 +87,11 @@ export class UserDao extends BaseDao {
 	}
 
 
-	async updateUserDetails(params) {
+	async updateUserDetails(params: Partial<IUser>, userData: AuthParams) {
 		delete params.password;
 
 		let query: any = {};
-		query._id = params.Id;
+		query._id = userData._id;
 
 		let update = {};
 		update["$set"] = params;

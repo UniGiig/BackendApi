@@ -156,7 +156,7 @@ export class UserController {
 
     async finishClientSignup(params: UserRequest.FinishClientSignup) {
         try {
-            await userDao.updateUser({
+            await userDao.updateUserDetails({
                 firstName: params.firstName,
                 lastName: params.lastName,
                 address: params.address,
@@ -221,7 +221,7 @@ export class UserController {
                 sendOTP(params.mobileNo, params.countryCode, params.userData.platform === 'android')
             }
 
-            await userDao.updateUser({
+            await userDao.updateUserDetails({
                 firstName: params.firstName,
                 lastName: params.lastName,
 
@@ -261,7 +261,7 @@ export class UserController {
             if (!params.userData.isMobileVerified) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.MOBILE_NO_NOT_REGISTERED)
             }
-            await userDao.updateUser({
+            await userDao.updateUserDetails({
                 aboutYourSelf: params.about,
                 status: config.CONSTANT.STATUS.ACTIVE
             }, params.userData)
@@ -284,7 +284,9 @@ export class UserController {
 
     async getProfilePic(params: UserData) {
         try {
-            return params.userData.profilePicture;
+            return {
+                data: params.userData.profilePicture
+            }
         } catch (error) {
             return Promise.reject(error)
         }
@@ -292,9 +294,10 @@ export class UserController {
 
     async saveProfilePic(params) {
         try {
-            await userDao.updateUser({
-                profilePicture: params.profilePictureURL
+            await userDao.updateUserDetails({
+                profilePicture: params.profilePicURL
             }, params.userData)
+            return userConstant.MESSAGES.SUCCESS.PROFILE({})
         } catch (error) {
             return Promise.reject(error)
         }

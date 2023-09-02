@@ -6,6 +6,7 @@ import { reviewController } from "./reviewController";
 import { userAccess } from "../../../middleware/userAccess";
 import { CONSTANT } from "../../../config";
 import { UserType } from "../models";
+import { reviewDao } from "./reviewDao";
 
 export class ReviewRoute extends BaseRoute {
 
@@ -51,5 +52,16 @@ export class ReviewRoute extends BaseRoute {
                 }
             }
         )
+
+        // this.router.get("/recalc",
+        //     async (req, res) => {
+        //         try {                    
+        //             const result = await reviewDao.recalculateRating(req.body.t);
+        //             sendResp(res, result)
+        //         } catch (error) {
+        //             handleError(res, error)
+        //         }
+        //     }
+        // )
     }
 }

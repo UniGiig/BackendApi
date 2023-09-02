@@ -1,3 +1,4 @@
+import { CONSTANT } from "../../../config";
 import { AuthParams, UserData } from "../../../interface";
 import { StudentGigRequest } from "../../../interface/StudentGigRequest";
 import { BaseDao } from "../base";
@@ -23,6 +24,28 @@ export class StudentGigDao extends BaseDao {
          })
     }
 
+    private async getApplicant(params, userData: AuthParams) {
+        const gig = await this.findOne('gigs', {_id: params.gigId}, {
+            _id: 1,
+            userId: 1
+        }, {}, {})
+        if (!gig || gig.userId != userData._id) {
+            return Promise.reject(MESSAGES.ERROR.NO_SUCH_ITEM_EXISTS)
+        }
+        const result = await this.findOne('studentGigs', {
+            gigId: gig._id,
+            userId: params.studentId
+        }, {}, {}, [
+            {
+                path: 'userId',
+                select: 'firstName lastName profilePicture aboutYourSelf jobsCompleted userType zipcode'
+            }
+        ])
+        result.gigId = gig;
+
+        return result
+    }
+
     async applyToGig(params: StudentGigRequest.ApplyGig) {
         try {
             const data = {
@@ -45,37 +68,60 @@ export class StudentGigDao extends BaseDao {
         }
     }
 
-    async getMyGigs(params: UserData) {
-        /*// Get all gigs that this user has created
-        const gigs: IGig[] = await this.find('gigs', {userId: params.userData._id}, {}, {}, {}, {}, {})
-        let applicants = []
-
-        // Go through each one and get all of the applicants for them.
-        // Workaround: foreach loops are annoying when used with promises, so manual repeating
-        for (let item of gigs) {
-            // Save mongodb requests when unnessacary
-            if (item.appliedUsers === 0) {
-                continue
+    // Gets all of the clients applicants for the gigs that they specify
+    async getAllApplicants (params: StudentGigRequest.GetAllApplicants) {
+        const applicants = await this.find('studentGigs', {
+            gigId: {
+                $in: params.gigs
             }
-            // Add the user - will delete most information
-            const studentGigItems: IStudentGig[] = await this.find('studentGigs', {gigId: item.id}, {}, {}, {}, {}, {
-                path: 'userId',
-                select: 'firstName lastName profilePicture aboutYourSelf jobsCompleted userType zipcode'
-            })
-            for (let applicant of studentGigItems) {
-                applicant.gigId = item
+        }, {}, {}, {}, {}, [{
+            path: 'userId',
+            select: 'firstName lastName profilePicture aboutYourSelf jobsCompleted userType zipcode'
+        }, {
+            path: 'gigId',
+            select: 'userId'
+        }])
 
-                applicants.push(applicant)
-                console.log(applicant)
+        // Get gigid
+        // Get gigId.userId
+        // Check if gigId.userId == userData._id
+
+        const aggPipe = [
+            {
+                $match: {
+                    gigId: {
+                        $in: params.gigs
+                    }
+                }
+            },
+            {
+                $lookup: {
+                    from: CONSTANT.DB_MODEL_REF.GIGS,
+                    localField: 'gigId',
+                    foreignField: '_id',
+                    as: 'gig'
+                }
+            },
+        ]
+
+        for (let applicant of applicants) {
+            if (applicant.gigId.userId != params.userData._id) {
+                return Promise.reject(MESSAGES.ERROR.NO_SUCH_ITEM_EXISTS)
             }
         }
-        console.log(applicants)
-        return applicants*/
+
+        return applicants
+    }
+
+    async getMyGigs(params: { pageNo?: any; userData: AuthParams }) {
         const gigs = await this.find('studentGigs', {
             status: {
                 $ne: GigStatus.Pending
             }
-        }, {}, {}, {}, {}, [
+        }, {}, {}, {}, {
+            pageNo: params.pageNo || 0,
+            limit: 40
+        }, [
             {
                 path: 'userId',
                 select: 'firstName lastName profilePicture'
@@ -96,12 +142,18 @@ export class StudentGigDao extends BaseDao {
         }))]
     }
 
-    async getMyStudentGigs(params: UserData) {
+    async getMyStudentGigs(params: { pageNo?: any; userData: AuthParams }) {
         const gigs: IStudentGig[] = await this.find('studentGigs', {
             userId: params.userData._id,
-        }, {}, {}, {}, {}, {
+        }, {}, {}, {}, {
+            pageNo: params.pageNo || 0,
+            limit: 100
+        }, {
             path: 'gigId',
-            select: '-userId'
+            populate: {
+                path: 'userId',
+                select: 'firstName lastName profilePicture'
+            }
         })
         return gigs
     }

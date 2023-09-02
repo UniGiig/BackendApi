@@ -19,7 +19,10 @@ export class BaseDao {
 		}
 	}
 
-	async find(model: ModelNames, query: any, projection: any, options: QueryOptions, sort, paginate, populateQuery: any) {
+	async find(model: ModelNames, query: any, projection: any, options: QueryOptions, sort: string | {
+			[key /// <reference path="Model.d.ts"/>
+				: string]: mongoose.SortOrder | { $meta: "textScore"; };
+		} | [string, mongoose.SortOrder][], paginate: { pageNo?: any; limit?: any; }, populateQuery: any) {
 		try {
 			let ModelName: Model<any> = models[model];
 			if (!_.isEmpty(sort) && !_.isEmpty(paginate) && _.isEmpty(populateQuery)) { // sorting with pagination
@@ -265,8 +268,8 @@ export class BaseDao {
 				limit = Math.abs(limit);
 
 				// If limit exceeds max limit
-				if (limit > 500) {
-					limit = 500;
+				if (limit > 100) {
+					limit = 100;
 				}
 			} else {
 				limit = 50;
