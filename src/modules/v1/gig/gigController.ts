@@ -5,7 +5,16 @@ import * as config from "../../../config";
 import { GigStatus } from "./gigModel";
 
 export class GigController {
-    async getGigs(params) {
+    async getScheduledGigs(params) {
+        try {
+            const gigs = await gigDao.gigsList(params);
+            return config.MESSAGES.SUCCESS.RESPONSE(gigs);
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
+    async getRequestsGigs(params) {
         try {
             const gigs = await gigDao.gigsList(params);
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);

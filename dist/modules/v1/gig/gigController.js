@@ -5,7 +5,16 @@ const gigDao_1 = require("./gigDao");
 const gigConstant_1 = require("./gigConstant");
 const config = require("../../../config");
 class GigController {
-    async getGigs(params) {
+    async getScheduledGigs(params) {
+        try {
+            const gigs = await gigDao_1.gigDao.gigsList(params);
+            return config.MESSAGES.SUCCESS.RESPONSE(gigs);
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
+    async getRequestsGigs(params) {
         try {
             const gigs = await gigDao_1.gigDao.gigsList(params);
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);

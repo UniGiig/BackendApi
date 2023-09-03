@@ -76,7 +76,7 @@ const userSchema = new Schema({
 	isEmailVerified: { type: Boolean, default: false },
 
 	userType: {
-		type: String,
+		type: Number,
 		enum: Object.values(config.CONSTANT.USER_TYPES),
 		default: config.CONSTANT.USER_TYPES.student
 	},
