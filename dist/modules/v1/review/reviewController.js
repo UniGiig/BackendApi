@@ -17,20 +17,21 @@ class ReviewController {
     }
     async submitReview(params) {
         try {
-            if (await reviewDao_1.reviewDao.updateRatingIfExists(params)) {
-                return reviewConstant_1.MESSAGES.SUCCESS.REVIEWED;
+            const previousReview = await reviewDao_1.reviewDao.getExistingReview(params);
+            if (previousReview) {
+                await reviewDao_1.reviewDao.updateExistingRating(params);
+                await reviewDao_1.reviewDao.applyRatingToStudent({
+                    studentId: params.studentId,
+                    rating: params.rating
+                });
             }
-            await reviewDao_1.reviewDao.save('reviewGigs', {
-                clientId: params.userData._id,
-                userId: params.studentId,
-                gigId: params.gigId,
-                rating: params.rating,
-                review: params.review
-            });
-            await reviewDao_1.reviewDao.applyRatingToStudent({
-                studentId: params.studentId,
-                rating: params.rating
-            });
+            else {
+                await reviewDao_1.reviewDao.saveRating(params);
+                await reviewDao_1.reviewDao.applyRatingToStudent({
+                    studentId: params.studentId,
+                    rating: params.rating
+                });
+            }
             return reviewConstant_1.MESSAGES.SUCCESS.REVIEWED;
         }
         catch (error) {

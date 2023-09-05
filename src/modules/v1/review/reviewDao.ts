@@ -48,7 +48,7 @@ export class ReviewDao extends BaseDao {
         return results[0].averageRating
     }
 
-    async updateRatingIfExists(params: ReviewRequest.SubmitReview) {
+    async getExistingReview(params: ReviewRequest.SubmitReview) {
         const existingReview: IReview = await this.findOne('reviewGigs', {
             clientId: params.userData._id,
             // If it's undefined, it won't go through in the request
@@ -56,18 +56,36 @@ export class ReviewDao extends BaseDao {
             gigId: params.gigId
         }, {}, {}, {})
 
-        if (existingReview) {
-            const existingRating = existingReview.rating;
-            existingReview.rating = params.rating;
-            existingReview.review = params.review;
-            existingReview.save();
-            await reviewDao.applyRatingToStudent({
-                studentId: existingReview.userId,
-                rating: params.rating
-            }, existingRating);
-            return true;
-        }
-        return false;
+        return existingReview;
+    }
+
+    async updateExistingRating(params: ReviewRequest.SubmitReview) {
+
+        const query = {
+            clientId: params.userData._id,
+            // If it's undefined, it won't go through in the request
+            userId: params.userId || undefined,
+            gigId: params.gigId
+        };
+
+        const update: any = {};
+        update.rating = params.rating;
+        update.review = params.review;
+
+        return await this.updateOne("reviewGigs", query, update, {})
+    }
+
+    async saveRating(params: ReviewRequest.SubmitReview) {
+
+        const data = {
+            clientId: params.userData._id,
+            userId: params.studentId,
+            gigId: params.gigId,
+            rating: params.rating,
+            review: params.review
+        };
+
+        return await this.save("reviewGigs", data);
     }
 
     async updateRating(params) {
@@ -107,13 +125,13 @@ export class ReviewDao extends BaseDao {
         }
 
         if (existingRating) {
-            user.averageRating =  (user.averageRating * user.numOfReviews - existingRating + params.rating) / user.numOfReviews
+            user.averageRating = (user.averageRating * user.numOfReviews - existingRating + params.rating) / user.numOfReviews
             user.save()
             return
         }
 
         // Calculate sum of ratings and add new one. Then divide by new number(num of existing reviews + 1)
-        user.averageRating =  (user.averageRating * user.numOfReviews + params.rating) / (user.numOfReviews + 1)
+        user.averageRating = (user.averageRating * user.numOfReviews + params.rating) / (user.numOfReviews + 1)
         user.numOfReviews++;
         user.save();
     }

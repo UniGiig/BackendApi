@@ -6,16 +6,18 @@ const ses = require("nodemailer-ses-transport");
 const appUtils = require("../utils/appUtils");
 const config = require("../config");
 const TemplateUtil_1 = require("../utils/TemplateUtil");
-const transporter = nodemailer.createTransport({
-    host: config.SERVER.MAIL.SMTP.HOST,
-    port: config.SERVER.MAIL.SMTP.PORT,
-    secure: true,
-    requireTLS: true,
-    auth: {
-        user: config.SERVER.MAIL.SMTP.USER,
-        pass: config.SERVER.MAIL.SMTP.PASSWORD
-    }
-});
+const sgMail = require('@sendgrid/mail');
+const transporter = {};
+// const transporter = nodemailer.createTransport({
+// 	host: config.SERVER.MAIL.SMTP.HOST,
+// 	port: config.SERVER.MAIL.SMTP.PORT,
+// 	secure: true, // use SSL
+// 	requireTLS: true,
+// 	auth: {
+// 		user: config.SERVER.MAIL.SMTP.USER,
+// 		pass: config.SERVER.MAIL.SMTP.PASSWORD
+// 	}
+// });
 // using Amazon SES
 const sesTransporter = nodemailer.createTransport(ses({
     accessKeyId: config.SERVER.MAIL.SES.SNS_ACCESS_KEY_ID,
@@ -61,6 +63,33 @@ class MailManager {
         }
         return {};
     }
+    async sendMailViaSendGrid(params) {
+        try {
+            sgMail.setApiKey(config.SERVER.MAIL.SMTP.PASSWORD);
+            const msg = {
+                to: params.email,
+                from: `${config.SERVER.APP_NAME} <${this.fromEmail}>`,
+                subject: params.subject,
+                html: params.content,
+            };
+            return new Promise(function (resolve, reject) {
+                sgMail
+                    .send(msg)
+                    .then((response) => {
+                    console.log("Mail Sent:", response);
+                    resolve(response);
+                })
+                    .catch((error) => {
+                    console.log("Email Error", error);
+                    reject(error);
+                });
+            });
+        }
+        catch (error) {
+            console.log(error);
+        }
+        return {};
+    }
     async sendMailViaAmazonSes(params) {
         try {
             sesTransporter.sendMail({
@@ -83,7 +112,7 @@ class MailManager {
         return {};
     }
     async sendMail(params) {
-        return await this.sendMailViaSmtp(params);
+        return await this.sendMailViaSendGrid(params);
     }
     async forgotPasswordEmailToAdmin(params, url) {
         const mailContent = await (new TemplateUtil_1.TemplateUtil(config.SERVER.TEMPLATE_PATH + "forgot-password.html"))

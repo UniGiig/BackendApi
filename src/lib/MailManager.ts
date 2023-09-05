@@ -6,17 +6,19 @@ import * as ses from "nodemailer-ses-transport";
 import * as appUtils from "../utils/appUtils";
 import * as config from "../config";
 import { TemplateUtil } from "../utils/TemplateUtil";
+const sgMail = require('@sendgrid/mail')
 
-const transporter = nodemailer.createTransport({
-	host: config.SERVER.MAIL.SMTP.HOST,
-	port: config.SERVER.MAIL.SMTP.PORT,
-	secure: true, // use SSL
-	requireTLS: true,
-	auth: {
-		user: config.SERVER.MAIL.SMTP.USER,
-		pass: config.SERVER.MAIL.SMTP.PASSWORD
-	}
-});
+const transporter: any = {};
+// const transporter = nodemailer.createTransport({
+// 	host: config.SERVER.MAIL.SMTP.HOST,
+// 	port: config.SERVER.MAIL.SMTP.PORT,
+// 	secure: true, // use SSL
+// 	requireTLS: true,
+// 	auth: {
+// 		user: config.SERVER.MAIL.SMTP.USER,
+// 		pass: config.SERVER.MAIL.SMTP.PASSWORD
+// 	}
+// });
 
 // using Amazon SES
 const sesTransporter = nodemailer.createTransport(ses({
@@ -66,6 +68,36 @@ export class MailManager {
 		return {};
 	}
 
+	async sendMailViaSendGrid(params) {
+		try {
+
+			sgMail.setApiKey(config.SERVER.MAIL.SMTP.PASSWORD)
+
+			const msg = {
+			to: params.email,
+			from: `${config.SERVER.APP_NAME} <${this.fromEmail}>`,
+			subject: params.subject,
+			html: params.content,
+			}
+
+			return new Promise(function (resolve, reject) {
+				sgMail
+				.send(msg)
+				.then((response) => {
+					console.log("Mail Sent:", response);
+					resolve(response);
+				})
+				.catch((error) => {
+					console.log("Email Error", error);
+					reject(error);
+				})
+			});
+		} catch (error) {
+			console.log(error);
+		}
+		return {};
+	}
+
 	async sendMailViaAmazonSes(params) {
 		try {
 			sesTransporter.sendMail({
@@ -88,7 +120,7 @@ export class MailManager {
 	}
 
 	async sendMail(params) {
-		return await this.sendMailViaSmtp(params);
+		return await this.sendMailViaSendGrid(params);
 	}
 
 	async forgotPasswordEmailToAdmin(params, url) {

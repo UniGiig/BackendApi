@@ -352,7 +352,7 @@ export class UserDao extends BaseDao {
 
 			return await this.updateOne("users", query, {
 				services: categories,
-				status: config.CONSTANT.STATUS.INACTIVE
+				status: config.CONSTANT.STATUS.ACTIVE
 			}, {});
 		} catch (error) {
 			return Promise.reject(error)

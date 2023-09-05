@@ -27,7 +27,7 @@ declare interface TokenData {
 declare interface AuthParams extends TokenData, IUser {}
 
 export declare interface UserData {
-	userData: AuthParams
+	userData?: AuthParams
 }
 
 export declare interface UserId {

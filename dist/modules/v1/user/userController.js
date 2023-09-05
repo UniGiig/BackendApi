@@ -16,7 +16,7 @@ class UserController {
     async studentSignup(params) {
         try {
             const existingUser = await userDao_1.userDao.getUserByEmail(params);
-            if ((existingUser === null || existingUser === void 0 ? void 0 : existingUser.status) === config.CONSTANT.STATUS.ACTIVE) {
+            if ((existingUser === null || existingUser === void 0 ? void 0 : existingUser.status) === config.CONSTANT.STATUS.ACTIVE || (existingUser === null || existingUser === void 0 ? void 0 : existingUser.status) === config.CONSTANT.STATUS.INACTIVE) {
                 return Promise.reject(userConstant_1.MESSAGES.ERROR.EMAIL_ALREADY_EXIST);
             }
             params.hash = await appUtils.encryptHashPassword(params.password);
@@ -29,12 +29,12 @@ class UserController {
             else {
                 user = await userDao_1.userDao.createUser(Object.assign(Object.assign({}, params), { otp }));
             }
-            if (config.SERVER.ENVIRONMENT !== "development") {
-                MailManager_1.mailManager.sendStudentSignup({
-                    email: params.email,
-                    otp
-                });
-            }
+            //if (config.SERVER.ENVIRONMENT !== "development") {
+            MailManager_1.mailManager.sendStudentSignup({
+                email: params.email,
+                otp
+            });
+            //}
             const jwt = tokenManger.generateUserToken({
                 type: config.CONSTANT.TOKEN_TYPE.USER_SIGNUP,
                 object: {

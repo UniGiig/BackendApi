@@ -42,25 +42,36 @@ class ReviewDao extends base_1.BaseDao {
         }, {});
         return results[0].averageRating;
     }
-    async updateRatingIfExists(params) {
+    async getExistingReview(params) {
         const existingReview = await this.findOne('reviewGigs', {
             clientId: params.userData._id,
             // If it's undefined, it won't go through in the request
             userId: params.studentId || undefined,
             gigId: params.gigId
         }, {}, {}, {});
-        if (existingReview) {
-            const existingRating = existingReview.rating;
-            existingReview.rating = params.rating;
-            existingReview.review = params.review;
-            existingReview.save();
-            await exports.reviewDao.applyRatingToStudent({
-                studentId: existingReview.userId,
-                rating: params.rating
-            }, existingRating);
-            return true;
-        }
-        return false;
+        return existingReview;
+    }
+    async updateExistingRating(params) {
+        const query = {
+            clientId: params.userData._id,
+            // If it's undefined, it won't go through in the request
+            userId: params.userId || undefined,
+            gigId: params.gigId
+        };
+        const update = {};
+        update.rating = params.rating;
+        update.review = params.review;
+        return await this.updateOne("reviewGigs", query, update, {});
+    }
+    async saveRating(params) {
+        const data = {
+            clientId: params.userData._id,
+            userId: params.studentId,
+            gigId: params.gigId,
+            rating: params.rating,
+            review: params.review
+        };
+        return await this.save("reviewGigs", data);
     }
     async updateRating(params) {
         const review = await this.findOne('reviewGigs', {

@@ -15,7 +15,7 @@ export class UserController {
         try {
 
             const existingUser = await userDao.getUserByEmail(params);
-            if (existingUser?.status === config.CONSTANT.STATUS.ACTIVE) {
+            if (existingUser?.status === config.CONSTANT.STATUS.ACTIVE || existingUser?.status === config.CONSTANT.STATUS.INACTIVE) {
                 return Promise.reject(MESSAGES.ERROR.EMAIL_ALREADY_EXIST)
             }
 
@@ -30,12 +30,12 @@ export class UserController {
                 user = await userDao.createUser({ ...params, otp });
             }
 
-            if (config.SERVER.ENVIRONMENT !== "development") {
+            //if (config.SERVER.ENVIRONMENT !== "development") {
                 mailManager.sendStudentSignup({
                     email: params.email,
                     otp
                 });
-            }
+            //}
 
             const jwt = tokenManger.generateUserToken({
                 type: config.CONSTANT.TOKEN_TYPE.USER_SIGNUP,
