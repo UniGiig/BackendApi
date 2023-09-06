@@ -166,8 +166,8 @@ class UserController {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_CREDENTIALS);
             }
             // Check the hash either way - time based attacks
-            const hash = (user === null || user === void 0 ? void 0 : user.password) ? user.password : '';
-            console.log(hash);
+            const hash = (user === null || user === void 0 ? void 0 : user.hash) ? user.hash : '';
+            console.log("hash", hash);
             if (await (0, utils_1.verifyHash)(params.password, hash)) {
                 const token = tokenManger.generateUserToken({
                     type: config.CONSTANT.TOKEN_TYPE.USER_LOGIN,

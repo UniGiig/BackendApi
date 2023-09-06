@@ -178,8 +178,8 @@ export class UserController {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_CREDENTIALS)
             }
             // Check the hash either way - time based attacks
-            const hash = (user?.password) ? user.password : ''
-            console.log(hash);
+            const hash = (user?.hash) ? user.hash : ''
+            console.log("hash", hash);
 
 
             if (await verifyHash(params.password, hash)) {
