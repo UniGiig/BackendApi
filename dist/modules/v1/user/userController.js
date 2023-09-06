@@ -94,7 +94,7 @@ class UserController {
                 user = await userDao_1.userDao.createUser(params);
             }
             else {
-                user = existingUser;
+                params.userId = existingUser.userData._id;
                 await userDao_1.userDao.modifyUser(params);
             }
             const jwt = tokenManger.generateUserToken({

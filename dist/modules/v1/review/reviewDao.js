@@ -1,10 +1,23 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.reviewDao = exports.ReviewDao = void 0;
+const mongoose_1 = require("mongoose");
 const base_1 = require("../base");
 class ReviewDao extends base_1.BaseDao {
     async findReview(params) {
         return await this.findOne('reviewGigs', params, {}, {}, {});
+    }
+    async getGigsList(params) {
+        try {
+            const aggPipe = [];
+            aggPipe.push({ $match: {
+                    userId: new mongoose_1.default.Types.ObjectId(params.userId)
+                } });
+            return await this.paginate("reviewGigs", aggPipe, params.limit, params.pageNo);
+        }
+        catch (error) {
+            throw error;
+        }
     }
     async recalculateRating(userId) {
         let aggPipe = [

@@ -1,15 +1,12 @@
 import { ReviewRequest } from "../../../interface/ReviewRequest";
 import { reviewDao } from "./reviewDao";
 import { MESSAGES } from "./reviewConstant";
-import { CONSTANT } from "../../../config";
-import { IReview } from "./reviewModel";
 
 export class ReviewController {
     async getAllReviews(params) {
         try {
-            const reviews = await reviewDao.findLean('reviewGigs', {
-                userId: params.userId
-            }, {}, {})
+            const reviews = await reviewDao.getGigsList(params);
+
             return reviews
         } catch (error) {
             return Promise.reject(error);

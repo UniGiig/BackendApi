@@ -6,9 +6,7 @@ const reviewConstant_1 = require("./reviewConstant");
 class ReviewController {
     async getAllReviews(params) {
         try {
-            const reviews = await reviewDao_1.reviewDao.findLean('reviewGigs', {
-                userId: params.userId
-            }, {}, {});
+            const reviews = await reviewDao_1.reviewDao.getGigsList(params);
             return reviews;
         }
         catch (error) {

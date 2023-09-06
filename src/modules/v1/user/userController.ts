@@ -102,7 +102,7 @@ export class UserController {
             if (!existingUser) {
                 user = await userDao.createUser(params);
             } else {
-                user = existingUser;
+                params.userId = existingUser.userData._id;
                 await userDao.modifyUser(params);
             }
 

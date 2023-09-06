@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { ReviewRequest } from "../../../interface/ReviewRequest";
 import { BaseDao } from "../base";
 import { IUser } from "../models";
@@ -7,6 +8,20 @@ import { IReview } from "./reviewModel";
 export class ReviewDao extends BaseDao {
     async findReview(params) {
         return await this.findOne('reviewGigs', params, {}, {}, {})
+    }
+
+    async getGigsList(params) {
+        try {
+            const aggPipe: any = [];
+
+            aggPipe.push({ $match: {
+                userId: new mongoose.Types.ObjectId(params.userId)
+            }});
+
+            return await this.paginate("reviewGigs", aggPipe, params.limit, params.pageNo);
+        } catch(error) {
+            throw error;
+        }
     }
 
     async recalculateRating(userId) {
