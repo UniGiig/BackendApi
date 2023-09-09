@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.validateUserList = exports.validateLoginWithOtp = exports.validateLogin = exports.changeForgetPassword = exports.resendOtp = exports.commonVerifyOtp = exports.validatePushKey = exports.validateAddProfilePic = exports.validateStudentSetupFinish = exports.validateStudentSetupOtp = exports.validateStudentSetup = exports.validateFinishClientSignup = exports.verifyOtp = exports.clientSignup = exports.validateFinishStudentSignup = exports.verifyEmailOtp = exports.studentSignup = exports.changePassword = exports.validateMultiBlock = exports.validateBlockUser = exports.validateDeleteUser = exports.validateUserDetail = exports.verifyToken = exports.changeForgotPassword = exports.forgotPassword = exports.profile = void 0;
+exports.validateUserList = exports.validateLoginWithOtp = exports.validateLogin = exports.changeForgetPassword = exports.resendOtp = exports.commonVerifyOtp = exports.validatePushKey = exports.validateAddProfilePic = exports.validateStudentSetupFinish = exports.validateStudentSetupOtp = exports.validateStudentSetup = exports.validateFinishClientSignup = exports.verifyOtp = exports.clientSignup = exports.validateFinishStudentSignup = exports.verifyEmailOtp = exports.studentSignup = exports.changePassword = exports.validateMultiBlock = exports.validateBlockUser = exports.validateDeleteUser = exports.validateProfile = exports.validateUserDetail = exports.verifyToken = exports.changeForgotPassword = exports.forgotPassword = exports.profile = void 0;
 const constant_1 = require("../../../config/constant");
 const celebrate_1 = require("celebrate");
 const utils_1 = require("../../../utils");
@@ -38,6 +38,13 @@ exports.verifyToken = (0, celebrate_1.celebrate)({
 exports.validateUserDetail = (0, celebrate_1.celebrate)({
     query: {
         userId: celebrate_1.Joi.string()
+    }
+});
+exports.validateProfile = (0, celebrate_1.celebrate)({
+    query: {
+        firstName: celebrate_1.Joi.string().min(3).required(),
+        lastName: celebrate_1.Joi.string().default("").allow(""),
+        aboutYourSelf: celebrate_1.Joi.string().default("").allow("")
     }
 });
 exports.validateDeleteUser = (0, celebrate_1.celebrate)({

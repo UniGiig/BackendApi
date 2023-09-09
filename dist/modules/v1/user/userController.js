@@ -29,12 +29,12 @@ class UserController {
             else {
                 user = await userDao_1.userDao.createUser(Object.assign(Object.assign({}, params), { otp }));
             }
-            //if (config.SERVER.ENVIRONMENT !== "development") {
-            MailManager_1.mailManager.sendStudentSignup({
-                email: params.email,
-                otp
-            });
-            //}
+            if (config.SERVER.ENVIRONMENT !== "development") {
+                MailManager_1.mailManager.sendStudentSignup({
+                    email: params.email,
+                    otp
+                });
+            }
             const jwt = tokenManger.generateUserToken({
                 type: config.CONSTANT.TOKEN_TYPE.USER_SIGNUP,
                 object: {
@@ -256,6 +256,17 @@ class UserController {
                 params.userId = params.userData._id;
             }
             return await userDao_1.userDao.userDetails(params);
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
+    async updateUserProfile(params) {
+        try {
+            if (!params.userId) {
+                params.userId = params.userData._id;
+            }
+            return await userDao_1.userDao.updateProfileDetails(params);
         }
         catch (error) {
             return Promise.reject(error);

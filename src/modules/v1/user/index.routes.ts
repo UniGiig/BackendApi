@@ -48,7 +48,7 @@ export class UserRoute extends BaseRoute {
                     return handleError(res, error)
                 }
             })
-        
+
         this.router.post("/student/signup/finish",
             userValidator.validateFinishStudentSignup,
             auth.UserAuth,
@@ -61,7 +61,7 @@ export class UserRoute extends BaseRoute {
                 }
             })
 
-        this.router.post("/client/signup", 
+        this.router.post("/client/signup",
             userValidator.clientSignup,
             auth.BasicAuth,
             async (req, res) => {
@@ -71,7 +71,7 @@ export class UserRoute extends BaseRoute {
                 } catch (err) {
                     return handleError(res, err)
                 }
-        })
+            })
 
         this.router.post("/otp/verify",
             userValidator.verifyOtp,
@@ -83,7 +83,7 @@ export class UserRoute extends BaseRoute {
                 } catch (err) {
                     return handleError(res, err);
                 }
-        });
+            });
 
         this.router.post("/client/signup/finish",
             userValidator.validateFinishClientSignup,
@@ -96,9 +96,9 @@ export class UserRoute extends BaseRoute {
                     return handleError(res, error)
                 }
             })
-        
 
-        this.router.post("/student/login", 
+
+        this.router.post("/student/login",
             userValidator.studentSignup,
             auth.BasicAuth,
             async (req, res) => {
@@ -110,7 +110,7 @@ export class UserRoute extends BaseRoute {
                 }
             })
 
-        this.router.get("/student/isSetup", 
+        this.router.get("/student/isSetup",
             auth.UserAuth,
             //userAccess.userType(UserType.student),
             async (req, res) => {
@@ -180,7 +180,19 @@ export class UserRoute extends BaseRoute {
                     handleError(res, error)
                 }
             })
- 
+
+        this.router.put('/profile',
+            userValidator.validateProfile,
+            auth.UserAuth,
+            async (req, res) => {
+                try {
+                    const result = await userController.userData(req.body)
+                    sendResp(res, result)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
+
         // this.router.get("/profilePic",
         //     auth.UserAuth,
         //     userAccess.allowList(CONSTANT.STATUS.ACTIVE),
@@ -192,11 +204,11 @@ export class UserRoute extends BaseRoute {
         //             handleError(res, error)
         //         }
         //     })
- 
+
         this.router.post("/profilePic",
             userValidator.validateAddProfilePic,
             auth.UserAuth,
-            userAccess.allowList(CONSTANT.STATUS.ACTIVE), 
+            userAccess.allowList(CONSTANT.STATUS.ACTIVE),
             async (req, res) => {
                 try {
                     const result = await userController.saveProfilePic(req.body);
