@@ -20,9 +20,9 @@ class ReviewRoute extends routes_1.BaseRoute {
         return ReviewRoute.instance.router;
     }
     init() {
-        this.router.get("/", reviewValidator.validateGetReviews, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.activeUserType(models_1.UserType.client), (req, res) => {
+        this.router.get("/", reviewValidator.validateGetReviews, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.activeUserType(models_1.UserType.client), async (req, res) => {
             try {
-                const result = reviewController_1.reviewController.getAllReviews(req.query);
+                const result = await reviewController_1.reviewController.getAllReviews(req.query);
                 (0, response_1.sendResp)(res, result);
             }
             catch (error) {

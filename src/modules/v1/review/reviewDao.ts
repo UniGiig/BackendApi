@@ -2,7 +2,6 @@ import mongoose from "mongoose";
 import { ReviewRequest } from "../../../interface/ReviewRequest";
 import { BaseDao } from "../base";
 import { IUser } from "../models";
-import { MESSAGES } from "./reviewConstant";
 import { IReview } from "./reviewModel";
 
 export class ReviewDao extends BaseDao {

@@ -30,9 +30,9 @@ export class ReviewRoute extends BaseRoute {
             reviewValidator.validateGetReviews,
             auth.UserAuth,
             userAccess.activeUserType(UserType.client),
-            (req, res) => {
+            async (req, res) => {
                 try {
-                    const result = reviewController.getAllReviews(req.query);
+                    const result = await reviewController.getAllReviews(req.query);
                     sendResp(res, result);
                 } catch (error) {
                     return handleError(res, error);
