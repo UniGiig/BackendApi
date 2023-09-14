@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.currentDate = exports.toFixedAmount = exports.userLoginResponse = exports.generatePassword = exports.isTimeExpired = exports.generateRandomString = exports.timeConversion = exports.validateLatLong = exports.basicAuthFunction = exports.makeBaseAuth = exports.stringifyNumber = exports.deleteFiles = exports.getDynamicName = exports.excelFilter = exports.convertStringDateToTimestamp = exports.convertTimestampToLocalDate = exports.convertTimestampToUnixDate = exports.convertTimestampToDate = exports.captalizeFirstLetter = exports.convertMillisToEndOfTheDay = exports.clean = exports.smallClean = exports.isValidMobileNumber = exports.stringReplace = exports.stringToBoolean = exports.isValidEmail = exports.getRandomOtp = exports.tinyUrl = exports.decodeBase64 = exports.encodeToBase64 = exports.CryptDataMD5 = exports.convertRegExpToString = exports.convertStringToRegExp = exports.calculateAge = exports.convertISODateToTimestamp = exports.failActionFunction = exports.toObjectId = exports.verifyHash = exports.encryptHashPassword = exports.genRandomString = exports.buildToken = exports.unsetInsertObject = exports.setInsertObject = exports.verifyEmailFormat = exports.formatedTimeWithZoneSync = exports.formatedDateTimeWithZoneSync = exports.formatedDateWithZoneSync = exports.formatedTimeDateWithZoneSync = exports.financialYearWithCustomDate = exports.getCurrentFinancialYear = void 0;
-exports.basePath = exports.formatDateForCSV = exports.dateOfBeforeOneWeek = exports.dateOfPreviousWeek = exports.previousDate = exports.nextDate = exports.currentTimeInMillisecond = exports.nowTimeInMillisecond = void 0;
+exports.todaysDate = exports.basePath = exports.formatDateForCSV = exports.dateOfBeforeOneWeek = exports.dateOfPreviousWeek = exports.previousDate = exports.nextDate = exports.currentTimeInMillisecond = exports.nowTimeInMillisecond = void 0;
 const _ = require("lodash");
 // import * as atob from "atob";
 // import * as bcrypt from "bcrypt";
@@ -449,6 +449,10 @@ const previousDate = async () => {
     return g;
 };
 exports.previousDate = previousDate;
+const todaysDate = async () => {
+    return moment().endOf('day').toISOString();
+};
+exports.todaysDate = todaysDate;
 const dateOfPreviousWeek = async () => {
     return new Date((moment().subtract(8, "days")).hours(23).minutes(59).seconds(59).milliseconds(59).toISOString()).getTime();
 };

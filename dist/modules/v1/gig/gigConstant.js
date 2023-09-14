@@ -27,6 +27,12 @@ exports.MESSAGES = {
             message: "User has already applied",
             type: "STUDENT_ALREADY_APPLIED"
         },
+        INVAILID_GIG_ID: {
+            // It isn't price, but they still mismatched user data, so it's the same status code.
+            statusCode: config_1.CONSTANT.HTTP_STATUS_CODE.ACCESS_FORBIDDEN,
+            message: "Sorry, The provided id is invailid",
+            type: "INVAILID_GIG_ID"
+        },
         INVALID_DATA: {
             statusCode: config_1.CONSTANT.HTTP_STATUS_CODE.PRICE_MISMATCHED,
             message: "The data provided is invalid",

@@ -5,8 +5,19 @@ import * as config from "../../../config";
 import { GigStatus } from "./gigModel";
 
 export class GigController {
+
+    async getGigs(params) {
+        try {
+            const gigs = await gigDao.gigsList(params);
+            return config.MESSAGES.SUCCESS.RESPONSE(gigs);
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
     async getScheduledGigs(params) {
         try {
+            params.gigType = config.CONSTANT.GIG_LIST_TYPE.SCHEDULED;
             const gigs = await gigDao.gigsList(params);
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         } catch (error) {
@@ -25,7 +36,25 @@ export class GigController {
 
     async getPastGigs(params) {
         try {
+            params.gigType = config.CONSTANT.GIG_LIST_TYPE.PAST;
             const gigs = await gigDao.gigsList(params);
+            return config.MESSAGES.SUCCESS.RESPONSE(gigs);
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
+    async getCancelGigs(params) {
+        try {
+
+            const gitDetails = await gigDao.getGigById(params);
+
+            if (!gitDetails || gitDetails.userId != params.userData._id) {
+                return MESSAGES.ERROR.INVAILID_GIG_ID;
+            }
+
+            const gigs = await gigDao.cancelGig(params);
+
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         } catch (error) {
             return Promise.reject(error)

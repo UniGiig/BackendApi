@@ -454,6 +454,10 @@ const previousDate = async () => {
 	return g;
 };
 
+const todaysDate = async () => {
+	return moment().endOf('day').toISOString();
+};
+
 const dateOfPreviousWeek = async () => {
 	return new Date((moment().subtract(8, "days")).hours(23).minutes(59).seconds(59).milliseconds(59).toISOString()).getTime();
 };
@@ -543,5 +547,6 @@ export {
 	dateOfPreviousWeek,
 	dateOfBeforeOneWeek,
 	formatDateForCSV,
-	basePath
+	basePath,
+	todaysDate
 };

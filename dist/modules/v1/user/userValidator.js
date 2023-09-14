@@ -41,7 +41,7 @@ exports.validateUserDetail = (0, celebrate_1.celebrate)({
     }
 });
 exports.validateProfile = (0, celebrate_1.celebrate)({
-    query: {
+    body: {
         firstName: celebrate_1.Joi.string().min(3).required(),
         lastName: celebrate_1.Joi.string().default("").allow(""),
         aboutYourSelf: celebrate_1.Joi.string().default("").allow("")

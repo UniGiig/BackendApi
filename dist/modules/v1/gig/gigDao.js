@@ -5,9 +5,34 @@ const base_1 = require("../base");
 const gigConstant_1 = require("./gigConstant");
 const gigModel_1 = require("./gigModel");
 const mongoose_1 = require("mongoose");
+const appUtils = require("../../../utils/appUtils");
+const config = require("../../../config");
 class GigDao extends base_1.BaseDao {
     async addGig(params) {
-        await this.save("gigs", Object.assign(Object.assign({}, params), { userData: undefined, userId: params.userData._id }));
+        return await this.save("gigs", Object.assign(Object.assign({}, params), { userData: undefined, userId: params.userData._id }));
+    }
+    async cancelGig(params) {
+        try {
+            const query = {};
+            query._id = params.Id;
+            const update = {};
+            update.status = config.CONSTANT.GIG_STATUS.CANCELLED;
+            return await this.findOneAndUpdate("gigs", query, update, { new: true });
+        }
+        catch (err) {
+            throw err;
+        }
+    }
+    async getGigById(params) {
+        try {
+            const query = {};
+            query._id = params.Id;
+            query.status = { $ne: config.CONSTANT.GIG_STATUS.DELETED };
+            return await this.findOneLean("gigs", query, {}, {});
+        }
+        catch (err) {
+            throw err;
+        }
     }
     async getGigs(params) {
         let gigs;
@@ -40,13 +65,22 @@ class GigDao extends base_1.BaseDao {
     async gigsList(params) {
         try {
             const aggPipe = [];
+            const todaysDate = await appUtils.todaysDate();
+            const match = {};
             if (params.id) {
-                aggPipe.push({
-                    $match: {
-                        _id: new mongoose_1.default.Types.ObjectId(params.id)
-                    }
-                });
+                match._id = {
+                    _id: new mongoose_1.default.Types.ObjectId(params.id)
+                };
             }
+            if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
+                match.endDateTime = { $lt: new Date(todaysDate) };
+            }
+            else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.SCHEDULED) {
+                match.endDateTime = { $gte: new Date(todaysDate) };
+            }
+            aggPipe.push({
+                $match: match
+            });
             aggPipe.push({
                 $lookup: {
                     from: "users",

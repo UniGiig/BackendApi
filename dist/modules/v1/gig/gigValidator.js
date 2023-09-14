@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.validateHireApplicant = exports.validateGetGig = exports.validatePostGigRequired = exports.validatePaginationInput = void 0;
+exports.validateHireApplicant = exports.validateCancelGig = exports.validateGetGig = exports.validatePostGigRequired = exports.validatePaginationInput = void 0;
 const celebrate_1 = require("celebrate");
 exports.validatePaginationInput = (0, celebrate_1.celebrate)({
     query: {
@@ -29,6 +29,11 @@ exports.validateGetGig = (0, celebrate_1.celebrate)({
         id: celebrate_1.Joi.string(),
         limit: celebrate_1.Joi.number().optional(),
         pageNo: celebrate_1.Joi.number().optional()
+    }
+});
+exports.validateCancelGig = (0, celebrate_1.celebrate)({
+    body: {
+        Id: celebrate_1.Joi.string()
     }
 });
 // export const validateGetGigs = celebrate({

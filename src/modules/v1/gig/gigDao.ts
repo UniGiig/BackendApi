@@ -3,15 +3,43 @@ import { BaseDao } from "../base";
 import { MESSAGES } from "./gigConstant";
 import { GigStatus, IGig } from "./gigModel";
 import mongoose from "mongoose";
+import * as appUtils from "../../../utils/appUtils";
+import * as config from "../../../config";
 
 export class GigDao extends BaseDao {
 
     async addGig(params: GigRequest.PostGig) {
-        await this.save("gigs", {
+        return await this.save("gigs", {
             ...params,
             userData: undefined,
             userId: params.userData._id
         })
+    }
+
+    async cancelGig(params) {
+        try {
+            const query: any = {};
+            query._id = params.Id;
+
+            const update: any = {};
+            update.status = config.CONSTANT.GIG_STATUS.CANCELLED;
+
+            return await this.findOneAndUpdate("gigs", query, update, { new: true });
+        } catch (err) {
+            throw err
+        }
+    }
+
+    async getGigById(params) {
+        try {
+            const query: any = {};
+            query._id = params.Id;
+            query.status = { $ne: config.CONSTANT.GIG_STATUS.DELETED };
+
+            return await this.findOneLean("gigs", query, {}, {});
+        } catch (err) {
+            throw err
+        }
     }
 
     async getGigs(params) {
@@ -46,14 +74,24 @@ export class GigDao extends BaseDao {
     async gigsList(params) {
         try {
             const aggPipe: any = [];
+            const todaysDate = await appUtils.todaysDate();
+            const match: any = {};
 
-            if (params.id) { 
-                aggPipe.push({
-                    $match: {
-                        _id: new mongoose.Types.ObjectId(params.id)
-                    }
-                })
+            if (params.id) {
+                match._id = {
+                    _id: new mongoose.Types.ObjectId(params.id)
+                }
             }
+
+            if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
+                match.endDateTime = { $lt: new Date(todaysDate) }
+            } else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.SCHEDULED) {
+                match.endDateTime = { $gte: new Date(todaysDate) }
+            }
+
+            aggPipe.push({
+                $match: match
+            })
 
             aggPipe.push({
                 $lookup: {
@@ -62,10 +100,10 @@ export class GigDao extends BaseDao {
                     pipeline: [
                         {
                             "$match": {
-                                    "$expr": {
-                                        "$and": [
-                                            { "$eq": ["$_id", "$$userId"]} ]
-                                        }
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$_id", "$$userId"] }]
+                                }
                             }
                         }
                     ],
@@ -88,7 +126,7 @@ export class GigDao extends BaseDao {
 
     async getMyGigs(params) {
 
-        const aggPipe: any = { $match: { userId: params.userData._id }};
+        const aggPipe: any = { $match: { userId: params.userData._id } };
 
         return this.paginate("gigs", aggPipe, params.limit, params.pageNo)
     }

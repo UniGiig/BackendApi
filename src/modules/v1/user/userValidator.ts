@@ -44,7 +44,7 @@ export const validateUserDetail = celebrate({
 });
 
 export const validateProfile = celebrate({
-    query: {
+    body: {
         firstName: Joi.string().min(3).required(),
         lastName: Joi.string().default("").allow(""),
         aboutYourSelf: Joi.string().default("").allow("")

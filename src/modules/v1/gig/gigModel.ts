@@ -75,7 +75,7 @@ const gigSchema = new Schema({
 	appliedUsers: { type: Number, default: 0},
 	viewedUsers: { type: Number, default: 0},
 	
-	status: { type: String, required: false, default: GigStatus.Pending}
+	status: { type: String, enum: Object.values(config.CONSTANT.GIG_STATUS), default: config.CONSTANT.GIG_STATUS.PENDING }
 }, {
 	versionKey: false,
 	timestamps: true

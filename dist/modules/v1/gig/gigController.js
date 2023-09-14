@@ -5,8 +5,18 @@ const gigDao_1 = require("./gigDao");
 const gigConstant_1 = require("./gigConstant");
 const config = require("../../../config");
 class GigController {
+    async getGigs(params) {
+        try {
+            const gigs = await gigDao_1.gigDao.gigsList(params);
+            return config.MESSAGES.SUCCESS.RESPONSE(gigs);
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
     async getScheduledGigs(params) {
         try {
+            params.gigType = config.CONSTANT.GIG_LIST_TYPE.SCHEDULED;
             const gigs = await gigDao_1.gigDao.gigsList(params);
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         }
@@ -25,7 +35,21 @@ class GigController {
     }
     async getPastGigs(params) {
         try {
+            params.gigType = config.CONSTANT.GIG_LIST_TYPE.PAST;
             const gigs = await gigDao_1.gigDao.gigsList(params);
+            return config.MESSAGES.SUCCESS.RESPONSE(gigs);
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
+    async getCancelGigs(params) {
+        try {
+            const gitDetails = await gigDao_1.gigDao.getGigById(params);
+            if (!gitDetails || gitDetails.userId != params.userData._id) {
+                return gigConstant_1.MESSAGES.ERROR.INVAILID_GIG_ID;
+            }
+            const gigs = await gigDao_1.gigDao.cancelGig(params);
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         }
         catch (error) {

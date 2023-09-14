@@ -38,6 +38,19 @@ exports.CONSTANT = {
     CURRENCY: {
         US: "$"
     },
+    GIG_LIST_TYPE: {
+        SCHEDULED: "scheduled",
+        PAST: "past"
+    },
+    GIG_STATUS: {
+        SCHEDULED: "scheduled",
+        PENDING: "pending",
+        PAST: "past",
+        CANCELLED: "canceled",
+        ACTIVE: "active",
+        INACTIVE: "inactive",
+        DELETED: "deleted"
+    },
     STATUS: {
         BLOCKED: "blocked",
         DELETED: "deleted",
@@ -118,6 +131,7 @@ exports.CONSTANT = {
         ADMIN: "admins",
         USERS: "users",
         GIGS: "gigs",
+        GIG_HISTORY: "gigHistory",
         LOGIN_HISTORY: "login_history",
         CATEGORIES: "categories",
         SAVED_GIGS: "savedGigs",

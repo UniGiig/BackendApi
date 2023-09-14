@@ -24,7 +24,20 @@ export class GigRoute extends BaseRoute {
     }
 
     private init() {
+
         // Get all the gigs - used on student home page
+        this.router.get("/",
+            gigValidator.validateGetGig,
+            auth.UserAuth,
+            async (req, res) => {
+                try {
+                    const docs = await gigController.getGigs(req.query)
+                    sendResp(res, docs)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
+
         this.router.get("/scheduled",
             gigValidator.validateGetGig,
             auth.UserAuth,
@@ -51,6 +64,18 @@ export class GigRoute extends BaseRoute {
 
         this.router.get("/past",
             gigValidator.validateGetGig,
+            auth.UserAuth,
+            async (req, res) => {
+                try {
+                    const docs = await gigController.getPastGigs(req.query)
+                    sendResp(res, docs)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
+
+        this.router.put("/cancel",
+            gigValidator.validateCancelGig,
             auth.UserAuth,
             async (req, res) => {
                 try {
