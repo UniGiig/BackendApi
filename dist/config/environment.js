@@ -154,7 +154,7 @@ exports.SERVER = {
         TOPIC_ARN: process.env["TOPIC_ARN"],
         PROTOCOL: process.env["SNS_PROTOCOL"]
     },
-    SMS_TYPE: 2,
+    SMS_TYPE: 1,
     S3: {
         AWS_BUCKET: process.env["AWS_BUCKET"],
         AWS_ACCESS_KEY: process.env["AWS_ACCESS_KEY"],

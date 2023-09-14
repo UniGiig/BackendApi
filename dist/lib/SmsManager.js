@@ -109,7 +109,7 @@ class SmsManager {
                 console.log("Aws Message");
                 return this.sendMessageViaAWS(countryCode, mobileNo, body);
             }
-            else { // config.CONSTANT.SMS_SENDING_TYPE.TWILIO
+            else if (config.SERVER.SMS_TYPE === config.CONSTANT.SMS_SENDING_TYPE.TWILIO) {
                 return this.sendMessageViaTwilio(countryCode, mobileNo, body);
             }
         }
