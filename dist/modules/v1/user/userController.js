@@ -3,7 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.userController = exports.UserController = void 0;
 const config = require("../../../config");
 const userConstant = require("./userConstant");
-const TwilioManager_1 = require("../../../lib/TwilioManager");
+// import { sendEmailOTP, sendOTP, verifyEmailOTP, verifyOTP } from "../../../lib/TwilioManager";
 const userDao_1 = require("./userDao");
 const tokenManger = require("../../../utils/tokenManager");
 const userModel_1 = require("./userModel");
@@ -202,7 +202,7 @@ class UserController {
     async studentSetup(params) {
         try {
             if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-                (0, TwilioManager_1.sendOTP)(params.mobileNo, params.countryCode, params.userData.platform === 'android');
+                //sendOTP(params.mobileNo, params.countryCode, params.userData.platform === 'android')
             }
             await userDao_1.userDao.updateUserDetails({
                 firstName: params.firstName,

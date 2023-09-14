@@ -1,7 +1,7 @@
 import * as config from "../../../config";
 import * as userConstant from "./userConstant";
 import { UserRequest, VerifyOtp, VerifyEmailOtp, UserData } from "../../../interface";
-import { sendEmailOTP, sendOTP, verifyEmailOTP, verifyOTP } from "../../../lib/TwilioManager";
+// import { sendEmailOTP, sendOTP, verifyEmailOTP, verifyOTP } from "../../../lib/TwilioManager";
 import { userDao } from "./userDao";
 import * as tokenManger from '../../../utils/tokenManager'
 import { UserType } from "./userModel";
@@ -218,7 +218,7 @@ export class UserController {
     async studentSetup(params: UserRequest.StudentSetup) {
         try {
             if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-                sendOTP(params.mobileNo, params.countryCode, params.userData.platform === 'android')
+                //sendOTP(params.mobileNo, params.countryCode, params.userData.platform === 'android')
             }
 
             await userDao.updateUserDetails({
