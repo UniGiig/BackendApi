@@ -59,7 +59,7 @@ class GigRoute extends routes_1.BaseRoute {
         });
         this.router.put("/cancel", gigValidator.validateCancelGig, AuthToken_1.auth.UserAuth, async (req, res) => {
             try {
-                const docs = await gigController_1.gigController.getPastGigs(req.query);
+                const docs = await gigController_1.gigController.cancelGigs(req.query);
                 (0, response_1.sendResp)(res, docs);
             }
             catch (error) {

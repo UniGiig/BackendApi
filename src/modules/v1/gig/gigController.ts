@@ -44,12 +44,12 @@ export class GigController {
         }
     }
 
-    async getCancelGigs(params) {
+    async cancelGigs(params) {
         try {
 
             const gitDetails = await gigDao.getGigById(params);
 
-            if (!gitDetails || gitDetails.userId != params.userData._id) {
+            if (!gitDetails || gitDetails.userId.toString() != params.userData._id) {
                 return MESSAGES.ERROR.INVAILID_GIG_ID;
             }
 

@@ -79,7 +79,7 @@ export class GigRoute extends BaseRoute {
             auth.UserAuth,
             async (req, res) => {
                 try {
-                    const docs = await gigController.getPastGigs(req.query)
+                    const docs = await gigController.cancelGigs(req.query)
                     sendResp(res, docs)
                 } catch (error) {
                     handleError(res, error)
