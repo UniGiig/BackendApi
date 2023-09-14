@@ -143,9 +143,9 @@ export const SERVER: Server = {
     ADMIN_URL: process.env["ADMIN_URL"],
     PEPPER: 'y7o0u!@$5fLoWeR6Fe$#44sd%f',
     TWILIO: {
-		ACCOUNT_SID: process.env["TWILIO_ACCOUNT_SID"],
-		AUTH_TOKEN: process.env["TWILIO_AUTH_TOKEN"],
-		TWILIO_NUMBER: process.env["TWILIO_VERIFY_SID"]
+		ACCOUNT_SID: process.env["ACCOUNT_SID"],
+		AUTH_TOKEN: process.env["AUTH_TOKEN"],
+		TWILIO_NUMBER: process.env["TWILIO_NUMBER"]
     },
     SNS: {
 		ACCESS_KEY_ID: process.env["SNS_ACCESS_KEY_ID"],
