@@ -90,10 +90,7 @@ export class UserDao extends BaseDao {
 		let query: any = {};
 		query._id = params.userId;
 
-		let update = {};
-		update["$set"] = params;
-
-		return await this.updateOne("users", query, update, {});
+		return await this.findOneAndUpdate("users", query, params, { new: true });
 	}
 
 	async updateUserDetails(params: Partial<IUser>, userData: AuthParams) {

@@ -145,7 +145,7 @@ class UserRoute extends routes_1.BaseRoute {
         });
         this.router.put('/profile', userValidator.validateProfile, AuthToken_1.auth.UserAuth, async (req, res) => {
             try {
-                const result = await userController_1.userController.userData(req.body);
+                const result = await userController_1.userController.updateUserProfile(req.body);
                 (0, response_1.sendResp)(res, result);
             }
             catch (error) {

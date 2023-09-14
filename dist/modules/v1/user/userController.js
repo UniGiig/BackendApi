@@ -266,7 +266,9 @@ class UserController {
             if (!params.userId) {
                 params.userId = params.userData._id;
             }
-            return await userDao_1.userDao.updateProfileDetails(params);
+            const userDetails = await userDao_1.userDao.updateProfileDetails(params);
+            const loginResponse = await appUtils.userLoginResponse(userDetails);
+            return config.MESSAGES.SUCCESS.RESPONSE(loginResponse);
         }
         catch (error) {
             return Promise.reject(error);

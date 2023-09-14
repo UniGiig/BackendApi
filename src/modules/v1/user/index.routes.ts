@@ -186,7 +186,7 @@ export class UserRoute extends BaseRoute {
             auth.UserAuth,
             async (req, res) => {
                 try {
-                    const result = await userController.userData(req.body)
+                    const result = await userController.updateUserProfile(req.body)
                     sendResp(res, result)
                 } catch (error) {
                     handleError(res, error)
