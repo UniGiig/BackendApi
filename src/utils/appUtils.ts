@@ -214,7 +214,7 @@ let tinyUrl = (url: string) => {
 };
 
 let getRandomOtp = async function () {
-	return randomstring.generate({ charset: "numeric", length: 4 });
+	return randomstring.generate({ charset: "numeric", length: 6 });
 };
 
 let isValidEmail = function (email: string) {
