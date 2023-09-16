@@ -22,6 +22,7 @@ const gigSchema = new Schema({
     description: { type: String, required: false, default: '' },
     category: { type: String, required: true },
     address: { type: String, required: true },
+    reason: { type: String, default: "" },
     price: { type: Number, required: true },
     isPriceNegotiable: { type: Boolean, required: true, default: false },
     isShowMobileNo: { type: Boolean, required: true },

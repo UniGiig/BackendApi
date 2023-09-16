@@ -59,6 +59,8 @@ const gigSchema = new Schema({
 	category: { type: String, required: true},
 
 	address: { type: String, required: true},
+
+	reason: { type: String, default: "" },
 	
 	price: { type: Number, required: true},
 	isPriceNegotiable: { type: Boolean, required: true, default: false},
@@ -76,6 +78,7 @@ const gigSchema = new Schema({
 	viewedUsers: { type: Number, default: 0},
 	
 	status: { type: String, enum: Object.values(config.CONSTANT.GIG_STATUS), default: config.CONSTANT.GIG_STATUS.PENDING }
+
 }, {
 	versionKey: false,
 	timestamps: true

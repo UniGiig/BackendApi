@@ -39,7 +39,8 @@ export const validateGetGig = celebrate({
 
 export const validateCancelGig = celebrate({
     body: {
-        Id: Joi.string()
+        Id: Joi.string(),
+        reason: Joi.string().allow('')
     }
 })
 

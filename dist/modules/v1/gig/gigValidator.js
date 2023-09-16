@@ -33,7 +33,8 @@ exports.validateGetGig = (0, celebrate_1.celebrate)({
 });
 exports.validateCancelGig = (0, celebrate_1.celebrate)({
     body: {
-        Id: celebrate_1.Joi.string()
+        Id: celebrate_1.Joi.string(),
+        reason: celebrate_1.Joi.string().allow('')
     }
 });
 // export const validateGetGigs = celebrate({
