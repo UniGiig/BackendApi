@@ -47,7 +47,9 @@ export const CONSTANT = {
         CANCELLED: "canceled",
         ACTIVE: "active",
         INACTIVE: "inactive",
-        DELETED: "deleted"
+        DELETED: "deleted",
+        APPLIED: "applied",
+        HIRED:"hired"
     },
     STATUS: {
         BLOCKED: "blocked",

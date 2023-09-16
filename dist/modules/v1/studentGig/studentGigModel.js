@@ -5,13 +5,12 @@ exports.studentGigs = void 0;
 const mongoose = require("mongoose");
 const appUtils = require("../../../utils/appUtils");
 const config = require("../../../config/index");
-const models_1 = require("../models");
 let Schema = mongoose.Schema;
 const studentGigSchema = new Schema({
     _id: { type: mongoose.Schema.Types.ObjectId, required: true, auto: true },
     userId: { type: mongoose.Schema.Types.ObjectId, required: true, index: true, ref: config.CONSTANT.DB_MODEL_REF.USERS },
     gigId: { type: mongoose.Schema.Types.ObjectId, required: true, index: true, ref: config.CONSTANT.DB_MODEL_REF.GIGS },
-    status: { type: String, required: true, default: models_1.GigStatus.Pending }
+    status: { type: String, enum: Object.values(config.CONSTANT.GIG_STATUS), default: config.CONSTANT.GIG_STATUS.APPLIED }
 }, {
     versionKey: false,
     timestamps: true
