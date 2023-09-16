@@ -40,7 +40,7 @@ export const validateGetGig = celebrate({
 export const validateUpdateGig = celebrate({
     body: {
         Id: Joi.string(),
-        
+
         title: Joi.string().required(),
         description: Joi.string(),
         category: Joi.string().required(),
@@ -53,7 +53,7 @@ export const validateUpdateGig = celebrate({
         isShowMobileNo: Joi.boolean().required(),
         isShowLocation: Joi.boolean().required(),
 
-        comment: Joi.string(),
+        comment: Joi.string().allow(""),
 
         dateTime: Joi.string().required(),
         endDateTime: Joi.string().required(),
