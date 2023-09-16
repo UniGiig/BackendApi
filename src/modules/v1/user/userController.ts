@@ -91,6 +91,8 @@ export class UserController {
             const existingUser = await userDao.getUserByMobileNo(params);
             const otp = await appUtils.getRandomOtp();
 
+            params.otp = otp;
+            
             if (config.SERVER.ENVIRONMENT !== "development") {
                 smsManager.sendOtpMessage(params.countryCode, params.mobileNo, otp);
             }

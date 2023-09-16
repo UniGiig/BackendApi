@@ -27,6 +27,7 @@ export declare namespace UserRequest {
 		userType?: number;
 		otpCreated?: string;
 		fullMobileNo?: string;
+		otp?: string;
 		platform: 'ios' | 'android';
 	}
 
