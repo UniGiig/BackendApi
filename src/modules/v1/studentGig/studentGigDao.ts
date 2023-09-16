@@ -7,17 +7,7 @@ import { MESSAGES } from "./studentGigConstant";
 
 export class StudentGigDao extends BaseDao {
     async getApplicants(params, userData: AuthParams) {
-        const gig = await this.findOne('gigs', {_id: params.gigId}, {}, {}, {})
-        // console.log(gig.userId)
-        // console.log(userData.id)
-        // The test results show the only way to prove inequality.
-        // console.log(gig.userId == userData.id) false
-        // console.log(gig.userId === userData.id) false
-        // console.log(gig.userId == userData._id) true
-        // console.log(gig.userId === userData._id) false
-        if (gig.userId != userData._id) {
-            return Promise.reject(MESSAGES.ERROR.NO_SUCH_ITEM_EXISTS)
-        }
+        
         return await this.find('studentGigs', {gigId: params.gigId}, {}, {}, {}, {}, {
             path: 'userId',
             select: 'firstName lastName profilePicture aboutYourSelf jobsCompleted userType zipcode'
@@ -50,8 +40,7 @@ export class StudentGigDao extends BaseDao {
         try {
             const data = {
                 gigId: params.gigId,
-                userId: params.userData,
-                status: GigStatus.Pending
+                userId: params.userData
             }
             const currentApplication = await this.findOne('studentGigs', {
                 gigId: params.gigId,
@@ -116,7 +105,7 @@ export class StudentGigDao extends BaseDao {
     async getMyGigs(params: { pageNo?: any; userData: AuthParams }) {
         const gigs = await this.find('studentGigs', {
             status: {
-                $ne: GigStatus.Pending
+                $ne: CONSTANT.GIG_STATUS.APPLIED
             }
         }, {}, {}, {}, {
             pageNo: params.pageNo || 0,
@@ -133,7 +122,7 @@ export class StudentGigDao extends BaseDao {
 
         const pendingGigs = await this.find('gigs', {
             userId: params.userData._id,
-            status: GigStatus.Pending
+            status: CONSTANT.GIG_STATUS.ACTIVE
         }, {}, {}, {}, {}, {})
 
         return [...gigs, ...pendingGigs.map(item => ({

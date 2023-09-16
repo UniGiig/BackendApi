@@ -3,9 +3,14 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.studentGigController = exports.SavedGigController = void 0;
 const studentGigDao_1 = require("./studentGigDao");
 const studentGigConstant_1 = require("./studentGigConstant");
+const gig_1 = require("../gig");
 class SavedGigController {
     async getApplicants(params, userData) {
         try {
+            const gigDetails = await gig_1.gigDao.getGigById({ Id: params.gigId });
+            if ((gigDetails === null || gigDetails === void 0 ? void 0 : gigDetails.userId) != userData._id) {
+                return Promise.reject(studentGigConstant_1.MESSAGES.ERROR.NO_SUCH_ITEM_EXISTS);
+            }
             return await studentGigDao_1.studentGigDao.getApplicants(params, userData);
         }
         catch (error) {

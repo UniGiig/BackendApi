@@ -1,10 +1,17 @@
 import { studentGigDao } from "./studentGigDao";
 import { MESSAGES } from "./studentGigConstant";
 import { AuthParams, StudentGigRequest } from "../../../interface";
-
+import { gigDao } from "../gig";
 export class SavedGigController {
     async getApplicants(params, userData: AuthParams) {
         try {
+
+            const gigDetails = await gigDao.getGigById({ Id: params.gigId });
+            
+            if (gigDetails?.userId != userData._id) {
+                return Promise.reject(MESSAGES.ERROR.NO_SUCH_ITEM_EXISTS)
+            }
+
             return await studentGigDao.getApplicants(params, userData)
         } catch (error) {
             return Promise.reject(error)

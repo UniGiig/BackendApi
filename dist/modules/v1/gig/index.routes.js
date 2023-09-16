@@ -32,7 +32,7 @@ class GigRoute extends routes_1.BaseRoute {
         });
         this.router.get("/scheduled", gigValidator.validateGetGig, AuthToken_1.auth.UserAuth, async (req, res) => {
             try {
-                const docs = await gigController_1.gigController.getScheduledGigs(req.query);
+                const docs = await gigController_1.gigController.getScheduledGigs(Object.assign(Object.assign({}, req.query), req.body));
                 (0, response_1.sendResp)(res, docs);
             }
             catch (error) {
@@ -41,7 +41,7 @@ class GigRoute extends routes_1.BaseRoute {
         });
         this.router.get("/requests", gigValidator.validateGetGig, AuthToken_1.auth.UserAuth, async (req, res) => {
             try {
-                const docs = await gigController_1.gigController.getRequestsGigs(req.query);
+                const docs = await gigController_1.gigController.getRequestsGigs(Object.assign(Object.assign({}, req.query), req.body));
                 (0, response_1.sendResp)(res, docs);
             }
             catch (error) {
@@ -50,7 +50,7 @@ class GigRoute extends routes_1.BaseRoute {
         });
         this.router.get("/past", gigValidator.validateGetGig, AuthToken_1.auth.UserAuth, async (req, res) => {
             try {
-                const docs = await gigController_1.gigController.getPastGigs(req.query);
+                const docs = await gigController_1.gigController.getPastGigs(Object.assign(Object.assign({}, req.query), req.body));
                 (0, response_1.sendResp)(res, docs);
             }
             catch (error) {
@@ -69,7 +69,6 @@ class GigRoute extends routes_1.BaseRoute {
         // Get all of the client's gigs
         this.router.get("/mine", gigValidator.validatePaginationInput, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.userType(models_1.UserType.client), async (req, res) => {
             try {
-                console.log(req.body);
                 const docs = await gigController_1.gigController.getMyGigs(Object.assign(Object.assign({}, req.query), req.body));
                 (0, response_1.sendResp)(res, docs);
             }

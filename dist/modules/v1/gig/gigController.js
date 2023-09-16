@@ -36,7 +36,13 @@ class GigController {
     async getPastGigs(params) {
         try {
             params.gigType = config.CONSTANT.GIG_LIST_TYPE.PAST;
-            const gigs = await gigDao_1.gigDao.gigsList(params);
+            let gigs = [];
+            if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
+                gigs = await gigDao_1.gigDao.gigsList(params);
+            }
+            else {
+                gigs = await gigDao_1.gigDao.getStudentPastGigsList(params);
+            }
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         }
         catch (error) {

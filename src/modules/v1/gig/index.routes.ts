@@ -43,7 +43,7 @@ export class GigRoute extends BaseRoute {
             auth.UserAuth,
             async (req, res) => {
                 try {
-                    const docs = await gigController.getScheduledGigs(req.query)
+                    const docs = await gigController.getScheduledGigs({ ...req.query, ...req.body })
                     sendResp(res, docs)
                 } catch (error) {
                     handleError(res, error)
@@ -55,7 +55,7 @@ export class GigRoute extends BaseRoute {
             auth.UserAuth,
             async (req, res) => {
                 try {
-                    const docs = await gigController.getRequestsGigs(req.query)
+                    const docs = await gigController.getRequestsGigs({ ...req.query, ...req.body })
                     sendResp(res, docs)
                 } catch (error) {
                     handleError(res, error)
@@ -67,7 +67,7 @@ export class GigRoute extends BaseRoute {
             auth.UserAuth,
             async (req, res) => {
                 try {
-                    const docs = await gigController.getPastGigs(req.query)
+                    const docs = await gigController.getPastGigs({ ...req.query, ...req.body })
                     sendResp(res, docs)
                 } catch (error) {
                     handleError(res, error)
@@ -93,7 +93,7 @@ export class GigRoute extends BaseRoute {
             userAccess.userType(UserType.client),
             async (req, res) => {
                 try {
-                    console.log(req.body)
+                    
                     const docs = await gigController.getMyGigs({ ...req.query, ...req.body })
                     sendResp(res, docs)
                 } catch (error) {

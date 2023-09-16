@@ -85,6 +85,8 @@ export class GigDao extends BaseDao {
 
             if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
                 match.endDateTime = { $lt: new Date(todaysDate) }
+
+                
             } else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.SCHEDULED) {
                 match.endDateTime = { $gte: new Date(todaysDate) }
             }
@@ -124,9 +126,88 @@ export class GigDao extends BaseDao {
         }
     }
 
+    async getStudentPastGigsList(params) {
+        try {
+            const aggPipe: any = [];
+            const todaysDate = await appUtils.todaysDate();
+            const match: any = {};
+
+            aggPipe.push({ $match: { userId: new mongoose.Types.ObjectId(params.userData._id) } });
+
+            aggPipe.push({ $project: { applyStatus: "$status", studentUserId: "$userId", gigId: 1 }});
+
+            aggPipe.push({
+                $lookup: {
+                    from: "gigs",
+                    let: { gigId: "$gigId" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$_id", "$$gigId"] }]
+                                }
+                            }
+                        }
+                    ],
+                    as: "gigs"
+                }
+            });
+
+            aggPipe.push({
+                $unwind: {
+                    path: "$gigs",
+                    preserveNullAndEmptyArrays: true
+                }
+            })
+
+            aggPipe.push({ $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$gigs"] } } });
+
+            if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
+                match.endDateTime = { $lt: new Date(todaysDate) }
+            } else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.SCHEDULED) {
+                match.endDateTime = { $gte: new Date(todaysDate) }
+            }
+
+            aggPipe.push({
+                $match: match
+            });
+
+            aggPipe.push({
+                $lookup: {
+                    from: "users",
+                    let: { userId: "$userId" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$_id", "$$userId"] }]
+                                }
+                            }
+                        }
+                    ],
+                    as: "client"
+                }
+            });
+
+            aggPipe.push({
+                $unwind: {
+                    path: "$client",
+                    preserveNullAndEmptyArrays: true
+                }
+            });
+
+            aggPipe.push({ $project: { gigs: 0 }});
+            return await this.paginate("studentGigs", aggPipe, params.limit, params.pageNo)
+        } catch (err) {
+            throw err;
+        }
+    }
+
     async getMyGigs(params) {
         try {
-        const aggPipe: any = [{ $match: { userId: params.userData._id } }];
+        const aggPipe: any = [{ $match: { userId: new mongoose.Types.ObjectId(params.userData._id) } }];
 
         return this.paginate("gigs", aggPipe, params.limit, params.pageNo)
         } catch (err) {
