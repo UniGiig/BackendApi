@@ -112,8 +112,13 @@ class GigDao extends base_1.BaseDao {
         }
     }
     async getMyGigs(params) {
-        const aggPipe = { $match: { userId: params.userData._id } };
-        return this.paginate("gigs", aggPipe, params.limit, params.pageNo);
+        try {
+            const aggPipe = [{ $match: { userId: params.userData._id } }];
+            return this.paginate("gigs", aggPipe, params.limit, params.pageNo);
+        }
+        catch (err) {
+            throw err;
+        }
     }
     async hireApplicants(params) {
         // Overdo the number of conditions

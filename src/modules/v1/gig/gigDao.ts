@@ -125,10 +125,13 @@ export class GigDao extends BaseDao {
     }
 
     async getMyGigs(params) {
-
-        const aggPipe: any = { $match: { userId: params.userData._id } };
+        try {
+        const aggPipe: any = [{ $match: { userId: params.userData._id } }];
 
         return this.paginate("gigs", aggPipe, params.limit, params.pageNo)
+        } catch (err) {
+            throw err;
+        }
     }
 
     async hireApplicants(params: GigRequest.HireApplicant) {
