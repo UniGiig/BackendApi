@@ -9,7 +9,7 @@ const appUtils = require("../../../utils/appUtils");
 const config = require("../../../config");
 class GigDao extends base_1.BaseDao {
     async addGig(params) {
-        return await this.save("gigs", Object.assign(Object.assign({}, params), { userData: undefined, userId: params.userData._id }));
+        return await this.save("gigs", Object.assign(Object.assign({}, params), { userId: params.userData._id }));
     }
     async cancelGig(params) {
         try {
@@ -18,6 +18,16 @@ class GigDao extends base_1.BaseDao {
             const update = {};
             update.status = config.CONSTANT.GIG_STATUS.CANCELLED;
             return await this.findOneAndUpdate("gigs", query, update, { new: true });
+        }
+        catch (err) {
+            throw err;
+        }
+    }
+    async updateGig(params) {
+        try {
+            const query = {};
+            query._id = params.Id;
+            return await this.findOneAndUpdate("gigs", query, params, { new: true });
         }
         catch (err) {
             throw err;
@@ -186,6 +196,7 @@ class GigDao extends base_1.BaseDao {
     async getMyGigs(params) {
         try {
             const aggPipe = [{ $match: { userId: new mongoose_1.default.Types.ObjectId(params.userData._id) } }];
+            aggPipe.push({ $sort: { createdAt: -1 } });
             return this.paginate("gigs", aggPipe, params.limit, params.pageNo);
         }
         catch (err) {

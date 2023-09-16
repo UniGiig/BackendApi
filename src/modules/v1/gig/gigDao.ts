@@ -11,7 +11,6 @@ export class GigDao extends BaseDao {
     async addGig(params: GigRequest.PostGig) {
         return await this.save("gigs", {
             ...params,
-            userData: undefined,
             userId: params.userData._id
         })
     }
@@ -25,6 +24,17 @@ export class GigDao extends BaseDao {
             update.status = config.CONSTANT.GIG_STATUS.CANCELLED;
 
             return await this.findOneAndUpdate("gigs", query, update, { new: true });
+        } catch (err) {
+            throw err
+        }
+    }
+
+    async updateGig(params) {
+        try {
+            const query: any = {};
+            query._id = params.Id;
+
+            return await this.findOneAndUpdate("gigs", query, params, { new: true });
         } catch (err) {
             throw err
         }
@@ -86,7 +96,7 @@ export class GigDao extends BaseDao {
             if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
                 match.endDateTime = { $lt: new Date(todaysDate) }
 
-                
+
             } else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.SCHEDULED) {
                 match.endDateTime = { $gte: new Date(todaysDate) }
             }
@@ -134,7 +144,7 @@ export class GigDao extends BaseDao {
 
             aggPipe.push({ $match: { userId: new mongoose.Types.ObjectId(params.userData._id) } });
 
-            aggPipe.push({ $project: { applyStatus: "$status", studentUserId: "$userId", gigId: 1 }});
+            aggPipe.push({ $project: { applyStatus: "$status", studentUserId: "$userId", gigId: 1 } });
 
             aggPipe.push({
                 $lookup: {
@@ -198,7 +208,7 @@ export class GigDao extends BaseDao {
                 }
             });
 
-            aggPipe.push({ $project: { gigs: 0 }});
+            aggPipe.push({ $project: { gigs: 0 } });
             return await this.paginate("studentGigs", aggPipe, params.limit, params.pageNo)
         } catch (err) {
             throw err;
@@ -207,9 +217,11 @@ export class GigDao extends BaseDao {
 
     async getMyGigs(params) {
         try {
-        const aggPipe: any = [{ $match: { userId: new mongoose.Types.ObjectId(params.userData._id) } }];
+            const aggPipe: any = [{ $match: { userId: new mongoose.Types.ObjectId(params.userData._id) } }];
 
-        return this.paginate("gigs", aggPipe, params.limit, params.pageNo)
+            aggPipe.push({ $sort: { createdAt: -1 } });
+
+            return this.paginate("gigs", aggPipe, params.limit, params.pageNo)
         } catch (err) {
             throw err;
         }

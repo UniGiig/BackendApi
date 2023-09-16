@@ -38,6 +38,32 @@ export class GigRoute extends BaseRoute {
                 }
             })
 
+        // Get the gig details    
+        this.router.get("/detail/:Id",
+            gigValidator.validateGetGig,
+            auth.UserAuth,
+            async (req, res) => {
+                try {
+                    const docs = await gigController.getGigDetail({ ...req.params, ...req.body});
+                    sendResp(res, docs)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
+        
+        // Update the gig details
+        this.router.put("/",
+            gigValidator.validateUpdateGig,
+            auth.UserAuth,
+            async (req, res) => {
+                try {
+                    const docs = await gigController.updateGig(req.body);
+                    sendResp(res, docs)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
+
         this.router.get("/scheduled",
             gigValidator.validateGetGig,
             auth.UserAuth,

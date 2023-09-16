@@ -15,6 +15,34 @@ export class GigController {
         }
     }
 
+    async getGigDetail(params) {
+        try {
+            const gigDetail = await gigDao.getGigById(params);
+            if (!gigDetail) {
+                return Promise.reject(MESSAGES.ERROR.INVAILID_GIG_ID);
+            }
+
+            return config.MESSAGES.SUCCESS.RESPONSE(gigDetail);
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
+    async updateGig(params) {
+        try {
+            const gigDetail = await gigDao.getGigById(params);
+            if (gigDetail?.userId !== params.userData._id) {
+                return Promise.reject(MESSAGES.ERROR.INVAILID_GIG_ID);
+            }
+
+            const gigUpdate = await gigDao.updateGig(params);
+
+            return config.MESSAGES.SUCCESS.RESPONSE(gigUpdate);
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
     async getScheduledGigs(params) {
         try {
             params.gigType = config.CONSTANT.GIG_LIST_TYPE.SCHEDULED;

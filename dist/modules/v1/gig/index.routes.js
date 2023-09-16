@@ -30,6 +30,26 @@ class GigRoute extends routes_1.BaseRoute {
                 (0, response_1.handleError)(res, error);
             }
         });
+        // Get the gig details    
+        this.router.get("/detail/:Id", gigValidator.validateGetGig, AuthToken_1.auth.UserAuth, async (req, res) => {
+            try {
+                const docs = await gigController_1.gigController.getGigDetail(Object.assign(Object.assign({}, req.params), req.body));
+                (0, response_1.sendResp)(res, docs);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
+        // Update the gig details
+        this.router.put("/", gigValidator.validateUpdateGig, AuthToken_1.auth.UserAuth, async (req, res) => {
+            try {
+                const docs = await gigController_1.gigController.updateGig(req.body);
+                (0, response_1.sendResp)(res, docs);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
         this.router.get("/scheduled", gigValidator.validateGetGig, AuthToken_1.auth.UserAuth, async (req, res) => {
             try {
                 const docs = await gigController_1.gigController.getScheduledGigs(Object.assign(Object.assign({}, req.query), req.body));
