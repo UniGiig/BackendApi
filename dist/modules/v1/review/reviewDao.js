@@ -12,7 +12,7 @@ class ReviewDao extends base_1.BaseDao {
             const aggPipe = [];
             const match = {};
             if (params.userId) {
-                match.userId = new mongoose_1.default.Types.ObjectId(params.userData._id);
+                match.userId = new mongoose_1.default.Types.ObjectId(params.userId);
             }
             if (params.gigId) {
                 match.gigId = new mongoose_1.default.Types.ObjectId(params.gigId);

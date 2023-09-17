@@ -17,7 +17,7 @@ export class ReviewDao extends BaseDao {
             const match: any = { };
             
             if (params.userId) {
-                match.userId = new mongoose.Types.ObjectId(params.userData._id);
+                match.userId = new mongoose.Types.ObjectId(params.userId);
             }
 
             if (params.gigId) {
