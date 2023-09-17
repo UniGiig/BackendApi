@@ -10,7 +10,7 @@ class ReviewDao extends base_1.BaseDao {
     async getGigsList(params) {
         try {
             const aggPipe = [];
-            const match = { clientId: new mongoose_1.default.Types.ObjectId(params.userData._id) };
+            const match = {};
             if (params.userId) {
                 match.userId = new mongoose_1.default.Types.ObjectId(params.userData._id);
             }

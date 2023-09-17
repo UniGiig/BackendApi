@@ -14,7 +14,7 @@ export class ReviewDao extends BaseDao {
         try {
             const aggPipe: any = [];
 
-            const match: any = { clientId: new mongoose.Types.ObjectId(params.userData._id) };
+            const match: any = { };
             
             if (params.userId) {
                 match.userId = new mongoose.Types.ObjectId(params.userData._id);
