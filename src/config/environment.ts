@@ -75,7 +75,7 @@ export const ENC = process.env["ENC"];
 export const BASE_URL = process.env["baseURL"];
 
 export const SERVER: Server = {
-    APP_NAME: "Uni Gig",
+    APP_NAME: process.env["APP_NAME"],
     APPLE_DATA: {
         APPLE_URL: "https://api.sandbox.push.apple.com",
         KEY_FILE: process.env["APPLE_FILE"],

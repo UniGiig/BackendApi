@@ -72,7 +72,7 @@ exports.SALT = process.env["SALT"];
 exports.ENC = process.env["ENC"];
 exports.BASE_URL = process.env["baseURL"];
 exports.SERVER = {
-    APP_NAME: "Uni Gig",
+    APP_NAME: process.env["APP_NAME"],
     APPLE_DATA: {
         APPLE_URL: "https://api.sandbox.push.apple.com",
         KEY_FILE: process.env["APPLE_FILE"],
