@@ -23,9 +23,9 @@ export interface IReview extends mongoose.Document {
 
 const reviewGigSchema = new Schema({
 	_id: { type: mongoose.Schema.Types.ObjectId, required: true, auto: true },
-	userId: { type: String, trim: true, index: true, default: "" },
-	clientId: { type: String, trim: true, index: true, default: "" },
-	gigId: { type: String, trim: true, index: true, default: "" },
+	userId: { type: mongoose.Schema.Types.ObjectId, trim: true, index: true, default: "" },
+	clientId: { type: mongoose.Schema.Types.ObjectId, trim: true, index: true, default: "" },
+	gigId: { type: mongoose.Schema.Types.ObjectId, trim: true, index: true, default: "" },
 
 	rating: { type: String, trim: true, default: "" },
 	review: { type: String, default: "" },
@@ -38,7 +38,7 @@ const reviewGigSchema = new Schema({
 			config.CONSTANT.STATUS.INACTIVE,
 			config.CONSTANT.STATUS.DELETED
 		],
-		default: config.CONSTANT.STATUS.PENDING
+		default: config.CONSTANT.STATUS.ACTIVE
 	}
 }, {
 	versionKey: false,

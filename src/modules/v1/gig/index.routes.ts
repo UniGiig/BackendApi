@@ -76,6 +76,18 @@ export class GigRoute extends BaseRoute {
                 }
             })
 
+        this.router.post("/re-schedule",
+            gigValidator.validateRescheduleGig,
+            auth.UserAuth,
+            async (req, res) => {
+                try {
+                    const docs = await gigController.rescheduleGig(req.body);
+                    sendResp(res, docs)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            });
+
         this.router.get("/requests",
             gigValidator.validateGetGig,
             auth.UserAuth,

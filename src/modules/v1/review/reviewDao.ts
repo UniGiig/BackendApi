@@ -14,9 +14,17 @@ export class ReviewDao extends BaseDao {
         try {
             const aggPipe: any = [];
 
-            aggPipe.push({ $match: {
-                userId: new mongoose.Types.ObjectId(params.userId)
-            }});
+            const match: any = { clientId: new mongoose.Types.ObjectId(params.userData._id) };
+            
+            if (params.userId) {
+                match.userId = new mongoose.Types.ObjectId(params.userData._id);
+            }
+
+            if (params.gigId) {
+                match.gigId = new mongoose.Types.ObjectId(params.gigId);
+            }
+
+            aggPipe.push({ $match: match });
 
             return await this.paginate("reviewGigs", aggPipe, params.limit, params.pageNo);
         } catch(error) {
@@ -79,7 +87,7 @@ export class ReviewDao extends BaseDao {
         const query = {
             clientId: params.userData._id,
             // If it's undefined, it won't go through in the request
-            userId: params.userId || undefined,
+            userId: params.studentId || undefined,
             gigId: params.gigId
         };
 

@@ -43,6 +43,21 @@ export class GigController {
         }
     }
 
+    async rescheduleGig(params) {
+        try {
+            const gigDetail = await gigDao.getGigById(params);
+            if (gigDetail?.userId.toString() !== params.userData._id) {
+                return Promise.reject(MESSAGES.ERROR.INVAILID_GIG_ID);
+            }
+
+            const gigUpdate = await gigDao.addGig(params);
+
+            return config.MESSAGES.SUCCESS.RESPONSE(gigUpdate);
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
     async getScheduledGigs(params) {
         try {
             params.gigType = config.CONSTANT.GIG_LIST_TYPE.SCHEDULED;

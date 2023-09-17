@@ -28,6 +28,7 @@ const gigSchema = new Schema({
     isShowMobileNo: { type: Boolean, required: true },
     isShowLocation: { type: Boolean, required: true },
     comment: { type: String, required: false, default: '' },
+    gigId: { type: mongoose.Schema.Types.ObjectId },
     dateTime: { type: Date, required: true },
     endDateTime: { type: Date, required: true },
     isDateTimeFlexible: { type: Boolean, required: true, default: true },

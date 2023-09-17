@@ -29,6 +29,30 @@ export const validatePostGigRequired = celebrate({
     }
 })
 
+export const validateRescheduleGig = celebrate({
+    body: {
+        gigId: Joi.string(),
+
+        title: Joi.string().required(),
+        description: Joi.string(),
+        category: Joi.string().required(),
+        
+        address: Joi.string().required(),
+        
+        price: Joi.number().required(),
+        isPriceNegotiable: Joi.boolean(),
+
+        isShowMobileNo: Joi.boolean().required(),
+        isShowLocation: Joi.boolean().required(),
+
+        comment: Joi.string(),
+
+        dateTime: Joi.string().required(),
+        endDateTime: Joi.string().required(),
+        isDateTimeFlexible: Joi.boolean().required(),
+    }
+})
+
 export const validateGetGig = celebrate({
     query: {
         id: Joi.string(),

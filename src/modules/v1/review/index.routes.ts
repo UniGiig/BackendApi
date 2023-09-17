@@ -32,7 +32,7 @@ export class ReviewRoute extends BaseRoute {
             userAccess.activeUserType(UserType.client),
             async (req, res) => {
                 try {
-                    const result = await reviewController.getAllReviews(req.query);
+                    const result = await reviewController.getAllReviews({ ...req.query, ...req.body });
                     return sendResp(res, result);
                 } catch (error) {
                     return handleError(res, error);
