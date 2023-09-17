@@ -23,7 +23,7 @@ class GigRoute extends routes_1.BaseRoute {
         // Get all the gigs - used on student home page
         this.router.get("/", gigValidator.validateGetGig, AuthToken_1.auth.UserAuth, async (req, res) => {
             try {
-                const docs = await gigController_1.gigController.getGigs(req.query);
+                const docs = await gigController_1.gigController.getGigs(Object.assign(Object.assign({}, req.query), req.body));
                 (0, response_1.sendResp)(res, docs);
             }
             catch (error) {

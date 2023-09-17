@@ -40,7 +40,9 @@ exports.CONSTANT = {
     },
     GIG_LIST_TYPE: {
         SCHEDULED: "scheduled",
-        PAST: "past"
+        PAST: "past",
+        REQUESTS: "requests",
+        APPLIED: "applied"
     },
     GIG_STATUS: {
         SCHEDULED: "scheduled",

@@ -65,7 +65,13 @@ class GigController {
     async getScheduledGigs(params) {
         try {
             params.gigType = config.CONSTANT.GIG_LIST_TYPE.SCHEDULED;
-            const gigs = await gigDao_1.gigDao.gigsList(params);
+            let gigs = [];
+            if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
+                gigs = await gigDao_1.gigDao.gigsList(params);
+            }
+            else {
+                gigs = await gigDao_1.gigDao.getStudentPastGigsList(params);
+            }
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         }
         catch (error) {
@@ -74,7 +80,14 @@ class GigController {
     }
     async getRequestsGigs(params) {
         try {
-            const gigs = await gigDao_1.gigDao.gigsList(params);
+            let gigs = [];
+            params.gigType = config.CONSTANT.GIG_LIST_TYPE.REQUESTS;
+            if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
+                gigs = await gigDao_1.gigDao.gigsList(params);
+            }
+            else {
+                gigs = await gigDao_1.gigDao.getStudentAppliedGigsList(params);
+            }
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         }
         catch (error) {

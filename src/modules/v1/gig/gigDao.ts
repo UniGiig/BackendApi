@@ -94,12 +94,18 @@ export class GigDao extends BaseDao {
                 }
             }
 
+            if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
+                match.userId = new mongoose.Types.ObjectId(params.userData._id);
+            } 
+            
             if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
                 match.endDateTime = { $lt: new Date(todaysDate) }
-
-
             } else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.SCHEDULED) {
-                match.endDateTime = { $gte: new Date(todaysDate) }
+                match.endDateTime = { $gte: new Date(todaysDate) };
+                match.status = { $eq: config.CONSTANT.GIG_STATUS.SCHEDULED }
+            } else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.REQUESTS) {
+                match.endDateTime = { $gte: new Date(todaysDate) };
+                match.appliedUsers = { $gt: 0 }
             }
 
             aggPipe.push({
@@ -179,6 +185,85 @@ export class GigDao extends BaseDao {
             } else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.SCHEDULED) {
                 match.endDateTime = { $gte: new Date(todaysDate) }
             }
+
+            aggPipe.push({
+                $match: match
+            });
+
+            aggPipe.push({
+                $lookup: {
+                    from: "users",
+                    let: { userId: "$userId" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$_id", "$$userId"] }]
+                                }
+                            }
+                        }
+                    ],
+                    as: "client"
+                }
+            });
+
+            aggPipe.push({
+                $unwind: {
+                    path: "$client",
+                    preserveNullAndEmptyArrays: true
+                }
+            });
+
+            aggPipe.push({ $project: { gigs: 0 } });
+            return await this.paginate("studentGigs", aggPipe, params.limit, params.pageNo)
+        } catch (err) {
+            throw err;
+        }
+    }
+
+    async getStudentAppliedGigsList(params) {
+        try {
+            const aggPipe: any = [];
+            const todaysDate = await appUtils.todaysDate();
+            const match: any = {};
+
+            aggPipe.push({ $match: { userId: new mongoose.Types.ObjectId(params.userData._id) }, status: config.CONSTANT.GIG_STATUS.APPLIED });
+
+            aggPipe.push({ $project: { applyStatus: "$status", studentUserId: "$userId", gigId: 1 } });
+
+            aggPipe.push({
+                $lookup: {
+                    from: "gigs",
+                    let: { gigId: "$gigId" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$_id", "$$gigId"] }]
+                                }
+                            }
+                        }
+                    ],
+                    as: "gigs"
+                }
+            });
+
+            aggPipe.push({
+                $unwind: {
+                    path: "$gigs",
+                    preserveNullAndEmptyArrays: true
+                }
+            })
+
+            aggPipe.push({ $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$gigs"] } } });
+
+            // if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
+            //     match.endDateTime = { $lt: new Date(todaysDate) }
+            // } else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.SCHEDULED) {
+            match.endDateTime = { $gte: new Date(todaysDate) }
+            //}
 
             aggPipe.push({
                 $match: match
