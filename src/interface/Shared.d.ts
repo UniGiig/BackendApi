@@ -21,6 +21,7 @@ declare interface TokenData {
 	_id: string;
 	accountLevel: UserType.client | UserType.student;
 	otp?: string;
+	userId?: string;
 	platform: "ios" | "android";
 }
 

@@ -1,7 +1,6 @@
 import { GigRequest } from "../../../interface/GigRequest";
 import { BaseDao } from "../base";
 import { MESSAGES } from "./gigConstant";
-import { GigStatus, IGig } from "./gigModel";
 import mongoose from "mongoose";
 import * as appUtils from "../../../utils/appUtils";
 import * as config from "../../../config";
@@ -230,26 +229,24 @@ export class GigDao extends BaseDao {
     async hireApplicants(params: GigRequest.HireApplicant) {
         // Overdo the number of conditions
         // We want to make sure that all of the conditions are right
-        const gig: IGig = await this.findOne('gigs', {
+        const gig: any = await this.findOne('gigs', {
             _id: params.gigId,
-            status: GigStatus.Pending
+            status: config.CONSTANT.GIG_STATUS.ACTIVE
         }, {}, {}, {})
 
         const studentGig = await this.findOne('studentGigs', {
             gigId: params.gigId,
             userId: params.applicantId,
-            status: GigStatus.Pending
+            status: config.CONSTANT.GIG_STATUS.APPLIED
         }, {}, {}, {})
 
         if (!gig || !studentGig) {
-            console.log(gig)
-            console.log(studentGig)
             return Promise.reject(MESSAGES.ERROR.INVALID_DATA)
         }
 
         // Set the status to scheduled
-        gig.status = GigStatus.Scheduled
-        studentGig.status = GigStatus.Scheduled
+        gig.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
+        studentGig.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
 
         await gig.save()
         await studentGig.save()

@@ -2,7 +2,6 @@ import { CONSTANT } from "../../../config";
 import { AuthParams, UserData } from "../../../interface";
 import { StudentGigRequest } from "../../../interface/StudentGigRequest";
 import { BaseDao } from "../base";
-import { GigStatus, IReview, IStudentGig, IUser } from "../models";
 import { MESSAGES } from "./studentGigConstant";
 
 export class StudentGigDao extends BaseDao {
@@ -132,7 +131,7 @@ export class StudentGigDao extends BaseDao {
     }
 
     async getMyStudentGigs(params: { pageNo?: any; userData: AuthParams }) {
-        const gigs: IStudentGig[] = await this.find('studentGigs', {
+        const gigs: any = await this.find('studentGigs', {
             userId: params.userData._id,
         }, {}, {}, {}, {
             pageNo: params.pageNo || 0,

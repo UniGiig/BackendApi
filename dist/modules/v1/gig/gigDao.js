@@ -3,7 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.gigDao = exports.GigDao = void 0;
 const base_1 = require("../base");
 const gigConstant_1 = require("./gigConstant");
-const gigModel_1 = require("./gigModel");
 const mongoose_1 = require("mongoose");
 const appUtils = require("../../../utils/appUtils");
 const config = require("../../../config");
@@ -208,21 +207,19 @@ class GigDao extends base_1.BaseDao {
         // We want to make sure that all of the conditions are right
         const gig = await this.findOne('gigs', {
             _id: params.gigId,
-            status: gigModel_1.GigStatus.Pending
+            status: config.CONSTANT.GIG_STATUS.ACTIVE
         }, {}, {}, {});
         const studentGig = await this.findOne('studentGigs', {
             gigId: params.gigId,
             userId: params.applicantId,
-            status: gigModel_1.GigStatus.Pending
+            status: config.CONSTANT.GIG_STATUS.APPLIED
         }, {}, {}, {});
         if (!gig || !studentGig) {
-            console.log(gig);
-            console.log(studentGig);
             return Promise.reject(gigConstant_1.MESSAGES.ERROR.INVALID_DATA);
         }
         // Set the status to scheduled
-        gig.status = gigModel_1.GigStatus.Scheduled;
-        studentGig.status = gigModel_1.GigStatus.Scheduled;
+        gig.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
+        studentGig.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
         await gig.save();
         await studentGig.save();
         /*

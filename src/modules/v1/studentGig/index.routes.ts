@@ -32,7 +32,7 @@ export class StudentGigRoute extends BaseRoute {
             async (req, res) => {
                 try {
                     const result = await studentGigController.getApplicants(req.query, req.body.userData)
-                    sendResp(res, result)
+                    return sendResp(res, result)
                 } catch (error) {
                     handleError(res, error)
                 }
@@ -47,7 +47,7 @@ export class StudentGigRoute extends BaseRoute {
             async (req, res) => {
                 try {
                     const result = await studentGigController.getApplicant(req.query, req.body.userData)
-                    sendResp(res, result)
+                    return sendResp(res, result)
                 } catch (error) {
                     handleError(res, error)
                 }
@@ -62,7 +62,7 @@ export class StudentGigRoute extends BaseRoute {
             async (req, res) => {
                 try {
                     const result = await studentGigController.applyToGig(req.body)
-                    sendResp(res, result)
+                    return sendResp(res, result)
                 } catch (error) {
                     handleError(res, error)
                 }
@@ -81,7 +81,7 @@ export class StudentGigRoute extends BaseRoute {
                         ...req.query
                     }
                     const result = await studentGigController.getMyGigs(params)
-                    sendResp(res, result)
+                    return sendResp(res, result)
                 } catch (error) {
                     handleError(res, error)
                 }
@@ -94,7 +94,7 @@ export class StudentGigRoute extends BaseRoute {
             async (req, res) => {
                 try {
                     const result = await studentGigController.getMyStudentGigs(req.body)
-                    sendResp(res, result)
+                    return sendResp(res, result)
                 } catch (error) {
                     handleError(res, error)
                 }
