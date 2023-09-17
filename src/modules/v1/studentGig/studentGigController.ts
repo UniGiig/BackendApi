@@ -2,6 +2,8 @@ import { studentGigDao } from "./studentGigDao";
 import { MESSAGES } from "./studentGigConstant";
 import { AuthParams, StudentGigRequest } from "../../../interface";
 import { gigDao } from "../gig";
+import { notificationDao } from "../notification";
+import * as config from "../../../config";
 export class SavedGigController {
     async getApplicants(params, userData: AuthParams) {
         try {
@@ -52,6 +54,28 @@ export class SavedGigController {
 
     async applyToGig(params: StudentGigRequest.ApplyGig) {
         try {
+
+            const gigDetails = await gigDao.getGigById({ Id: params.gigId });
+
+            if (!gigDetails) {
+                return Promise.reject(MESSAGES.ERROR.GIG_IS_NOT_EXIST);
+            }
+
+            const applicationDetails = await studentGigDao.findStudentGig(params);
+            if (applicationDetails) {
+                return Promise.reject(MESSAGES.ERROR.STUDENT_ALREADY_APPLIED)
+            }
+
+            notificationDao.addNotification({
+				receiverId: gigDetails.userId,
+				title: "New Gig Application",
+				message: `${params.userData.firstName} ${params.userData.lastName} has applied to you '${gigDetails.title}' gig`,
+				type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
+				userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
+				notificationType: config.CONSTANT.NOTIFICATIONS.GIG_APPLIED,
+				otherData: { ...params, ...gigDetails }
+			});
+
             await studentGigDao.applyToGig(params)
 
             return MESSAGES.SUCCESS.STUDENT_APPLIED

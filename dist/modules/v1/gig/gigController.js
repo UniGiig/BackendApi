@@ -4,6 +4,8 @@ exports.gigController = exports.GigController = void 0;
 const gigDao_1 = require("./gigDao");
 const gigConstant_1 = require("./gigConstant");
 const config = require("../../../config");
+const gigHistoryDao_1 = require("./../gigHistory/gigHistoryDao");
+const notification_1 = require("../notification");
 class GigController {
     async getGigs(params) {
         try {
@@ -32,6 +34,10 @@ class GigController {
             if ((gigDetail === null || gigDetail === void 0 ? void 0 : gigDetail.userId.toString()) !== params.userData._id) {
                 return Promise.reject(gigConstant_1.MESSAGES.ERROR.INVAILID_GIG_ID);
             }
+            const gigId = gigDetail._id;
+            delete gigDetail._id;
+            const updateGig = Object.assign(Object.assign(Object.assign({}, gigDetail), params), { gigId, action: config.CONSTANT.GIG_ACTIONS.UPDATE });
+            gigHistoryDao_1.gigHistoryDao.addGigHistory(updateGig);
             const gigUpdate = await gigDao_1.gigDao.updateGig(params);
             return config.MESSAGES.SUCCESS.RESPONSE(gigUpdate);
         }
@@ -41,10 +47,14 @@ class GigController {
     }
     async rescheduleGig(params) {
         try {
-            const gigDetail = await gigDao_1.gigDao.getGigById(params);
+            const gigDetail = await gigDao_1.gigDao.getGigById({ Id: params.gigId });
             if ((gigDetail === null || gigDetail === void 0 ? void 0 : gigDetail.userId.toString()) !== params.userData._id) {
                 return Promise.reject(gigConstant_1.MESSAGES.ERROR.INVAILID_GIG_ID);
             }
+            const gigId = gigDetail._id;
+            delete gigDetail._id;
+            const reschedule = Object.assign(Object.assign(Object.assign({}, gigDetail), params), { gigId, action: config.CONSTANT.GIG_ACTIONS.RESCHEDULE });
+            gigHistoryDao_1.gigHistoryDao.addGigHistory(reschedule);
             const gigUpdate = await gigDao_1.gigDao.addGig(params);
             return config.MESSAGES.SUCCESS.RESPONSE(gigUpdate);
         }
@@ -111,6 +121,15 @@ class GigController {
     }
     async postGig(params) {
         try {
+            notification_1.notificationDao.addNotification({
+                receiverId: params.userData._id,
+                title: "Gig Posted",
+                message: `Your gig '${params.title}' posted successfully`,
+                type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
+                userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
+                notificationType: config.CONSTANT.NOTIFICATIONS.GIG_CREATED,
+                otherData: params
+            });
             await gigDao_1.gigDao.addGig(params);
             return gigConstant_1.MESSAGES.SUCCESS.POST_GIG;
         }

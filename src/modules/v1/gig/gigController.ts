@@ -2,8 +2,8 @@ import { GigRequest } from "../../../interface/GigRequest";
 import { gigDao } from "./gigDao";
 import { MESSAGES } from "./gigConstant";
 import * as config from "../../../config";
-import { GigStatus } from "./gigModel";
-
+import { gigHistoryDao } from "./../gigHistory/gigHistoryDao";
+import { notificationDao } from "../notification";
 export class GigController {
 
     async getGigs(params) {
@@ -35,6 +35,13 @@ export class GigController {
                 return Promise.reject(MESSAGES.ERROR.INVAILID_GIG_ID);
             }
 
+            const gigId = gigDetail._id;
+
+            delete gigDetail._id;
+
+            const updateGig = { ...gigDetail, ...params, gigId, action: config.CONSTANT.GIG_ACTIONS.UPDATE };
+            gigHistoryDao.addGigHistory(updateGig);
+
             const gigUpdate = await gigDao.updateGig(params);
 
             return config.MESSAGES.SUCCESS.RESPONSE(gigUpdate);
@@ -45,10 +52,16 @@ export class GigController {
 
     async rescheduleGig(params) {
         try {
-            const gigDetail = await gigDao.getGigById(params);
+            const gigDetail = await gigDao.getGigById({ Id: params.gigId });
             if (gigDetail?.userId.toString() !== params.userData._id) {
                 return Promise.reject(MESSAGES.ERROR.INVAILID_GIG_ID);
             }
+            const gigId = gigDetail._id;
+
+            delete gigDetail._id;
+
+            const reschedule = { ...gigDetail, ...params, gigId, action: config.CONSTANT.GIG_ACTIONS.RESCHEDULE };
+            gigHistoryDao.addGigHistory(reschedule);
 
             const gigUpdate = await gigDao.addGig(params);
 
@@ -123,6 +136,17 @@ export class GigController {
 
     async postGig(params: GigRequest.PostGig) {
         try {
+
+            notificationDao.addNotification({
+				receiverId: params.userData._id,
+				title: "Gig Posted",
+				message: `Your gig '${params.title}' posted successfully`,
+				type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
+				userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
+				notificationType: config.CONSTANT.NOTIFICATIONS.GIG_CREATED,
+				otherData: params
+			});
+
             await gigDao.addGig(params)
             return MESSAGES.SUCCESS.POST_GIG
         } catch (error) {

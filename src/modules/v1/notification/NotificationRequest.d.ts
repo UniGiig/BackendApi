@@ -6,7 +6,7 @@ export declare namespace NotificationRequest {
 
 	export interface Add {
 		senderId?: string;
-		receiverId: string[];
+		receiverId: string;
 		title: string;
 		message: string;
 		type: string;

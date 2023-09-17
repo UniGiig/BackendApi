@@ -35,19 +35,25 @@ export class StudentGigDao extends BaseDao {
         return result
     }
 
+    async findStudentGig(params) {
+        try {
+            const query: any = {};
+            query.gigId = params.gigId;
+            query.userId = params.userData._id;
+
+            return await this.findOneLean('studentGigs', query, {}, {}, )
+
+        } catch (err) {
+            throw err;
+        }
+    }
     async applyToGig(params: StudentGigRequest.ApplyGig) {
         try {
             const data = {
                 gigId: params.gigId,
                 userId: params.userData
             }
-            const currentApplication = await this.findOne('studentGigs', {
-                gigId: params.gigId,
-                userId: params.userData,
-            }, {}, {}, {})
-            if (currentApplication) {
-                return Promise.reject(MESSAGES.ERROR.STUDENT_ALREADY_APPLIED)
-            }
+            
             await this.save('studentGigs', data)
             await this.findOneAndUpdate('users', { _id: params.userData._id }, {$inc: {'jobsApplied': 1}}, {})
             await this.findOneAndUpdate('gigs', { _id: params.gigId }, {$inc : {'appliedUsers' : 1}}, {})

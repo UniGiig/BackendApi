@@ -141,7 +141,14 @@ exports.CONSTANT = {
         REVIEW_GIGS: "reviewGigs",
         NOTIFICATION: "notifications"
     },
-    NOTIFICATIONS: {},
+    NOTIFICATIONS: {
+        GIG_CREATED: "gigCreated",
+        GIG_APPLIED: "gigApplied"
+    },
+    GIG_ACTIONS: {
+        UPDATE: "update",
+        RESCHEDULE: "reschedule"
+    },
     DEVICE_TYPE: {
         IOS: 1,
         ANDROID: 2,

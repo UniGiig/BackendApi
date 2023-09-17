@@ -59,7 +59,7 @@ class GigRoute extends routes_1.BaseRoute {
                 (0, response_1.handleError)(res, error);
             }
         });
-        this.router.post("/re-schedule", gigValidator.validateRescheduleGig, AuthToken_1.auth.UserAuth, async (req, res) => {
+        this.router.post("/reschedule", gigValidator.validateRescheduleGig, AuthToken_1.auth.UserAuth, async (req, res) => {
             try {
                 const docs = await gigController_1.gigController.rescheduleGig(req.body);
                 (0, response_1.sendResp)(res, docs);

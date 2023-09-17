@@ -8,6 +8,8 @@ import * as config from "../../../config";
 export class GigDao extends BaseDao {
 
     async addGig(params: GigRequest.PostGig) {
+        delete params._id;
+        
         return await this.save("gigs", {
             ...params,
             userId: params.userData._id

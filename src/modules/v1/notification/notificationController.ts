@@ -14,7 +14,7 @@ export class NotificationController {
 	async notificationList (params: ListingRequest, tokenData: TokenData) {
 		try {
 			const step1 = await notificationDao.notificationList(params, tokenData);
-			const notificationUnreadCount = await notificationDao.unreadUserNotificationCount(tokenData.userId);
+			const notificationUnreadCount = await notificationDao.unreadUserNotificationCount(tokenData._id);
 
 			return notificationConstant.MESSAGES.SUCCESS.NOTIFICATION_LIST({ "notificationList": step1, "notificationUnreadCount": notificationUnreadCount });
 		} catch (error) {
@@ -28,7 +28,7 @@ export class NotificationController {
 	async userReadNotification (params: NotificationRequest.ReadNotification, tokenData: TokenData) {
 		try {
 			await notificationDao.readUserNotification(params, tokenData);
-			const notificationUnreadCount = await notificationDao.unreadUserNotificationCount(tokenData.userId);
+			const notificationUnreadCount = await notificationDao.unreadUserNotificationCount(tokenData._id);
 
 			return config.MESSAGES.SUCCESS.DEFAULT({"notificationUnreadCount": notificationUnreadCount});
 		} catch (error) {
@@ -42,7 +42,7 @@ export class NotificationController {
 	async deleteUserNotification (params: NotificationRequest.ReadNotification, tokenData: TokenData) {
 		try {
 			await notificationDao.deleteUserNotification(params, tokenData);
-			const notificationUnreadCount = await notificationDao.unreadUserNotificationCount(tokenData.userId);
+			const notificationUnreadCount = await notificationDao.unreadUserNotificationCount(tokenData._id);
 
 			return notificationConstant.MESSAGES.SUCCESS.NOTIFICATION_DELETED({"notificationUnreadCount": notificationUnreadCount});
 		} catch (error) {
@@ -56,7 +56,7 @@ export class NotificationController {
 	async deleteUserNotifications (params: NotificationRequest.ReadNotification, tokenData: TokenData) {
 		try {
 			await notificationDao.deleteUserAllNotification(params, tokenData);
-			const notificationUnreadCount = await notificationDao.unreadUserNotificationCount(tokenData.userId);
+			const notificationUnreadCount = await notificationDao.unreadUserNotificationCount(tokenData._id);
 
 			return notificationConstant.MESSAGES.SUCCESS.NOTIFICATION_DELETED({"notificationUnreadCount": notificationUnreadCount});
 		} catch (error) {

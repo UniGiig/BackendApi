@@ -21,7 +21,7 @@ export const validatePostGigRequired = celebrate({
         isShowMobileNo: Joi.boolean().required(),
         isShowLocation: Joi.boolean().required(),
 
-        comment: Joi.string(),
+        comment: Joi.string().allow(""),
 
         dateTime: Joi.string().required(),
         endDateTime: Joi.string().required(),
@@ -45,7 +45,7 @@ export const validateRescheduleGig = celebrate({
         isShowMobileNo: Joi.boolean().required(),
         isShowLocation: Joi.boolean().required(),
 
-        comment: Joi.string(),
+        comment: Joi.string().allow(""),
 
         dateTime: Joi.string().required(),
         endDateTime: Joi.string().required(),

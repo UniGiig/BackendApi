@@ -83,4 +83,4 @@ gigHistorySchema.methods.toJSON = function () {
 	return object;
 };
 
-export let gigHistory: Model<IGigHistory> = mongoose.model<IGigHistory>(config.CONSTANT.DB_MODEL_REF.GIG_HISTORY, gigHistorySchema);
+export let gigHistories: Model<IGigHistory> = mongoose.model<IGigHistory>(config.CONSTANT.DB_MODEL_REF.GIG_HISTORY, gigHistorySchema);

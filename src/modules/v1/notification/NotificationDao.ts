@@ -26,7 +26,7 @@ export class NotificationDao extends BaseDao {
 	async notificationList(params: ListingRequest, tokenData: TokenData) {
 		let aggPipe = [];
 		let match = {};
-		match["receiverId"] = new mongoose.Types.ObjectId(tokenData.userId);
+		match["receiverId"] = new mongoose.Types.ObjectId(tokenData._id);
 		match["userType"] = config.CONSTANT.ACCOUNT_LEVEL.USER;
 		match["status"] = config.CONSTANT.STATUS.ACTIVE;
 		aggPipe.push({ $match: match });
@@ -91,7 +91,7 @@ export class NotificationDao extends BaseDao {
 	async deleteUserAllNotification(params: NotificationRequest.ReadNotification, tokenData: TokenData) {
 		const query: any = {};
 		const update: any = {};
-		query.receiverId = tokenData.userId;
+		query.receiverId = tokenData._id;
 		query.status = config.CONSTANT.STATUS.ACTIVE;
 
 		update.status = config.CONSTANT.STATUS.DELETED;
@@ -107,7 +107,7 @@ export class NotificationDao extends BaseDao {
 	async hawkerNotificationList(params: ListingRequest, tokenData: TokenData) {
 		let aggPipe = [];
 		let match = {};
-		match["receiverId"] = new mongoose.Types.ObjectId(tokenData.userId);
+		match["receiverId"] = new mongoose.Types.ObjectId(tokenData._id);
 		match["userType"] = config.CONSTANT.ACCOUNT_LEVEL.USER;
 		match["status"] = config.CONSTANT.STATUS.ACTIVE;
 		aggPipe.push({ $match: match });
@@ -160,7 +160,7 @@ export class NotificationDao extends BaseDao {
 	async deleteHawkerAllNotification(params: NotificationRequest.ReadNotification, tokenData: TokenData) {
 		const query: any = {};
 		const update: any = {};
-		query.receiverId = tokenData.userId;
+		query.receiverId = tokenData._id;
 		query.status = config.CONSTANT.STATUS.ACTIVE;
 
 		update.status = config.CONSTANT.STATUS.DELETED;

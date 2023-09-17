@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.gigHistory = void 0;
+exports.gigHistories = void 0;
 // import * as bcrypt from "bcrypt";
 const mongoose = require("mongoose");
 const appUtils = require("../../../utils/appUtils");
@@ -37,5 +37,5 @@ gigHistorySchema.methods.toJSON = function () {
     let object = appUtils.smallClean(this.toObject());
     return object;
 };
-exports.gigHistory = mongoose.model(config.CONSTANT.DB_MODEL_REF.GIG_HISTORY, gigHistorySchema);
+exports.gigHistories = mongoose.model(config.CONSTANT.DB_MODEL_REF.GIG_HISTORY, gigHistorySchema);
 //# sourceMappingURL=gigHistoryModel.js.map

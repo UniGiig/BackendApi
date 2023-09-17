@@ -140,7 +140,12 @@ export const CONSTANT = {
         NOTIFICATION: "notifications"
     },
     NOTIFICATIONS: {
-
+        GIG_CREATED: "gigCreated",
+        GIG_APPLIED: "gigApplied"
+    },
+    GIG_ACTIONS: {
+        UPDATE: "update",
+        RESCHEDULE: "reschedule"
     },
     DEVICE_TYPE: {
         IOS: 1,

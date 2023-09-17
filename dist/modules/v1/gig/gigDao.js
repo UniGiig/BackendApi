@@ -8,6 +8,7 @@ const appUtils = require("../../../utils/appUtils");
 const config = require("../../../config");
 class GigDao extends base_1.BaseDao {
     async addGig(params) {
+        delete params._id;
         return await this.save("gigs", Object.assign(Object.assign({}, params), { userId: params.userData._id }));
     }
     async cancelGig(params) {

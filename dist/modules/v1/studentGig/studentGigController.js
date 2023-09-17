@@ -4,6 +4,8 @@ exports.studentGigController = exports.SavedGigController = void 0;
 const studentGigDao_1 = require("./studentGigDao");
 const studentGigConstant_1 = require("./studentGigConstant");
 const gig_1 = require("../gig");
+const notification_1 = require("../notification");
+const config = require("../../../config");
 class SavedGigController {
     async getApplicants(params, userData) {
         try {
@@ -49,6 +51,23 @@ class SavedGigController {
     }
     async applyToGig(params) {
         try {
+            const gigDetails = await gig_1.gigDao.getGigById({ Id: params.gigId });
+            if (!gigDetails) {
+                return Promise.reject(studentGigConstant_1.MESSAGES.ERROR.GIG_IS_NOT_EXIST);
+            }
+            const applicationDetails = await studentGigDao_1.studentGigDao.findStudentGig(params);
+            if (applicationDetails) {
+                return Promise.reject(studentGigConstant_1.MESSAGES.ERROR.STUDENT_ALREADY_APPLIED);
+            }
+            notification_1.notificationDao.addNotification({
+                receiverId: gigDetails.userId,
+                title: "New Gig Application",
+                message: `${params.userData.firstName} ${params.userData.lastName} has applied to you '${gigDetails.title}' gig`,
+                type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
+                userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
+                notificationType: config.CONSTANT.NOTIFICATIONS.GIG_APPLIED,
+                otherData: Object.assign(Object.assign({}, params), gigDetails)
+            });
             await studentGigDao_1.studentGigDao.applyToGig(params);
             return studentGigConstant_1.MESSAGES.SUCCESS.STUDENT_APPLIED;
         }

@@ -8,9 +8,8 @@ import * as config from "../../../config";
 export class GigHistoryDao extends BaseDao {
 
     async addGigHistory(params: GigRequest.PostGig) {
-        return await this.save("gigs", {
+        return await this.save("gigHistories", {
             ...params,
-            userData: undefined,
             userId: params.userData._id
         })
     }
