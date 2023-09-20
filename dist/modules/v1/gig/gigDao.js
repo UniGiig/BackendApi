@@ -123,6 +123,11 @@ class GigDao extends base_1.BaseDao {
                     preserveNullAndEmptyArrays: true
                 }
             });
+            aggPipe.push({
+                $sort: {
+                    createdAt: -1
+                }
+            });
             return await this.paginate("gigs", aggPipe, params.limit, params.pageNo);
         }
         catch (err) {
@@ -194,6 +199,11 @@ class GigDao extends base_1.BaseDao {
                     preserveNullAndEmptyArrays: true
                 }
             });
+            aggPipe.push({
+                $sort: {
+                    createdAt: -1
+                }
+            });
             aggPipe.push({ $project: { gigs: 0 } });
             return await this.paginate("studentGigs", aggPipe, params.limit, params.pageNo);
         }
@@ -263,6 +273,11 @@ class GigDao extends base_1.BaseDao {
                 $unwind: {
                     path: "$client",
                     preserveNullAndEmptyArrays: true
+                }
+            });
+            aggPipe.push({
+                $sort: {
+                    createdAt: -1
                 }
             });
             aggPipe.push({ $project: { gigs: 0 } });

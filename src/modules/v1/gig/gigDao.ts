@@ -135,7 +135,13 @@ export class GigDao extends BaseDao {
                     path: "$client",
                     preserveNullAndEmptyArrays: true
                 }
-            })
+            });
+
+            aggPipe.push({
+                $sort: {
+                    createdAt: -1
+                }
+            });
 
             return await this.paginate("gigs", aggPipe, params.limit, params.pageNo)
         } catch (err) {
@@ -215,6 +221,12 @@ export class GigDao extends BaseDao {
                 }
             });
 
+            aggPipe.push({
+                $sort: {
+                    createdAt: -1
+                }
+            });
+
             aggPipe.push({ $project: { gigs: 0 } });
             return await this.paginate("studentGigs", aggPipe, params.limit, params.pageNo)
         } catch (err) {
@@ -291,6 +303,12 @@ export class GigDao extends BaseDao {
                 $unwind: {
                     path: "$client",
                     preserveNullAndEmptyArrays: true
+                }
+            });
+
+            aggPipe.push({
+                $sort: {
+                    createdAt: -1
                 }
             });
 
