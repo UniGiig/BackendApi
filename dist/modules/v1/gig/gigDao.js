@@ -98,7 +98,7 @@ class GigDao extends base_1.BaseDao {
                 match.endDateTime = { $lt: new Date(todaysDate) };
             }
             else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.SCHEDULED) {
-                match.endDateTime = { $gte: new Date(todaysDate) };
+                // match.endDateTime = { $gte: new Date(todaysDate) };
                 match.status = { $eq: config.CONSTANT.GIG_STATUS.SCHEDULED };
             }
             else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.REQUESTS) {
