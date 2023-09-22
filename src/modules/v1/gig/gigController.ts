@@ -197,7 +197,17 @@ export class GigController {
 
     async hireApplicant(params: GigRequest.HireApplicant) {
         try {
-            await gigDao.hireApplicants(params)
+
+            const gigDetails = await gigDao.getGigById({ Id: params.gigId}, true);
+            const studentGig = await gigDao.getStudentAppliedGig(params);
+
+            if (!gigDetails || !studentGig) {
+                return Promise.reject(MESSAGES.ERROR.INVALID_DATA)
+            }
+
+            await gigDao.updateScheduledGig(params);
+            await gigDao.updateAppliedStudent(params);
+            
             return MESSAGES.SUCCESS.HIRED
         } catch (error) {
             return Promise.reject(error)

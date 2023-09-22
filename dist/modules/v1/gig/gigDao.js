@@ -2,7 +2,6 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.gigDao = exports.GigDao = void 0;
 const base_1 = require("../base");
-const gigConstant_1 = require("./gigConstant");
 const mongoose_1 = require("mongoose");
 const appUtils = require("../../../utils/appUtils");
 const config = require("../../../config");
@@ -33,11 +32,16 @@ class GigDao extends base_1.BaseDao {
             throw err;
         }
     }
-    async getGigById(params) {
+    async getGigById(params, isActive = false) {
         try {
             const query = {};
             query._id = params.Id;
-            query.status = { $ne: config.CONSTANT.GIG_STATUS.DELETED };
+            if (isActive) {
+                query.status = { $eq: config.CONSTANT.GIG_STATUS.ACTIVE };
+            }
+            else {
+                query.status = { $ne: config.CONSTANT.GIG_STATUS.DELETED };
+            }
             return await this.findOneLean("gigs", query, {}, {});
         }
         catch (err) {
@@ -208,9 +212,13 @@ class GigDao extends base_1.BaseDao {
                 }
             });
             if (params.search) {
-                aggPipe.push({ $match: { "$or": [
+                aggPipe.push({
+                    $match: {
+                        "$or": [
                             { "title": { "$regex": params.search, "$options": "-i" } }
-                        ] } });
+                        ]
+                    }
+                });
             }
             aggPipe.push({
                 $sort: {
@@ -289,9 +297,13 @@ class GigDao extends base_1.BaseDao {
                 }
             });
             if (params.search) {
-                aggPipe.push({ $match: { "$or": [
+                aggPipe.push({
+                    $match: {
+                        "$or": [
                             { "title": { "$regex": params.search, "$options": "-i" } }
-                        ] } });
+                        ]
+                    }
+                });
             }
             aggPipe.push({
                 $sort: {
@@ -309,9 +321,13 @@ class GigDao extends base_1.BaseDao {
         try {
             const aggPipe = [{ $match: { userId: new mongoose_1.default.Types.ObjectId(params.userData._id) } }];
             if (params.search) {
-                aggPipe.push({ $match: { "$or": [
+                aggPipe.push({
+                    $match: {
+                        "$or": [
                             { "title": { "$regex": params.search, "$options": "-i" } }
-                        ] } });
+                        ]
+                    }
+                });
             }
             aggPipe.push({ $sort: { createdAt: -1 } });
             return this.paginate("gigs", aggPipe, params.limit, params.pageNo);
@@ -320,38 +336,65 @@ class GigDao extends base_1.BaseDao {
             throw err;
         }
     }
-    async hireApplicants(params) {
-        // Overdo the number of conditions
-        // We want to make sure that all of the conditions are right
-        const gig = await this.findOne('gigs', {
-            _id: params.gigId,
-            status: config.CONSTANT.GIG_STATUS.ACTIVE
-        }, {}, {}, {});
-        const studentGig = await this.findOne('studentGigs', {
-            gigId: params.gigId,
-            userId: params.applicantId,
-            status: config.CONSTANT.GIG_STATUS.SCHEDULED
-        }, {}, {}, {});
-        if (!gig || !studentGig) {
-            return Promise.reject(gigConstant_1.MESSAGES.ERROR.INVALID_DATA);
+    // async hireApplicants(params: GigRequest.HireApplicant) {
+    //     // Overdo the number of conditions
+    //     // We want to make sure that all of the conditions are right
+    //     // const gig: any = await this.findOne('gigs', {
+    //     //     _id: params.gigId,
+    //     //     status: config.CONSTANT.GIG_STATUS.ACTIVE
+    //     // }, {}, {}, {})
+    //     // const studentGig = await this.findOne('studentGigs', {
+    //     //     gigId: params.gigId,
+    //     //     userId: params.applicantId,
+    //     //     status: config.CONSTANT.GIG_STATUS.APPLIED
+    //     // }, {}, {}, {})
+    //     // if (!gig || !studentGig) {
+    //     //     return Promise.reject(MESSAGES.ERROR.INVALID_DATA)
+    //     // }
+    //     // Set the status to scheduled
+    //     // gig.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
+    //     // studentGig.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
+    //     // await gig.save();
+    //     // await studentGig.save();
+    // }
+    async updateScheduledGig(params) {
+        try {
+            const query = {};
+            query._id = params.gigId;
+            query.status = config.CONSTANT.GIG_STATUS.APPLIED;
+            const update = {};
+            update.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
+            return await this.findOneAndUpdate('gigs', query, update, { new: true });
         }
-        // Set the status to scheduled
-        gig.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
-        studentGig.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
-        await gig.save();
-        await studentGig.save();
-        /*
-        await this.updateMany('studentGigs', {
-            gigId: params.gigId,
-            studentId: {
-                $ne: params.applicantId
-            },
-            // This ensures that the documents were created and modified correctly
-            // If I don't do this, it will delete any arguments that may have been incorrectly made.
-            status: GigStatus.Pending
-        }, {
-            status: GigStatus.Past
-        }, {})*/
+        catch (err) {
+            return Promise.reject(err);
+        }
+    }
+    async updateAppliedStudent(params) {
+        try {
+            const query = {};
+            query.gigId = params.gigId;
+            query.status = config.CONSTANT.GIG_STATUS.APPLIED;
+            query.userId = params.applicantId;
+            const update = {};
+            update.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
+            return await this.findOneAndUpdate('studentGigs', query, update, { new: true });
+        }
+        catch (err) {
+            return Promise.reject(err);
+        }
+    }
+    async getStudentAppliedGig(params) {
+        try {
+            const query = {};
+            query._id = params.gigId;
+            query.status = config.CONSTANT.GIG_STATUS.APPLIED;
+            query.userId = params.applicantId;
+            return await this.findOneLean('studentGigs', query, {}, {});
+        }
+        catch (err) {
+            return Promise.reject(err);
+        }
     }
 }
 exports.GigDao = GigDao;

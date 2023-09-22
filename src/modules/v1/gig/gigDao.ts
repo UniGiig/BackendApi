@@ -9,7 +9,7 @@ export class GigDao extends BaseDao {
 
     async addGig(params: GigRequest.PostGig) {
         delete params._id;
-        
+
         return await this.save("gigs", {
             ...params,
             userId: params.userData._id
@@ -41,11 +41,15 @@ export class GigDao extends BaseDao {
         }
     }
 
-    async getGigById(params) {
+    async getGigById(params, isActive=false) {
         try {
             const query: any = {};
             query._id = params.Id;
-            query.status = { $ne: config.CONSTANT.GIG_STATUS.DELETED };
+            if (isActive) {
+                query.status = { $eq: config.CONSTANT.GIG_STATUS.ACTIVE };
+            } else {
+                query.status = { $ne: config.CONSTANT.GIG_STATUS.DELETED };
+            }
 
             return await this.findOneLean("gigs", query, {}, {});
         } catch (err) {
@@ -103,7 +107,7 @@ export class GigDao extends BaseDao {
             if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
                 match.userId = new mongoose.Types.ObjectId(params.userData._id);
             }
-            
+
             if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
                 match.endDateTime = { $lt: new Date(todaysDate) }
             } else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.SCHEDULED) {
@@ -230,9 +234,13 @@ export class GigDao extends BaseDao {
             });
 
             if (params.search) {
-                aggPipe.push({ $match: { "$or": [
-                    { "title": { "$regex": params.search, "$options": "-i" } }
-                ] }})
+                aggPipe.push({
+                    $match: {
+                        "$or": [
+                            { "title": { "$regex": params.search, "$options": "-i" } }
+                        ]
+                    }
+                })
             }
 
             aggPipe.push({
@@ -321,9 +329,13 @@ export class GigDao extends BaseDao {
             });
 
             if (params.search) {
-                aggPipe.push({ $match: { "$or": [
-                    { "title": { "$regex": params.search, "$options": "-i" } }
-                ] }})
+                aggPipe.push({
+                    $match: {
+                        "$or": [
+                            { "title": { "$regex": params.search, "$options": "-i" } }
+                        ]
+                    }
+                })
             }
 
             aggPipe.push({
@@ -344,9 +356,13 @@ export class GigDao extends BaseDao {
             const aggPipe: any = [{ $match: { userId: new mongoose.Types.ObjectId(params.userData._id) } }];
 
             if (params.search) {
-                aggPipe.push({ $match: { "$or": [
-                    { "title": { "$regex": params.search, "$options": "-i" } }
-                ] }})
+                aggPipe.push({
+                    $match: {
+                        "$or": [
+                            { "title": { "$regex": params.search, "$options": "-i" } }
+                        ]
+                    }
+                })
             }
 
             aggPipe.push({ $sort: { createdAt: -1 } });
@@ -357,43 +373,80 @@ export class GigDao extends BaseDao {
         }
     }
 
-    async hireApplicants(params: GigRequest.HireApplicant) {
-        // Overdo the number of conditions
-        // We want to make sure that all of the conditions are right
-        const gig: any = await this.findOne('gigs', {
-            _id: params.gigId,
-            status: config.CONSTANT.GIG_STATUS.ACTIVE
-        }, {}, {}, {})
+    // async hireApplicants(params: GigRequest.HireApplicant) {
+    //     // Overdo the number of conditions
+    //     // We want to make sure that all of the conditions are right
+    //     // const gig: any = await this.findOne('gigs', {
+    //     //     _id: params.gigId,
+    //     //     status: config.CONSTANT.GIG_STATUS.ACTIVE
+    //     // }, {}, {}, {})
 
-        const studentGig = await this.findOne('studentGigs', {
-            gigId: params.gigId,
-            userId: params.applicantId,
-            status: config.CONSTANT.GIG_STATUS.SCHEDULED
-        }, {}, {}, {})
+    //     // const studentGig = await this.findOne('studentGigs', {
+    //     //     gigId: params.gigId,
+    //     //     userId: params.applicantId,
+    //     //     status: config.CONSTANT.GIG_STATUS.APPLIED
+    //     // }, {}, {}, {})
 
-        if (!gig || !studentGig) {
-            return Promise.reject(MESSAGES.ERROR.INVALID_DATA)
+    //     // if (!gig || !studentGig) {
+    //     //     return Promise.reject(MESSAGES.ERROR.INVALID_DATA)
+    //     // }
+
+    //     // Set the status to scheduled
+    //     // gig.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
+    //     // studentGig.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
+
+    //     // await gig.save();
+    //     // await studentGig.save();
+    // }
+
+
+    async updateScheduledGig(params) {
+        try {
+
+            const query: any = {};
+            query._id = params.gigId;
+            query.status = config.CONSTANT.GIG_STATUS.APPLIED;
+
+            const update: any = {};
+            update.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
+
+            return await this.findOneAndUpdate('gigs', query, update, { new: true });
+        } catch (err) {
+            return Promise.reject(err);
         }
+    }
 
-        // Set the status to scheduled
-        gig.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
-        studentGig.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
+    async updateAppliedStudent(params) {
+        try {
 
-        await gig.save()
-        await studentGig.save()
+            const query: any = {};
+            query.gigId = params.gigId;
+            query.status = config.CONSTANT.GIG_STATUS.APPLIED;
+            query.userId = params.applicantId;
 
-        /*
-        await this.updateMany('studentGigs', {
-            gigId: params.gigId,
-            studentId: {
-                $ne: params.applicantId
-            },
-            // This ensures that the documents were created and modified correctly
-            // If I don't do this, it will delete any arguments that may have been incorrectly made.
-            status: GigStatus.Pending
-        }, {
-            status: GigStatus.Past
-        }, {})*/
+            const update: any = {};
+            update.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
+
+            return await this.findOneAndUpdate('studentGigs', query, update, { new: true });
+        } catch (err) {
+            return Promise.reject(err);
+        }
+    }
+
+
+
+    async getStudentAppliedGig(params) {
+        try {
+
+            const query: any = {};
+            query._id = params.gigId;
+            query.status = config.CONSTANT.GIG_STATUS.APPLIED;
+            query.userId = params.applicantId;
+
+            return await this.findOneLean('studentGigs', query, {}, {});
+        } catch (err) {
+            return Promise.reject(err);
+        }
     }
 }
 
