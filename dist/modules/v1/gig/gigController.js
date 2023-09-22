@@ -177,8 +177,14 @@ class GigController {
         try {
             const gigDetails = await gigDao_1.gigDao.getGigById({ Id: params.gigId }, true);
             const studentGig = await gigDao_1.gigDao.getStudentAppliedGig(params);
-            if (!gigDetails || !studentGig) {
-                return Promise.reject(gigConstant_1.MESSAGES.ERROR.INVALID_DATA);
+            if (!gigDetails) {
+                return Promise.reject(gigConstant_1.MESSAGES.ERROR.INVAILID_GIG_ID);
+            }
+            if ((studentGig === null || studentGig === void 0 ? void 0 : studentGig.status) == config.CONSTANT.GIG_STATUS.SCHEDULED) {
+                return Promise.reject(gigConstant_1.MESSAGES.ERROR.GIG_ALREADY_SCHEDULED);
+            }
+            if (!studentGig) {
+                return Promise.reject(gigConstant_1.MESSAGES.ERROR.GIG_NOT_APPLIED);
             }
             await gigDao_1.gigDao.updateScheduledGig(params);
             await gigDao_1.gigDao.updateAppliedStudent(params);

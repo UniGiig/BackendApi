@@ -201,13 +201,22 @@ export class GigController {
             const gigDetails = await gigDao.getGigById({ Id: params.gigId}, true);
             const studentGig = await gigDao.getStudentAppliedGig(params);
 
-            if (!gigDetails || !studentGig) {
-                return Promise.reject(MESSAGES.ERROR.INVALID_DATA)
+
+            if (!gigDetails) {
+                return Promise.reject(MESSAGES.ERROR.INVAILID_GIG_ID);
+            }
+
+            if (studentGig?.status == config.CONSTANT.GIG_STATUS.SCHEDULED) {
+                return Promise.reject(MESSAGES.ERROR.GIG_ALREADY_SCHEDULED);
+            }
+
+            if (!studentGig) {
+                return Promise.reject(MESSAGES.ERROR.GIG_NOT_APPLIED);
             }
 
             await gigDao.updateScheduledGig(params);
             await gigDao.updateAppliedStudent(params);
-            
+
             return MESSAGES.SUCCESS.HIRED
         } catch (error) {
             return Promise.reject(error)

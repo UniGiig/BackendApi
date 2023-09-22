@@ -361,7 +361,7 @@ class GigDao extends base_1.BaseDao {
         try {
             const query = {};
             query._id = params.gigId;
-            query.status = config.CONSTANT.GIG_STATUS.APPLIED;
+            query.status = config.CONSTANT.GIG_STATUS.ACTIVE;
             const update = {};
             update.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
             return await this.findOneAndUpdate('gigs', query, update, { new: true });
@@ -388,7 +388,6 @@ class GigDao extends base_1.BaseDao {
         try {
             const query = {};
             query.gigId = params.gigId;
-            query.status = config.CONSTANT.GIG_STATUS.APPLIED;
             query.userId = params.applicantId;
             return await this.findOneLean('studentGigs', query, {}, {});
         }
