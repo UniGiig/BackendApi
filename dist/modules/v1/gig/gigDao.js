@@ -387,7 +387,7 @@ class GigDao extends base_1.BaseDao {
     async getStudentAppliedGig(params) {
         try {
             const query = {};
-            query._id = params.gigId;
+            query.gigId = params.gigId;
             query.status = config.CONSTANT.GIG_STATUS.APPLIED;
             query.userId = params.applicantId;
             return await this.findOneLean('studentGigs', query, {}, {});

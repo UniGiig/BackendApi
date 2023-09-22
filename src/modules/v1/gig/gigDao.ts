@@ -439,7 +439,7 @@ export class GigDao extends BaseDao {
         try {
 
             const query: any = {};
-            query._id = params.gigId;
+            query.gigId = params.gigId;
             query.status = config.CONSTANT.GIG_STATUS.APPLIED;
             query.userId = params.applicantId;
 
