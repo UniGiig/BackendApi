@@ -62,7 +62,16 @@ class SavedGigController {
             notification_1.notificationDao.addNotification({
                 receiverId: gigDetails.userId,
                 title: "New Gig Application",
-                message: `${params.userData.firstName} ${params.userData.lastName} has applied to you '${gigDetails.title}' gig`,
+                message: `${params.userData.firstName} ${params.userData.lastName} has applied to your '${gigDetails.title}' gig`,
+                type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
+                userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
+                notificationType: config.CONSTANT.NOTIFICATIONS.GIG_APPLIED,
+                otherData: Object.assign(Object.assign({}, params), gigDetails)
+            });
+            notification_1.notificationDao.addNotification({
+                receiverId: params.userData._id,
+                title: "New Gig Application",
+                message: `You have successfully applied to the gig '${gigDetails.title}'`,
                 type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                 userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                 notificationType: config.CONSTANT.NOTIFICATIONS.GIG_APPLIED,

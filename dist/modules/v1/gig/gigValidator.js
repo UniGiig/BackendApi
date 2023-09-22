@@ -4,6 +4,7 @@ exports.validateHireApplicant = exports.validateCancelGig = exports.validateUpda
 const celebrate_1 = require("celebrate");
 exports.validatePaginationInput = (0, celebrate_1.celebrate)({
     query: {
+        search: celebrate_1.Joi.string(),
         pageNo: celebrate_1.Joi.number().min(1),
         limit: celebrate_1.Joi.number().min(1)
     }
@@ -44,6 +45,7 @@ exports.validateRescheduleGig = (0, celebrate_1.celebrate)({
 exports.validateGetGig = (0, celebrate_1.celebrate)({
     query: {
         id: celebrate_1.Joi.string(),
+        search: celebrate_1.Joi.string(),
         limit: celebrate_1.Joi.number().optional(),
         pageNo: celebrate_1.Joi.number().optional()
     }

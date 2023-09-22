@@ -64,18 +64,6 @@ export class GigRoute extends BaseRoute {
                 }
             })
 
-        this.router.get("/scheduled",
-            gigValidator.validateGetGig,
-            auth.UserAuth,
-            async (req, res) => {
-                try {
-                    const docs = await gigController.getScheduledGigs({ ...req.query, ...req.body })
-                    sendResp(res, docs)
-                } catch (error) {
-                    handleError(res, error)
-                }
-            })
-
         this.router.post("/reschedule",
             gigValidator.validateRescheduleGig,
             auth.UserAuth,
@@ -87,6 +75,18 @@ export class GigRoute extends BaseRoute {
                     handleError(res, error)
                 }
             });
+
+        this.router.get("/scheduled",
+            gigValidator.validateGetGig,
+            auth.UserAuth,
+            async (req, res) => {
+                try {
+                    const docs = await gigController.getScheduledGigs({ ...req.query, ...req.body })
+                    sendResp(res, docs)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
 
         this.router.get("/requests",
             gigValidator.validateGetGig,

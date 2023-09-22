@@ -6,6 +6,7 @@ const gigConstant_1 = require("./gigConstant");
 const config = require("../../../config");
 const gigHistoryDao_1 = require("./../gigHistory/gigHistoryDao");
 const notification_1 = require("../notification");
+const user_1 = require("../user");
 class GigController {
     async getGigs(params) {
         try {
@@ -143,8 +144,30 @@ class GigController {
                 notificationType: config.CONSTANT.NOTIFICATIONS.GIG_CREATED,
                 otherData: params
             });
+            // Send async push notification to all the users
+            this.sendGigPostNotificationToAllUser(params);
             await gigDao_1.gigDao.addGig(params);
             return gigConstant_1.MESSAGES.SUCCESS.POST_GIG;
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
+    async sendGigPostNotificationToAllUser(params) {
+        try {
+            const users = await user_1.userDao.getAllActiveStudent(params);
+            users.forEach(element => {
+                notification_1.notificationDao.addNotification({
+                    receiverId: element._id,
+                    title: "Gig Posted",
+                    message: `${params.userData.firstName} ${params.userData.lastName} has just posted a new gig '${params.title}'`,
+                    type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
+                    userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
+                    notificationType: config.CONSTANT.NOTIFICATIONS.GIG_CREATED,
+                    otherData: params
+                });
+            });
+            return;
         }
         catch (error) {
             return Promise.reject(error);

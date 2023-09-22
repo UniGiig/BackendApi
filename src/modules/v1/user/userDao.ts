@@ -1360,6 +1360,23 @@ export class UserDao extends BaseDao {
 		}
 	}
 
+	async getAllActiveStudent(params) {
+		try {
+			const aggPipe = [];
+
+			const match: any = {};
+			match.userType = { $eq: config.CONSTANT.USER_TYPES.student };
+			match.status = config.CONSTANT.STATUS.ACTIVE;
+
+			aggPipe.push({ $match: match });
+
+			return await this.aggregate("users", aggPipe, {});
+
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+
 }
 
 export const userDao = new UserDao();

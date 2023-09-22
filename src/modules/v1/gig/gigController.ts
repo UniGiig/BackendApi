@@ -4,6 +4,7 @@ import { MESSAGES } from "./gigConstant";
 import * as config from "../../../config";
 import { gigHistoryDao } from "./../gigHistory/gigHistoryDao";
 import { notificationDao } from "../notification";
+import { userDao } from "../user";
 export class GigController {
 
     async getGigs(params) {
@@ -161,8 +162,34 @@ export class GigController {
 				otherData: params
 			});
 
+            // Send async push notification to all the users
+            this.sendGigPostNotificationToAllUser(params);
+
             await gigDao.addGig(params)
             return MESSAGES.SUCCESS.POST_GIG
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
+    async sendGigPostNotificationToAllUser(params) {
+        try {
+
+            const users = await userDao.getAllActiveStudent(params);
+
+            users.forEach(element => {
+                notificationDao.addNotification({
+                    receiverId: element._id,
+                    title: "Gig Posted",
+                    message: `${params.userData.firstName} ${params.userData.lastName} has just posted a new gig '${params.title}'`,
+                    type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
+                    userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
+                    notificationType: config.CONSTANT.NOTIFICATIONS.GIG_CREATED,
+                    otherData: params
+                });
+            });
+            
+            return 
         } catch (error) {
             return Promise.reject(error)
         }

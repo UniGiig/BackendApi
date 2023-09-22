@@ -82,6 +82,11 @@ class GigDao extends base_1.BaseDao {
                     _id: new mongoose_1.default.Types.ObjectId(params.id)
                 };
             }
+            if (params.search) {
+                match["$or"] = [
+                    { "title": { "$regex": params.search, "$options": "-i" } }
+                ];
+            }
             if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
                 match.userId = new mongoose_1.default.Types.ObjectId(params.userData._id);
             }
@@ -94,7 +99,7 @@ class GigDao extends base_1.BaseDao {
             }
             else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.REQUESTS) {
                 match.endDateTime = { $gte: new Date(todaysDate) };
-                match.appliedUsers = { $gt: 0 };
+                //match.appliedUsers = { $gt: 0 }
             }
             aggPipe.push({
                 $match: match
@@ -199,6 +204,11 @@ class GigDao extends base_1.BaseDao {
                     preserveNullAndEmptyArrays: true
                 }
             });
+            if (params.search) {
+                aggPipe.push({ $match: { "$or": [
+                            { "title": { "$regex": params.search, "$options": "-i" } }
+                        ] } });
+            }
             aggPipe.push({
                 $sort: {
                     createdAt: -1
@@ -275,6 +285,11 @@ class GigDao extends base_1.BaseDao {
                     preserveNullAndEmptyArrays: true
                 }
             });
+            if (params.search) {
+                aggPipe.push({ $match: { "$or": [
+                            { "title": { "$regex": params.search, "$options": "-i" } }
+                        ] } });
+            }
             aggPipe.push({
                 $sort: {
                     createdAt: -1
@@ -290,6 +305,11 @@ class GigDao extends base_1.BaseDao {
     async getMyGigs(params) {
         try {
             const aggPipe = [{ $match: { userId: new mongoose_1.default.Types.ObjectId(params.userData._id) } }];
+            if (params.search) {
+                aggPipe.push({ $match: { "$or": [
+                            { "title": { "$regex": params.search, "$options": "-i" } }
+                        ] } });
+            }
             aggPipe.push({ $sort: { createdAt: -1 } });
             return this.paginate("gigs", aggPipe, params.limit, params.pageNo);
         }
@@ -307,7 +327,7 @@ class GigDao extends base_1.BaseDao {
         const studentGig = await this.findOne('studentGigs', {
             gigId: params.gigId,
             userId: params.applicantId,
-            status: config.CONSTANT.GIG_STATUS.APPLIED
+            status: config.CONSTANT.GIG_STATUS.SCHEDULED
         }, {}, {}, {});
         if (!gig || !studentGig) {
             return Promise.reject(gigConstant_1.MESSAGES.ERROR.INVALID_DATA);

@@ -1205,6 +1205,19 @@ async changePassword(params: ChangeForgotPasswordRequest | ChangePasswordRequest
             return Promise.reject(error);
         }
     }
+    async getAllActiveStudent(params) {
+        try {
+            const aggPipe = [];
+            const match = {};
+            match.userType = { $eq: config.CONSTANT.USER_TYPES.student };
+            match.status = config.CONSTANT.STATUS.ACTIVE;
+            aggPipe.push({ $match: match });
+            return await this.aggregate("users", aggPipe, {});
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
 }
 exports.UserDao = UserDao;
 exports.userDao = new UserDao();

@@ -2,6 +2,7 @@ import { Joi, celebrate } from "celebrate";
 
 export const validatePaginationInput = celebrate({
     query: {
+        search: Joi.string(),
         pageNo: Joi.number().min(1),
         limit: Joi.number().min(1)
     }
@@ -56,6 +57,7 @@ export const validateRescheduleGig = celebrate({
 export const validateGetGig = celebrate({
     query: {
         id: Joi.string(),
+        search: Joi.string(),
         limit: Joi.number().optional(),
         pageNo: Joi.number().optional()
     }
