@@ -102,7 +102,7 @@ export class GigDao extends BaseDao {
 
             if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
                 match.userId = new mongoose.Types.ObjectId(params.userData._id);
-            } 
+            }
             
             if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
                 match.endDateTime = { $lt: new Date(todaysDate) }
@@ -112,6 +112,8 @@ export class GigDao extends BaseDao {
             } else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.REQUESTS) {
                 match.endDateTime = { $gte: new Date(todaysDate) };
                 //match.appliedUsers = { $gt: 0 }
+            } else if (!params.gigType && params.userData.userType === config.CONSTANT.USER_TYPES.student) {
+                match.endDateTime = { $gte: new Date(todaysDate) };
             }
 
             aggPipe.push({

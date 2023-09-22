@@ -101,6 +101,9 @@ class GigDao extends base_1.BaseDao {
                 match.endDateTime = { $gte: new Date(todaysDate) };
                 //match.appliedUsers = { $gt: 0 }
             }
+            else if (!params.gigType && params.userData.userType === config.CONSTANT.USER_TYPES.student) {
+                match.endDateTime = { $gte: new Date(todaysDate) };
+            }
             aggPipe.push({
                 $match: match
             });
