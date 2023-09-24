@@ -115,8 +115,9 @@ export class GigDao extends BaseDao {
                 match.status = { $eq: config.CONSTANT.GIG_STATUS.SCHEDULED }
             } else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.REQUESTS) {
                 match.endDateTime = { $gte: new Date(todaysDate) };
+                match.status = { $ne: config.CONSTANT.GIG_STATUS.SCHEDULED }
                 //match.appliedUsers = { $gt: 0 }
-            } else if (!params.gigType && params.userData.userType === config.CONSTANT.USER_TYPES.student) {
+            }  else if (!params.gigType && params.userData.userType === config.CONSTANT.USER_TYPES.student) {
                 match.endDateTime = { $gte: new Date(todaysDate) };
             }
 

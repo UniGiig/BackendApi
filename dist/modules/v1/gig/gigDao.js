@@ -103,6 +103,7 @@ class GigDao extends base_1.BaseDao {
             }
             else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.REQUESTS) {
                 match.endDateTime = { $gte: new Date(todaysDate) };
+                match.status = { $ne: config.CONSTANT.GIG_STATUS.SCHEDULED };
                 //match.appliedUsers = { $gt: 0 }
             }
             else if (!params.gigType && params.userData.userType === config.CONSTANT.USER_TYPES.student) {
