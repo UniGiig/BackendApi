@@ -7,6 +7,8 @@ import * as config from "../../../config";
 
 export class GigDao extends BaseDao {
 
+    private projectUser = { firstName: 1, lastName: 1, email: 1, address: 1, mobileNo: 1, profilePicture: 1, aboutYourSelf: 1  };
+
     async addGig(params: GigRequest.PostGig) {
         delete params._id;
 
@@ -137,6 +139,9 @@ export class GigDao extends BaseDao {
                                         { "$eq": ["$_id", "$$userId"] }]
                                 }
                             }
+                        },
+                        {
+                            $project: this.projectUser
                         }
                     ],
                     as: "client"
@@ -150,6 +155,50 @@ export class GigDao extends BaseDao {
                 }
             });
 
+
+            aggPipe.push({
+                $lookup: {
+                    from: "studentgigs",
+                    let: { gigId: "$_id" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$gigId", "$$gigId"] }]
+                                }
+                            }
+                        },
+                        {
+                            $lookup: {
+                                from: "users",
+                                let: { userId: "$userId" },
+                                pipeline: [
+                                    {
+                                        "$match": {
+                                            "$expr": {
+                                                "$and": [
+                                                    { "$eq": ["$_id", "$$userId"] }]
+                                            }
+                                        }
+                                    }
+                                ],
+                                as: "user"
+                            }
+                        },
+                        {
+                            $unwind: {
+                                path: "$user",
+                                preserveNullAndEmptyArrays: true
+                            }
+                        },
+                        { $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$user"] } } },
+                        { $project: this.projectUser }
+                    ],
+                    as: "students"
+                }
+            });
+           
             aggPipe.push({
                 $sort: {
                     createdAt: -1
@@ -221,6 +270,9 @@ export class GigDao extends BaseDao {
                                         { "$eq": ["$_id", "$$userId"] }]
                                 }
                             }
+                        },
+                        {
+                            $project: this.projectUser
                         }
                     ],
                     as: "client"
@@ -243,6 +295,49 @@ export class GigDao extends BaseDao {
                     }
                 })
             }
+
+            aggPipe.push({
+                $lookup: {
+                    from: "studentgigs",
+                    let: { gigId: "$_id" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$gigId", "$$gigId"] }]
+                                }
+                            }
+                        },
+                        {
+                            $lookup: {
+                                from: "users",
+                                let: { userId: "$userId" },
+                                pipeline: [
+                                    {
+                                        "$match": {
+                                            "$expr": {
+                                                "$and": [
+                                                    { "$eq": ["$_id", "$$userId"] }]
+                                            }
+                                        }
+                                    }
+                                ],
+                                as: "user"
+                            }
+                        },
+                        {
+                            $unwind: {
+                                path: "$user",
+                                preserveNullAndEmptyArrays: true
+                            }
+                        },
+                        { $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$user"] } } },
+                        { $project: this.projectUser }
+                    ],
+                    as: "students"
+                }
+            });
 
             aggPipe.push({
                 $sort: {
@@ -316,6 +411,9 @@ export class GigDao extends BaseDao {
                                         { "$eq": ["$_id", "$$userId"] }]
                                 }
                             }
+                        },
+                        {
+                            $project: this.projectUser
                         }
                     ],
                     as: "client"
