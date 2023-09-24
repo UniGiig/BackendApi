@@ -450,7 +450,7 @@ const previousDate = async () => {
 };
 exports.previousDate = previousDate;
 const todaysDate = async () => {
-    return moment().endOf('day').toISOString();
+    return moment().subtract(1, "days").endOf('day').toISOString();
 };
 exports.todaysDate = todaysDate;
 const dateOfPreviousWeek = async () => {
