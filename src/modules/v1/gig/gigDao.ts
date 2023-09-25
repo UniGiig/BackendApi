@@ -198,6 +198,13 @@ export class GigDao extends BaseDao {
                     as: "students"
                 }
             });
+
+            aggPipe.push({
+                $unwind: {
+                    path: "$students",
+                    preserveNullAndEmptyArrays: true
+                }
+            });
            
             aggPipe.push({
                 $sort: {
@@ -336,6 +343,13 @@ export class GigDao extends BaseDao {
                         { $project: this.projectUser }
                     ],
                     as: "students"
+                }
+            });
+
+            aggPipe.push({
+                $unwind: {
+                    path: "$students",
+                    preserveNullAndEmptyArrays: true
                 }
             });
 

@@ -188,6 +188,12 @@ class GigDao extends base_1.BaseDao {
                 }
             });
             aggPipe.push({
+                $unwind: {
+                    path: "$students",
+                    preserveNullAndEmptyArrays: true
+                }
+            });
+            aggPipe.push({
                 $sort: {
                     createdAt: -1
                 }
@@ -317,6 +323,12 @@ class GigDao extends base_1.BaseDao {
                         { $project: this.projectUser }
                     ],
                     as: "students"
+                }
+            });
+            aggPipe.push({
+                $unwind: {
+                    path: "$students",
+                    preserveNullAndEmptyArrays: true
                 }
             });
             aggPipe.push({
