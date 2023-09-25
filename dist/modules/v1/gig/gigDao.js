@@ -92,7 +92,7 @@ class GigDao extends base_1.BaseDao {
             }
             if (params.search) {
                 match["$or"] = [
-                    { "title": { "$regex": params.search, "$options": "-i" } }
+                    { "title": { "$regex": params.search, "$options": "mi" } }
                 ];
             }
             if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
@@ -270,7 +270,7 @@ class GigDao extends base_1.BaseDao {
                 aggPipe.push({
                     $match: {
                         "$or": [
-                            { "title": { "$regex": params.search, "$options": "-i" } }
+                            { "title": { "$regex": params.search, "$options": "mi" } }
                         ]
                     }
                 });
@@ -398,7 +398,7 @@ class GigDao extends base_1.BaseDao {
                 aggPipe.push({
                     $match: {
                         "$or": [
-                            { "title": { "$regex": params.search, "$options": "-i" } }
+                            { "title": { "$regex": params.search, "$options": "mi" } }
                         ]
                     }
                 });
@@ -422,7 +422,7 @@ class GigDao extends base_1.BaseDao {
                 aggPipe.push({
                     $match: {
                         "$or": [
-                            { "title": { "$regex": params.search, "$options": "-i" } }
+                            { "title": { "$regex": params.search, "$options": "mi" } }
                         ]
                     }
                 });

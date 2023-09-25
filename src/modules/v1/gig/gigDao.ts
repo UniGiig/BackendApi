@@ -102,7 +102,7 @@ export class GigDao extends BaseDao {
 
             if (params.search) {
                 match["$or"] = [
-                    { "title": { "$regex": params.search, "$options": "-i" } }
+                    { "title": { "$regex": params.search, "$options": "mi" } }
                 ];
             }
 
@@ -290,7 +290,7 @@ export class GigDao extends BaseDao {
                 aggPipe.push({
                     $match: {
                         "$or": [
-                            { "title": { "$regex": params.search, "$options": "-i" } }
+                            { "title": { "$regex": params.search, "$options": "mi" } }
                         ]
                     }
                 })
@@ -427,7 +427,7 @@ export class GigDao extends BaseDao {
                 aggPipe.push({
                     $match: {
                         "$or": [
-                            { "title": { "$regex": params.search, "$options": "-i" } }
+                            { "title": { "$regex": params.search, "$options": "mi" } }
                         ]
                     }
                 })
@@ -455,7 +455,7 @@ export class GigDao extends BaseDao {
                 aggPipe.push({
                     $match: {
                         "$or": [
-                            { "title": { "$regex": params.search, "$options": "-i" } }
+                            { "title": { "$regex": params.search, "$options": "mi" } }
                         ]
                     }
                 })

@@ -582,8 +582,8 @@ export class UserDao extends BaseDao {
 		let match: any = {};
 		if (searchKey) {
 			match["$or"] = [
-				{ "name": { "$regex": searchKey, "$options": "-i" } },
-				{ "email": { "$regex": searchKey, "$options": "-i" } }
+				{ "name": { "$regex": searchKey, "$options": "mi" } },
+				{ "email": { "$regex": searchKey, "$options": "mi" } }
 			];
 		}
 		if (status) {
@@ -635,8 +635,8 @@ export class UserDao extends BaseDao {
 		let match: any = {};
 		if (searchKey) {
 			match["$or"] = [
-				{ "name": { "$regex": searchKey, "$options": "-i" } },
-				{ "email": { "$regex": searchKey, "$options": "-i" } }
+				{ "name": { "$regex": searchKey, "$options": "mi" } },
+				{ "email": { "$regex": searchKey, "$options": "mi" } }
 			];
 		}
 		if (status) {
@@ -1210,9 +1210,9 @@ export class UserDao extends BaseDao {
 			const match: any = {};
 			if (searchKey) {
 				match["$or"] = [
-					{ "name": { "$regex": searchKey, "$options": "-i" } },
-					{ "mobileNo": { "$regex": searchKey, "$options": "-i" } },
-					{ "sno": { "$regex": searchKey, "$options": "-i" } }
+					{ "name": { "$regex": searchKey, "$options": "mi" } },
+					{ "mobileNo": { "$regex": searchKey, "$options": "mi" } },
+					{ "sno": { "$regex": searchKey, "$options": "mi" } }
 				];
 			}
 

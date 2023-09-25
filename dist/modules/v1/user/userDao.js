@@ -671,8 +671,8 @@ async changePassword(params: ChangeForgotPasswordRequest | ChangePasswordRequest
         let match = {};
         if (searchKey) {
             match["$or"] = [
-                { "name": { "$regex": searchKey, "$options": "-i" } },
-                { "email": { "$regex": searchKey, "$options": "-i" } }
+                { "name": { "$regex": searchKey, "$options": "mi" } },
+                { "email": { "$regex": searchKey, "$options": "mi" } }
             ];
         }
         if (status) {
@@ -723,8 +723,8 @@ async changePassword(params: ChangeForgotPasswordRequest | ChangePasswordRequest
         let match = {};
         if (searchKey) {
             match["$or"] = [
-                { "name": { "$regex": searchKey, "$options": "-i" } },
-                { "email": { "$regex": searchKey, "$options": "-i" } }
+                { "name": { "$regex": searchKey, "$options": "mi" } },
+                { "email": { "$regex": searchKey, "$options": "mi" } }
             ];
         }
         if (status) {
@@ -1056,9 +1056,9 @@ async changePassword(params: ChangeForgotPasswordRequest | ChangePasswordRequest
             const match = {};
             if (searchKey) {
                 match["$or"] = [
-                    { "name": { "$regex": searchKey, "$options": "-i" } },
-                    { "mobileNo": { "$regex": searchKey, "$options": "-i" } },
-                    { "sno": { "$regex": searchKey, "$options": "-i" } }
+                    { "name": { "$regex": searchKey, "$options": "mi" } },
+                    { "mobileNo": { "$regex": searchKey, "$options": "mi" } },
+                    { "sno": { "$regex": searchKey, "$options": "mi" } }
                 ];
             }
             if (status) {
