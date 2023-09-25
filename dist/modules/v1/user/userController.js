@@ -146,6 +146,7 @@ class UserController {
     ;
     async finishClientSignup(params) {
         try {
+            params.isProfileCompleted = true;
             await userDao_1.userDao.updateUserDetails({
                 firstName: params.firstName,
                 lastName: params.lastName,
@@ -242,6 +243,7 @@ class UserController {
             if (!params.userData.isMobileVerified) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.MOBILE_NO_NOT_REGISTERED);
             }
+            params.isProfileCompleted = true;
             await userDao_1.userDao.updateUserDetails({
                 aboutYourSelf: params.about,
                 status: config.CONSTANT.STATUS.ACTIVE
@@ -268,6 +270,7 @@ class UserController {
             if (!params.userId) {
                 params.userId = params.userData._id;
             }
+            params.isProfileCompleted = true;
             const userDetails = await userDao_1.userDao.updateProfileDetails(params);
             const loginResponse = await appUtils.userLoginResponse(userDetails);
             return config.MESSAGES.SUCCESS.RESPONSE(loginResponse);

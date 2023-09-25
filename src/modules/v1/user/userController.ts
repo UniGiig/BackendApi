@@ -159,6 +159,9 @@ export class UserController {
 
     async finishClientSignup(params: UserRequest.FinishClientSignup) {
         try {
+
+            params.isProfileCompleted = true;
+            
             await userDao.updateUserDetails({
                 firstName: params.firstName,
                 lastName: params.lastName,
@@ -264,6 +267,9 @@ export class UserController {
             if (!params.userData.isMobileVerified) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.MOBILE_NO_NOT_REGISTERED)
             }
+
+            params.isProfileCompleted = true;
+
             await userDao.updateUserDetails({
                 aboutYourSelf: params.about,
                 status: config.CONSTANT.STATUS.ACTIVE
@@ -291,6 +297,8 @@ export class UserController {
                 params.userId = params.userData._id
             }
 
+            params.isProfileCompleted = true;
+
             const userDetails = await userDao.updateProfileDetails(params);
 
             const loginResponse = await appUtils.userLoginResponse(userDetails);
@@ -312,6 +320,7 @@ export class UserController {
 
     async saveProfilePic(params) {
         try {
+
             await userDao.updateUserDetails({
                 profilePicture: params.profilePicURL
             }, params.userData)

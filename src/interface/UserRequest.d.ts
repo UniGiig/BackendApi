@@ -4,6 +4,7 @@ export declare namespace UserRequest {
 
 	interface UserDetails extends UserData {
 		userId?: string;
+		isProfileCompleted?: boolean;
 	}
 
 	interface Signup extends Device {
@@ -35,7 +36,8 @@ export declare namespace UserRequest {
 		firstName: string,
 		lastName: string,
 		address: string,
-		pushNotificationKey?: string
+		pushNotificationKey?: string,
+		isProfileCompleted?: boolean
 	}
 
 	export interface StudentSignup {
@@ -76,7 +78,8 @@ export declare namespace UserRequest {
 	}
 
 	interface StudentSetupFinish extends UserData {
-		about: string
+		about: string,
+		isProfileCompleted: boolean
 	}
 
 	interface AddPushKey extends UserData {
