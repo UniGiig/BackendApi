@@ -336,7 +336,7 @@ class GigDao extends base_1.BaseDao {
             const aggPipe = [];
             const todaysDate = await appUtils.todaysDate();
             const match = {};
-            aggPipe.push({ $match: { userId: new mongoose_1.default.Types.ObjectId(params.userData._id) }, status: config.CONSTANT.GIG_STATUS.APPLIED });
+            aggPipe.push({ $match: { userId: new mongoose_1.default.Types.ObjectId(params.userData._id), status: config.CONSTANT.GIG_STATUS.APPLIED } });
             aggPipe.push({ $project: { applyStatus: "$status", studentUserId: "$userId", gigId: 1 } });
             aggPipe.push({
                 $lookup: {
@@ -363,11 +363,7 @@ class GigDao extends base_1.BaseDao {
                 }
             });
             aggPipe.push({ $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$gigs"] } } });
-            // if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
-            //     match.endDateTime = { $lt: new Date(todaysDate) }
-            // } else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.SCHEDULED) {
             match.endDateTime = { $gte: new Date(todaysDate) };
-            //}
             aggPipe.push({
                 $match: match
             });

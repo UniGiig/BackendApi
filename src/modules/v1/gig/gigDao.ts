@@ -358,7 +358,7 @@ export class GigDao extends BaseDao {
             const todaysDate = await appUtils.todaysDate();
             const match: any = {};
 
-            aggPipe.push({ $match: { userId: new mongoose.Types.ObjectId(params.userData._id) }, status: config.CONSTANT.GIG_STATUS.APPLIED });
+            aggPipe.push({ $match: { userId: new mongoose.Types.ObjectId(params.userData._id), status: config.CONSTANT.GIG_STATUS.APPLIED }});
 
             aggPipe.push({ $project: { applyStatus: "$status", studentUserId: "$userId", gigId: 1 } });
 
@@ -389,12 +389,8 @@ export class GigDao extends BaseDao {
 
             aggPipe.push({ $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$gigs"] } } });
 
-            // if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
-            //     match.endDateTime = { $lt: new Date(todaysDate) }
-            // } else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.SCHEDULED) {
             match.endDateTime = { $gte: new Date(todaysDate) }
-            //}
-
+            
             aggPipe.push({
                 $match: match
             });
@@ -444,6 +440,7 @@ export class GigDao extends BaseDao {
             });
 
             aggPipe.push({ $project: { gigs: 0 } });
+            
             return await this.paginate("studentGigs", aggPipe, params.limit, params.pageNo)
         } catch (err) {
             throw err;
