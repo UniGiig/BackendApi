@@ -127,7 +127,7 @@ export class GigController {
 
             const gitDetails = await gigDao.getGigById(params);
 
-            if (!gitDetails || gitDetails.userId.toString() != params.userData._id) {
+            if (!gitDetails) {
                 return MESSAGES.ERROR.INVAILID_GIG_ID;
             }
 

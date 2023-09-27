@@ -309,6 +309,15 @@ class UserController {
             return Promise.reject(error);
         }
     }
+    async closeAccount(params) {
+        try {
+            await userDao_1.userDao.updateUser({ status: config.CONSTANT.STATUS.DELETED }, params.userData);
+            return userConstant.MESSAGES.SUCCESS.ACCOUNT_CLOSED;
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
 }
 exports.UserController = UserController;
 exports.userController = new UserController();

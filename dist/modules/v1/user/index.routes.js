@@ -181,6 +181,15 @@ class UserRoute extends routes_1.BaseRoute {
                 (0, response_1.handleError)(res, error);
             }
         });
+        this.router.put("/account/close", AuthToken_1.auth.UserAuth, async (req, res) => {
+            try {
+                const result = await userController_1.userController.closeAccount(req.body);
+                (0, response_1.sendResp)(res, result);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
     }
 }
 exports.UserRoute = UserRoute;

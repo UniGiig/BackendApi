@@ -161,7 +161,7 @@ export class UserController {
         try {
 
             params.isProfileCompleted = true;
-            
+
             await userDao.updateUserDetails({
                 firstName: params.firstName,
                 lastName: params.lastName,
@@ -334,6 +334,16 @@ export class UserController {
         try {
             await userDao.updateUser({ isPushNotification: true, pushNotificationKey: params.key }, params.userData)
             return userConstant.MESSAGES.SUCCESS.UPDATED
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
+    async closeAccount(params) {
+        try {
+            await userDao.updateUser({ status: config.CONSTANT.STATUS.DELETED }, params.userData);
+
+            return userConstant.MESSAGES.SUCCESS.ACCOUNT_CLOSED;
         } catch (error) {
             return Promise.reject(error)
         }

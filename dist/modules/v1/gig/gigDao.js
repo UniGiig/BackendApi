@@ -99,6 +99,7 @@ class GigDao extends base_1.BaseDao {
                 match.userId = new mongoose_1.default.Types.ObjectId(params.userData._id);
             }
             if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
+                match.status = { $eq: config.CONSTANT.GIG_STATUS.SCHEDULED };
                 match.endDateTime = { $lt: new Date(todaysDate) };
             }
             else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.SCHEDULED) {
@@ -106,7 +107,7 @@ class GigDao extends base_1.BaseDao {
                 match.status = { $eq: config.CONSTANT.GIG_STATUS.SCHEDULED };
             }
             else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.REQUESTS) {
-                match.endDateTime = { $gte: new Date(todaysDate) };
+                // match.endDateTime = { $gte: new Date(todaysDate) };
                 match.status = { $ne: config.CONSTANT.GIG_STATUS.SCHEDULED };
                 //match.appliedUsers = { $gt: 0 }
             }

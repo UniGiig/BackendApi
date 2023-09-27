@@ -229,5 +229,16 @@ export class UserRoute extends BaseRoute {
                     handleError(res, error)
                 }
             })
+        
+        this.router.put("/account/close",
+            auth.UserAuth,
+            async (req, res) => {
+                try {
+                    const result = await userController.closeAccount(req.body)
+                    sendResp(res, result)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
     }
 }

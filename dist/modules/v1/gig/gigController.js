@@ -114,7 +114,7 @@ class GigController {
     async cancelGigs(params) {
         try {
             const gitDetails = await gigDao_1.gigDao.getGigById(params);
-            if (!gitDetails || gitDetails.userId.toString() != params.userData._id) {
+            if (!gitDetails) {
                 return gigConstant_1.MESSAGES.ERROR.INVAILID_GIG_ID;
             }
             const gigs = await gigDao_1.gigDao.cancelGig(params);
