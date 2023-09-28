@@ -37,6 +37,7 @@ exports.validateRescheduleGig = (0, celebrate_1.celebrate)({
         isShowMobileNo: celebrate_1.Joi.boolean().required(),
         isShowLocation: celebrate_1.Joi.boolean().required(),
         comment: celebrate_1.Joi.string().allow(""),
+        reason: celebrate_1.Joi.string().allow(""),
         dateTime: celebrate_1.Joi.string().required(),
         endDateTime: celebrate_1.Joi.string().required(),
         isDateTimeFlexible: celebrate_1.Joi.boolean().required(),

@@ -47,6 +47,8 @@ export const validateRescheduleGig = celebrate({
         isShowLocation: Joi.boolean().required(),
 
         comment: Joi.string().allow(""),
+        
+        reason: Joi.string().allow(""),
 
         dateTime: Joi.string().required(),
         endDateTime: Joi.string().required(),
