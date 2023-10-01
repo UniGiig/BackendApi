@@ -488,8 +488,58 @@ const financialYearWithCustomDate = (params) => {
 	return fiscalyear;
 };
 
+const createAndroidPushPayload = function (data) {
+	let set: any = {};
+	const fieldsToFill = ["type", "title", "body", "link", "image", "contentType", "requestId", "orderId", "category", "priority", "sound", "click_action"];
+
+	data.priority = data.priority ? data.priority : "high";
+	// data.image = data.image ? data.image : "https://s3.amazonaws.com/appinventiv-development/ustandby/15644684745409Ri3K.png";
+	data.contentType = data.image ? "image" : "text"; // video, audio, gif, text
+	data.category = "action";
+	// data.click_action = "FLUTTER_NOTIFICATION_CLICK";
+	set = this.setInsertObject(data, set, fieldsToFill);
+
+	delete data.body;
+	delete data.otherData;
+
+	return {
+		"data": data
+	};
+
+};
+
+const createIOSPushPayload = function (data) {
+	let set: any = {};
+	const fieldsToFill = ["type", "title", "otherData", "body", "link", "image", "contentType", "requestId", "orderId", "category", "mutableContent", "threadId", "priority", "sound"];
+
+	data.priority = data.priority ? data.priority : "high";
+	// data.image = data.image ? data.image : "https://s3.amazonaws.com/appinventiv-development/ustandby/15644684745409Ri3K.png";
+	data.contentType = data.image ? "image" : "text"; // video, audio, gif, text
+	data.category = "action"; // to show buttons
+	data.mutableContent = 1;
+	data.threadId = "RichPush";
+	set = this.setInsertObject(data, set, fieldsToFill);
+	if (set.otherData.otherData) {
+		delete set.otherData.otherData;
+	}
+
+	return {
+		"data": {
+			data: set
+		},
+		"notification": {
+			"title": data.title,
+			"body": data.body.message,
+			"sound": "default",
+			"priority": data.priority ? data.priority : "high"
+		}
+	};
+
+};
 
 export {
+	createAndroidPushPayload,
+	createIOSPushPayload,
 	getCurrentFinancialYear,
 	financialYearWithCustomDate,
 	formatedTimeDateWithZoneSync,

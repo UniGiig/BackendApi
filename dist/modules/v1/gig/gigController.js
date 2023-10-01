@@ -7,6 +7,7 @@ const config = require("../../../config");
 const gigHistoryDao_1 = require("./../gigHistory/gigHistoryDao");
 const notification_1 = require("../notification");
 const user_1 = require("../user");
+const push = require("../../../utils/notificationManager");
 class GigController {
     async getGigs(params) {
         try {
@@ -135,6 +136,7 @@ class GigController {
     }
     async postGig(params) {
         try {
+            params.userId = params.userData._id;
             notification_1.notificationDao.addNotification({
                 receiverId: params.userData._id,
                 title: "Gig Posted",
@@ -157,15 +159,20 @@ class GigController {
         try {
             const users = await user_1.userDao.getAllActiveStudent(params);
             users.forEach(element => {
-                notification_1.notificationDao.addNotification({
+                const notificationData = {
+                    userId: element._id,
                     receiverId: element._id,
+                    senderId: params.userId,
                     title: "Gig Posted",
                     message: `${params.userData.firstName} ${params.userData.lastName} has just posted a new gig '${params.title}'`,
                     type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                     userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                     notificationType: config.CONSTANT.NOTIFICATIONS.GIG_CREATED,
                     otherData: params
-                });
+                };
+                notification_1.notificationDao.addNotification(notificationData);
+                // This function is used to send push notification
+                push.sendUserRequestPush(notificationData);
             });
             return;
         }

@@ -150,8 +150,8 @@ export const CONSTANT = {
         RESCHEDULE: "reschedule"
     },
     DEVICE_TYPE: {
-        IOS: 1,
-        ANDROID: 2,
+        IOS: "ios",
+        ANDROID: "android",
         WEB: 3,
         All: 4
     },

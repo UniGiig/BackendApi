@@ -112,6 +112,7 @@ exports.SERVER = {
         PASSWORD: "",
         NAME: "",
     },
+    FCM_SERVER_KEY: process.env["FCM_SERVER_KEY"] || '',
     FIRESTORE: {
         PROJECT_ID: process.env["FIRESTORE_PROJECT_ID"],
         KEY_FILE_NAME: process.env["FIRESTORE_FILE_NAME"]

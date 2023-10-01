@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.currentDate = exports.toFixedAmount = exports.userLoginResponse = exports.generatePassword = exports.isTimeExpired = exports.generateRandomString = exports.timeConversion = exports.validateLatLong = exports.basicAuthFunction = exports.makeBaseAuth = exports.stringifyNumber = exports.deleteFiles = exports.getDynamicName = exports.excelFilter = exports.convertStringDateToTimestamp = exports.convertTimestampToLocalDate = exports.convertTimestampToUnixDate = exports.convertTimestampToDate = exports.captalizeFirstLetter = exports.convertMillisToEndOfTheDay = exports.clean = exports.smallClean = exports.isValidMobileNumber = exports.stringReplace = exports.stringToBoolean = exports.isValidEmail = exports.getRandomOtp = exports.tinyUrl = exports.decodeBase64 = exports.encodeToBase64 = exports.CryptDataMD5 = exports.convertRegExpToString = exports.convertStringToRegExp = exports.calculateAge = exports.convertISODateToTimestamp = exports.failActionFunction = exports.toObjectId = exports.verifyHash = exports.encryptHashPassword = exports.genRandomString = exports.buildToken = exports.unsetInsertObject = exports.setInsertObject = exports.verifyEmailFormat = exports.formatedTimeWithZoneSync = exports.formatedDateTimeWithZoneSync = exports.formatedDateWithZoneSync = exports.formatedTimeDateWithZoneSync = exports.financialYearWithCustomDate = exports.getCurrentFinancialYear = void 0;
-exports.todaysDate = exports.basePath = exports.formatDateForCSV = exports.dateOfBeforeOneWeek = exports.dateOfPreviousWeek = exports.previousDate = exports.nextDate = exports.currentTimeInMillisecond = exports.nowTimeInMillisecond = void 0;
+exports.userLoginResponse = exports.generatePassword = exports.isTimeExpired = exports.generateRandomString = exports.timeConversion = exports.validateLatLong = exports.basicAuthFunction = exports.makeBaseAuth = exports.stringifyNumber = exports.deleteFiles = exports.getDynamicName = exports.excelFilter = exports.convertStringDateToTimestamp = exports.convertTimestampToLocalDate = exports.convertTimestampToUnixDate = exports.convertTimestampToDate = exports.captalizeFirstLetter = exports.convertMillisToEndOfTheDay = exports.clean = exports.smallClean = exports.isValidMobileNumber = exports.stringReplace = exports.stringToBoolean = exports.isValidEmail = exports.getRandomOtp = exports.tinyUrl = exports.decodeBase64 = exports.encodeToBase64 = exports.CryptDataMD5 = exports.convertRegExpToString = exports.convertStringToRegExp = exports.calculateAge = exports.convertISODateToTimestamp = exports.failActionFunction = exports.toObjectId = exports.verifyHash = exports.encryptHashPassword = exports.genRandomString = exports.buildToken = exports.unsetInsertObject = exports.setInsertObject = exports.verifyEmailFormat = exports.formatedTimeWithZoneSync = exports.formatedDateTimeWithZoneSync = exports.formatedDateWithZoneSync = exports.formatedTimeDateWithZoneSync = exports.financialYearWithCustomDate = exports.getCurrentFinancialYear = exports.createIOSPushPayload = exports.createAndroidPushPayload = void 0;
+exports.todaysDate = exports.basePath = exports.formatDateForCSV = exports.dateOfBeforeOneWeek = exports.dateOfPreviousWeek = exports.previousDate = exports.nextDate = exports.currentTimeInMillisecond = exports.nowTimeInMillisecond = exports.currentDate = exports.toFixedAmount = void 0;
 const _ = require("lodash");
 // import * as atob from "atob";
 // import * as bcrypt from "bcrypt";
@@ -485,4 +485,46 @@ const financialYearWithCustomDate = (params) => {
     return fiscalyear;
 };
 exports.financialYearWithCustomDate = financialYearWithCustomDate;
+const createAndroidPushPayload = function (data) {
+    let set = {};
+    const fieldsToFill = ["type", "title", "body", "link", "image", "contentType", "requestId", "orderId", "category", "priority", "sound", "click_action"];
+    data.priority = data.priority ? data.priority : "high";
+    // data.image = data.image ? data.image : "https://s3.amazonaws.com/appinventiv-development/ustandby/15644684745409Ri3K.png";
+    data.contentType = data.image ? "image" : "text"; // video, audio, gif, text
+    data.category = "action";
+    // data.click_action = "FLUTTER_NOTIFICATION_CLICK";
+    set = this.setInsertObject(data, set, fieldsToFill);
+    delete data.body;
+    delete data.otherData;
+    return {
+        "data": data
+    };
+};
+exports.createAndroidPushPayload = createAndroidPushPayload;
+const createIOSPushPayload = function (data) {
+    let set = {};
+    const fieldsToFill = ["type", "title", "otherData", "body", "link", "image", "contentType", "requestId", "orderId", "category", "mutableContent", "threadId", "priority", "sound"];
+    data.priority = data.priority ? data.priority : "high";
+    // data.image = data.image ? data.image : "https://s3.amazonaws.com/appinventiv-development/ustandby/15644684745409Ri3K.png";
+    data.contentType = data.image ? "image" : "text"; // video, audio, gif, text
+    data.category = "action"; // to show buttons
+    data.mutableContent = 1;
+    data.threadId = "RichPush";
+    set = this.setInsertObject(data, set, fieldsToFill);
+    if (set.otherData.otherData) {
+        delete set.otherData.otherData;
+    }
+    return {
+        "data": {
+            data: set
+        },
+        "notification": {
+            "title": data.title,
+            "body": data.body.message,
+            "sound": "default",
+            "priority": data.priority ? data.priority : "high"
+        }
+    };
+};
+exports.createIOSPushPayload = createIOSPushPayload;
 //# sourceMappingURL=appUtils.js.map

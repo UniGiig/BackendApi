@@ -12,6 +12,7 @@ const SmsManager_1 = require("./../../../lib/SmsManager");
 const MailManager_1 = require("./../../../lib/MailManager");
 const appUtils = require("../../../utils/appUtils");
 const userConstant_1 = require("./userConstant");
+const loginHistory_1 = require("../loginHistory");
 class UserController {
     async studentSignup(params) {
         try {
@@ -44,6 +45,8 @@ class UserController {
                 },
                 salt: config.SERVER.JWT_CERT_KEY
             });
+            await loginHistory_1.loginHistoryDao.removeDeviceById({ "userId": user._id });
+            loginHistory_1.loginHistoryDao.createUserLoginHistory(params);
             return userConstant.MESSAGES.SUCCESS.SIGNUP({
                 token: jwt
             });
@@ -108,6 +111,8 @@ class UserController {
                 },
                 salt: config.SERVER.JWT_CERT_KEY
             });
+            await loginHistory_1.loginHistoryDao.removeDeviceById({ "userId": user._id });
+            loginHistory_1.loginHistoryDao.createUserLoginHistory(params);
             return userConstant.MESSAGES.SUCCESS.SIGNUP({
                 token: jwt
             });
@@ -180,6 +185,9 @@ class UserController {
                         platform: params.platform
                     }
                 });
+                params.userId = user._id;
+                await loginHistory_1.loginHistoryDao.removeDeviceById({ "userId": user._id });
+                loginHistory_1.loginHistoryDao.createUserLoginHistory(params);
                 return userConstant.MESSAGES.SUCCESS.LOGIN({
                     token,
                     status: user.status === config.CONSTANT.STATUS.ACTIVE
@@ -204,12 +212,15 @@ class UserController {
     }
     async studentSetup(params) {
         try {
-            if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-                //sendOTP(params.mobileNo, params.countryCode, params.userData.platform === 'android')
+            const otp = await appUtils.getRandomOtp();
+            if (config.SERVER.ENVIRONMENT !== "development") {
+                SmsManager_1.smsManager.sendOtpMessage(params.countryCode, params.mobileNo, otp);
             }
             await userDao_1.userDao.updateUserDetails({
                 firstName: params.firstName,
                 lastName: params.lastName,
+                otpCreated: new Date(),
+                otp: otp,
                 countryCode: params.countryCode,
                 mobileNo: params.mobileNo,
                 zipcode: params.zipcode
@@ -302,7 +313,8 @@ class UserController {
     }
     async addPushKey(params) {
         try {
-            await userDao_1.userDao.updateUser({ isPushNotification: true, pushNotificationKey: params.key }, params.userData);
+            await loginHistory_1.loginHistoryDao.updateDeviceToken({ userId: params.userData._id, deviceToken: params.pushKey });
+            await userDao_1.userDao.updateUser({ isPushNotification: true, pushNotificationKey: params.pushKey }, params.userData);
             return userConstant.MESSAGES.SUCCESS.UPDATED;
         }
         catch (error) {

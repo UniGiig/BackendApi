@@ -4,6 +4,7 @@ import { AuthParams, StudentGigRequest } from "../../../interface";
 import { gigDao } from "../gig";
 import { notificationDao } from "../notification";
 import * as config from "../../../config";
+import * as push from "../../../utils/notificationManager";
 export class SavedGigController {
     async getApplicants(params, userData: AuthParams) {
         try {
@@ -66,7 +67,10 @@ export class SavedGigController {
                 return Promise.reject(MESSAGES.ERROR.STUDENT_ALREADY_APPLIED)
             }
 
-            notificationDao.addNotification({
+            params.userId = params.userData._id;
+
+            const ownerNotification = {
+                senderId: params.userId,
 				receiverId: gigDetails.userId,
 				title: "New Gig Application",
 				message: `${params.userData.firstName} ${params.userData.lastName} has applied to your '${gigDetails.title}' gig`,
@@ -74,9 +78,14 @@ export class SavedGigController {
 				userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
 				notificationType: config.CONSTANT.NOTIFICATIONS.GIG_APPLIED,
 				otherData: { ...params, ...gigDetails }
-			});
+			};
 
-            notificationDao.addNotification({
+            // Notification to the owner of the Gig
+            notificationDao.addNotification(ownerNotification);
+            push.sendUserRequestPush(ownerNotification);
+
+            const userNotification = {
+                senderId: gigDetails.userId,
 				receiverId: params.userData._id,
 				title: "New Gig Application",
 				message: `You have successfully applied to the gig '${gigDetails.title}'`,
@@ -84,7 +93,11 @@ export class SavedGigController {
 				userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
 				notificationType: config.CONSTANT.NOTIFICATIONS.GIG_APPLIED,
 				otherData: { ...params, ...gigDetails }
-			});
+			};
+
+            // Notification to the user who is applying for Gig
+            notificationDao.addNotification(userNotification);
+            push.sendUserRequestPush(userNotification);
 
             await studentGigDao.applyToGig(params)
 

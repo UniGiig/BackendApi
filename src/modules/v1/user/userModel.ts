@@ -53,6 +53,8 @@ export interface IUser extends mongoose.Document {
 	jobsCompleted: mongoose.Schema.Types.ObjectId[]
 	jobsApplied: number,
 	isProfileCompleted: boolean,
+	otp?: string,
+	otpCreated?: Date,
 	status: string;
 }
 

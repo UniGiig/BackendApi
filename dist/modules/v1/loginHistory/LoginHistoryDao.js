@@ -65,7 +65,7 @@ class LoginHistoryDao extends BaseDao_1.BaseDao {
         let update = {};
         update["$set"] = {
             "deviceToken": params.deviceToken,
-            "deviceId": params.deviceId
+            //"deviceId": params.deviceId
         };
         return await this.updateOne("login_histories", query, update, {});
     }

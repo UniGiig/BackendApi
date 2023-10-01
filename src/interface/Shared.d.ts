@@ -2,7 +2,7 @@ import { IUser } from '../modules/v1/models';
 import { CONSTANT } from '../config'
 
 export declare interface Device extends UserId {
-    platform?: number;
+	platform?: 'ios' | 'android'
     deviceId?: string;
     deviceToken?: string;
     refreshToken?: string;

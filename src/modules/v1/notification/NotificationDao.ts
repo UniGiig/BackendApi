@@ -6,12 +6,14 @@ import * as mongoose from "mongoose";
 
 import {ListingRequest, TokenData } from "../../../interface";
 import { NotificationRequest } from "./NotificationRequest";
+
 export class NotificationDao extends BaseDao {
 
 	/**
 	 * @function addNotification
 	 */
-	async addNotification(params: NotificationRequest.Add) {
+	async addNotification(params: NotificationRequest.Add, isPush?: true, isInApp?: true) {
+
 		params.created = Date.now();
 		if (params.senderId === "") {
 			delete params.senderId;

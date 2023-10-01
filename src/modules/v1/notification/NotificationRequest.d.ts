@@ -5,14 +5,15 @@ export declare namespace NotificationRequest {
 	}
 
 	export interface Add {
+		userId?: string;
 		senderId?: string;
-		receiverId: string;
-		title: string;
-		message: string;
-		type: string;
-		notificationType: string;
-		userType: string;
-		otherData: any;
+		receiverId?: any;
+		title?: string;
+		message?: string;
+		type?: string;
+		notificationType?: string;
+		userType?: string;
+		otherData?: any;
 		created?: number;
 	}
 

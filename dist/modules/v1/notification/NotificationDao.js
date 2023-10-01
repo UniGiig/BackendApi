@@ -8,7 +8,7 @@ class NotificationDao extends BaseDao_1.BaseDao {
     /**
      * @function addNotification
      */
-    async addNotification(params) {
+    async addNotification(params, isPush, isInApp) {
         params.created = Date.now();
         if (params.senderId === "") {
             delete params.senderId;

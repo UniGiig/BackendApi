@@ -5,6 +5,7 @@ import * as config from "../../../config";
 import { gigHistoryDao } from "./../gigHistory/gigHistoryDao";
 import { notificationDao } from "../notification";
 import { userDao } from "../user";
+import * as push from "../../../utils/notificationManager";
 export class GigController {
 
     async getGigs(params) {
@@ -151,6 +152,7 @@ export class GigController {
 
     async postGig(params: GigRequest.PostGig) {
         try {
+            params.userId = params.userData._id;
 
             notificationDao.addNotification({
 				receiverId: params.userData._id,
@@ -178,15 +180,22 @@ export class GigController {
             const users = await userDao.getAllActiveStudent(params);
 
             users.forEach(element => {
-                notificationDao.addNotification({
+
+                const notificationData = {
+                    userId: element._id,
                     receiverId: element._id,
+                    senderId: params.userId,
                     title: "Gig Posted",
                     message: `${params.userData.firstName} ${params.userData.lastName} has just posted a new gig '${params.title}'`,
                     type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                     userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                     notificationType: config.CONSTANT.NOTIFICATIONS.GIG_CREATED,
                     otherData: params
-                });
+                };
+                notificationDao.addNotification(notificationData);
+
+                // This function is used to send push notification
+                push.sendUserRequestPush(notificationData);
             });
             
             return 

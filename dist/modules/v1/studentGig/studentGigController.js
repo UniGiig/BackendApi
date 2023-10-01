@@ -6,6 +6,7 @@ const studentGigConstant_1 = require("./studentGigConstant");
 const gig_1 = require("../gig");
 const notification_1 = require("../notification");
 const config = require("../../../config");
+const push = require("../../../utils/notificationManager");
 class SavedGigController {
     async getApplicants(params, userData) {
         try {
@@ -59,7 +60,9 @@ class SavedGigController {
             if (applicationDetails) {
                 return Promise.reject(studentGigConstant_1.MESSAGES.ERROR.STUDENT_ALREADY_APPLIED);
             }
-            notification_1.notificationDao.addNotification({
+            params.userId = params.userData._id;
+            const ownerNotification = {
+                senderId: params.userId,
                 receiverId: gigDetails.userId,
                 title: "New Gig Application",
                 message: `${params.userData.firstName} ${params.userData.lastName} has applied to your '${gigDetails.title}' gig`,
@@ -67,8 +70,12 @@ class SavedGigController {
                 userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                 notificationType: config.CONSTANT.NOTIFICATIONS.GIG_APPLIED,
                 otherData: Object.assign(Object.assign({}, params), gigDetails)
-            });
-            notification_1.notificationDao.addNotification({
+            };
+            // Notification to the owner of the Gig
+            notification_1.notificationDao.addNotification(ownerNotification);
+            push.sendUserRequestPush(ownerNotification);
+            const userNotification = {
+                senderId: gigDetails.userId,
                 receiverId: params.userData._id,
                 title: "New Gig Application",
                 message: `You have successfully applied to the gig '${gigDetails.title}'`,
@@ -76,7 +83,10 @@ class SavedGigController {
                 userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                 notificationType: config.CONSTANT.NOTIFICATIONS.GIG_APPLIED,
                 otherData: Object.assign(Object.assign({}, params), gigDetails)
-            });
+            };
+            // Notification to the user who is applying for Gig
+            notification_1.notificationDao.addNotification(userNotification);
+            push.sendUserRequestPush(userNotification);
             await studentGigDao_1.studentGigDao.applyToGig(params);
             return studentGigConstant_1.MESSAGES.SUCCESS.STUDENT_APPLIED;
         }

@@ -16,7 +16,7 @@ export declare namespace GigRequest {
         isShowLocation: boolean;
 
         comment?: string;
-
+        userId?: string;
         dateTime: Date
         endDateTime: Date
         isDateTimeFlexible: boolean
