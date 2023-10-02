@@ -59,7 +59,7 @@ export class LoginHistoryDao extends BaseDao {
 	 */
 	async findDeviceById(params: Device) {
 		let query: any = {};
-		query.deviceId = params.deviceId;
+		//query.deviceId = params.deviceId;
 		query.userId = params.userId;
 		query.isLogin = true;
 

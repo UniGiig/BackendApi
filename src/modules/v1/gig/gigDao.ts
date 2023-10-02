@@ -208,6 +208,38 @@ export class GigDao extends BaseDao {
             });
            
             aggPipe.push({
+                $lookup: {
+                    from: "studentgigs",
+                    let: { gigId: "$_id" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$gigId", "$$gigId"] },
+                                        { "$eq": ["$status", config.CONSTANT.GIG_STATUS.APPLIED ] },
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    as: "appliedGigs"
+                }
+            });
+
+            aggPipe.push({
+                $addFields: {
+                    appliedUsers: { $cond: { if: { $isArray: "$appliedGigs" }, then: { $size: "$appliedGigs" }, else: 0 } }
+                }
+            });
+
+            aggPipe.push({
+                $project: {
+                    appliedGigs: 0
+                }
+            });
+            
+            aggPipe.push({
                 $sort: {
                     createdAt: -1
                 }
@@ -475,6 +507,38 @@ export class GigDao extends BaseDao {
                     }
                 })
             }
+
+            aggPipe.push({
+                $lookup: {
+                    from: "studentgigs",
+                    let: { gigId: "$_id" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$gigId", "$$gigId"] },
+                                        { "$eq": ["$status", config.CONSTANT.GIG_STATUS.APPLIED ] },
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    as: "appliedGigs"
+                }
+            });
+
+            aggPipe.push({
+                $addFields: {
+                    appliedUsers: { $cond: { if: { $isArray: "$appliedGigs" }, then: { $size: "$appliedGigs" }, else: 0 } }
+                }
+            });
+
+            aggPipe.push({
+                $project: {
+                    appliedGigs: 0
+                }
+            });
 
             aggPipe.push({ $sort: { createdAt: -1 } });
 

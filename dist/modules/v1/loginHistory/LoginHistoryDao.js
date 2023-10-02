@@ -48,7 +48,7 @@ class LoginHistoryDao extends BaseDao_1.BaseDao {
      */
     async findDeviceById(params) {
         let query = {};
-        query.deviceId = params.deviceId;
+        //query.deviceId = params.deviceId;
         query.userId = params.userId;
         query.isLogin = true;
         let projection = { refreshToken: 1 };

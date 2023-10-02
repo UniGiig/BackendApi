@@ -116,17 +116,18 @@ class AuthToken {
                 }
                 else {
                     // I want to work on the login history a bit later.
-                    // let step3: any = await loginHistoryDao.findDeviceById({ "userId": tokenData.userId, "deviceId": tokenData.deviceId, "salt": jwtPayload.payload.salt });
-                    // if (!step3) {
-                    // throw customException.sessionExpiredException();
-                    // } else {
-                    // userData = _.extend(userData, { "deviceId": tokenData.deviceId, "accountLevel": tokenData.accountLevel, "platform": tokenData.platform, "userId": tokenData.userId, "lastLogin": step3.lastLogin });
-                    userData = _.extend(userData, { "accountLevel": tokenData.accountLevel, "platform": tokenData.platform, "_id": tokenData._id });
-                    console.log("UserId: ", userData._id, "Name :", userData.firstName, "Email: ", userData.email || "NA", "mobileNo", userData.mobileNo || "NA");
-                    tokenData["userData"] = await appUtils.userLoginResponse(userData);
-                    req.body.userData = userData;
-                    req.body.accessToken = accessToken;
-                    // }
+                    let step3 = await loginHistory_1.loginHistoryDao.findDeviceById({ "userId": tokenData._id, "deviceId": tokenData.deviceId, "salt": jwtPayload.payload.salt });
+                    if (!step3) {
+                        throw customException.sessionExpiredException();
+                    }
+                    else {
+                        // userData = _.extend(userData, { "deviceId": tokenData.deviceId, "accountLevel": tokenData.accountLevel, "platform": tokenData.platform, "userId": tokenData.userId, "lastLogin": step3.lastLogin });
+                        userData = _.extend(userData, { "accountLevel": tokenData.accountLevel, "platform": tokenData.platform, "_id": tokenData._id });
+                        console.log("UserId: ", userData._id, "Name :", userData.firstName, "Email: ", userData.email || "NA", "mobileNo", userData.mobileNo || "NA");
+                        tokenData["userData"] = await appUtils.userLoginResponse(userData);
+                        req.body.userData = userData;
+                        req.body.accessToken = accessToken;
+                    }
                 }
             }
             next();
