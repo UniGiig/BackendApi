@@ -81,7 +81,7 @@ exports.studentSignup = (0, celebrate_1.celebrate)({
             // .regex(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.edu$/)
             .required(),
         password: utils_1.fieldsValidator.password['required'],
-        platform: celebrate_1.Joi.string().valid("ios", "android").required(),
+        platform: celebrate_1.Joi.string().default("ios").valid("ios", "android").optional(),
         deviceId: utils_1.fieldsValidator.deviceId,
         deviceToken: utils_1.fieldsValidator.deviceToken
     }
@@ -101,7 +101,7 @@ exports.clientSignup = (0, celebrate_1.celebrate)({
     body: {
         countryCode: utils_1.fieldsValidator.countryCode["required"],
         mobileNo: utils_1.fieldsValidator.mobileNo["required"],
-        platform: celebrate_1.Joi.string().valid("ios", "android"),
+        platform: celebrate_1.Joi.string().default("ios").valid("ios", "android").optional(),
         deviceId: utils_1.fieldsValidator.deviceId,
         deviceToken: utils_1.fieldsValidator.deviceToken
     }

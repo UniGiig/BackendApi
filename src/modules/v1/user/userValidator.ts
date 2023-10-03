@@ -89,7 +89,7 @@ export const studentSignup = celebrate({
 		// .regex(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.edu$/)
 		.required(),
         password: fieldsValidator.password['required'],
-        platform: Joi.string().valid("ios", "android").required(),
+        platform: Joi.string().default("ios").valid("ios", "android").optional(),
         deviceId: fieldsValidator.deviceId,
         deviceToken: fieldsValidator.deviceToken
     }
@@ -112,7 +112,7 @@ export const clientSignup = celebrate({
     body: {
         countryCode: fieldsValidator.countryCode["required"],
         mobileNo: fieldsValidator.mobileNo["required"],
-        platform: Joi.string().valid("ios", "android"),
+        platform: Joi.string().default("ios").valid("ios", "android").optional(),
         deviceId: fieldsValidator.deviceId,
         deviceToken: fieldsValidator.deviceToken
     }
