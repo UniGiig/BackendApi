@@ -7,7 +7,7 @@ class ContactController {
     async addContact(params) {
         try {
             const contact = await contactDao_1.contactDao.addContact(params);
-            return config.MESSAGES.SUCCESS.RESPONSE({});
+            return config.MESSAGES.SUCCESS.CONTACT_US({});
         }
         catch (error) {
             return Promise.reject(error);
