@@ -10,4 +10,4 @@ export * from "./savedGig/savedGigModel";
 export * from "./studentGig/studentGigModel";
 export * from "./review/reviewModel";
 export * from "./notification/notificationModel";
-export * from "./gigHistory/gigHistoryModel";
+export * from "./contact/contactModel";

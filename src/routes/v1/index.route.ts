@@ -8,6 +8,7 @@ import { StudentGigRoute } from '../../modules/v1/studentGig';
 import { ReviewRoute } from '../../modules/v1/review';
 import { CategoryRoute } from '../../modules/v1/category';
 import { NotificationRoute } from '../../modules/v1/notification';
+import { ContactRoute } from '../../modules/v1/contact';
 
 export class ApiRoutes extends BaseRoute {
     public static path = '/api/v1';
@@ -35,6 +36,7 @@ export class ApiRoutes extends BaseRoute {
         this.router.use(ReviewRoute.path, ReviewRoute.router)
         this.router.use(CategoryRoute.path, CategoryRoute.router);
         this.router.use(NotificationRoute.path, NotificationRoute.router);
+        this.router.use(ContactRoute.path, ContactRoute.router);
 
         this.router.use(function (err: any, req: any, res: any, next: any) {
             try {

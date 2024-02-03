@@ -9,4 +9,5 @@ export declare type ModelNames =
 			"gigs" |
 			"gigHistories" |
 			"notifications" |
+			"contacts" |
 			"reviewGigs";

@@ -139,7 +139,8 @@ export const CONSTANT = {
         SAVED_GIGS: "savedGigs",
         STUDENT_GIGS: "studentGigs",
         REVIEW_GIGS: "reviewGigs",
-        NOTIFICATION: "notifications"
+        NOTIFICATION: "notifications",
+        CONTACT: "contact"
     },
     NOTIFICATIONS: {
         GIG_CREATED: "gigCreated",
