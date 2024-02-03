@@ -25,7 +25,6 @@ export class ContactRoute extends BaseRoute {
 
         this.router.post("/",
             contactValidator.validateContact,
-            auth.UserAuth,
             async (req, res) => {
                 try {
                     const docs = await contactController.addContact({ ...req.query, ...req.body });
