@@ -14,7 +14,9 @@ export const validatePostGigRequired = celebrate({
         description: Joi.string(),
         category: Joi.string().required(),
         
-        address: Joi.string().required(),
+        address: Joi.string().optional().allow(""),
+        isVirtual: Joi.bool().required(),
+        isInPerson: Joi.bool().required(),
         
         price: Joi.number().required(),
         isPriceNegotiable: Joi.boolean(),
@@ -38,7 +40,9 @@ export const validateRescheduleGig = celebrate({
         description: Joi.string(),
         category: Joi.string().required(),
         
-        address: Joi.string().required(),
+        address: Joi.string().optional().allow(""),
+        isVirtual: Joi.bool().required(),
+        isInPerson: Joi.bool().required(),
         
         price: Joi.number().required(),
         isPriceNegotiable: Joi.boolean(),
@@ -73,7 +77,9 @@ export const validateUpdateGig = celebrate({
         description: Joi.string(),
         category: Joi.string().required(),
         
-        address: Joi.string().required(),
+        address: Joi.string().optional().allow(""),
+        isVirtual: Joi.bool().required(),
+        isInPerson: Joi.bool().required(),
         
         price: Joi.number().required(),
         isPriceNegotiable: Joi.boolean(),

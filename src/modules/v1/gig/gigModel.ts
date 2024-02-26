@@ -27,7 +27,8 @@ export interface IGig extends mongoose.Document {
 	title: string;
 	description: string;
 	category: string;
-	
+	isVirtual:boolean;
+	isInPerson:boolean;
 	address: string;
 
 	price: number;
@@ -58,7 +59,9 @@ const gigSchema = new Schema({
 	description: { type: String, required: false, default: ''},
 	category: { type: String, required: true},
 
-	address: { type: String, required: true},
+	address: { type: String, default: ""},
+	isVirtual: { type: Boolean, required: true},
+	isInPerson: { type: Boolean, required: true},
 
 	reason: { type: String, default: "" },
 	

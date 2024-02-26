@@ -7,7 +7,7 @@ import * as config from "../../../config";
 
 export class GigDao extends BaseDao {
 
-    private projectUser = { firstName: 1, lastName: 1, email: 1, address: 1, mobileNo: 1, profilePicture: 1, aboutYourSelf: 1  };
+    private projectUser = { firstName: 1, lastName: 1, email: 1, isVirtual: 1, isInPerson: 1, address: 1, mobileNo: 1, profilePicture: 1, aboutYourSelf: 1  };
 
     async addGig(params: GigRequest.PostGig) {
         delete params._id;
