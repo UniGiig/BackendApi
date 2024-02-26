@@ -86,7 +86,7 @@ class SavedGigController {
             };
             // Notification to the user who is applying for Gig
             notification_1.notificationDao.addNotification(userNotification);
-            push.sendUserRequestPush(userNotification);
+            await push.sendUserRequestPush(userNotification);
             await studentGigDao_1.studentGigDao.applyToGig(params);
             return studentGigConstant_1.MESSAGES.SUCCESS.STUDENT_APPLIED;
         }

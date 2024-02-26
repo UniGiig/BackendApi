@@ -146,7 +146,8 @@ exports.CONSTANT = {
     },
     NOTIFICATIONS: {
         GIG_CREATED: "gigCreated",
-        GIG_APPLIED: "gigApplied"
+        GIG_APPLIED: "gigApplied",
+        STUDENT_HIRED: "studentHired"
     },
     GIG_ACTIONS: {
         UPDATE: "update",

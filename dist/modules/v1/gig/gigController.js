@@ -193,6 +193,19 @@ class GigController {
             if (!studentGig) {
                 return Promise.reject(gigConstant_1.MESSAGES.ERROR.GIG_NOT_APPLIED);
             }
+            const userNotification = {
+                senderId: gigDetails.userId,
+                receiverId: studentGig.userId,
+                title: "You are hired for a gig",
+                message: `You are hired for the gig '${gigDetails.title}'`,
+                type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
+                userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
+                notificationType: config.CONSTANT.NOTIFICATIONS.STUDENT_HIRED,
+                otherData: Object.assign(Object.assign({}, params), gigDetails)
+            };
+            // Notification to the user who is hired for Gig
+            notification_1.notificationDao.addNotification(userNotification);
+            await push.sendUserRequestPush(userNotification);
             await gigDao_1.gigDao.updateScheduledGig(params);
             await gigDao_1.gigDao.updateAppliedStudent(params);
             return gigConstant_1.MESSAGES.SUCCESS.HIRED;

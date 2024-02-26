@@ -83,14 +83,14 @@ export const sendUserRequestPush = async (params) => {
 	let populateQuery = [
 		{ path: "userId", model: config.CONSTANT.DB_MODEL_REF.USERS, match: { status: config.CONSTANT.STATUS.ACTIVE }, select: "_id , isPushNotification" }
 	];
-	let step1 = await baseDao.find("login_histories", { "userId": { "$in": [params.userId] }, "isLogin": true }, { userId: 1, platform: 1, deviceToken: 1 }, {}, {}, {}, populateQuery);
+	let step1 = await baseDao.find("login_histories", { "userId": { "$in": [params.receiverId.toString()] }, "isLogin": true }, { userId: 1, platform: 1, deviceToken: 1 }, {}, {}, {}, populateQuery);
 	step1 = step1.filter((data) => data.userId !== null);
 	// console.log("User Push NOtification", step1);
 	if (step1.length) {
 
 		let noticiationData = {
 			"senderId": params.senderId,
-			"receiverId": [params.userId],
+			"receiverId": [params.receiverId.toString()],
 			"title": params.title,
 			"message": params.message,
 			"type": config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,

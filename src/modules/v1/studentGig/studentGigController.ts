@@ -97,7 +97,7 @@ export class SavedGigController {
 
             // Notification to the user who is applying for Gig
             notificationDao.addNotification(userNotification);
-            push.sendUserRequestPush(userNotification);
+            await push.sendUserRequestPush(userNotification);
 
             await studentGigDao.applyToGig(params)
 

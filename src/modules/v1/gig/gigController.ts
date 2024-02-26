@@ -223,6 +223,22 @@ export class GigController {
                 return Promise.reject(MESSAGES.ERROR.GIG_NOT_APPLIED);
             }
 
+            const userNotification = {
+                senderId: gigDetails.userId,
+				receiverId: studentGig.userId,
+				title: "You are hired for a gig",
+				message: `You are hired for the gig '${gigDetails.title}'`,
+				type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
+				userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
+				notificationType: config.CONSTANT.NOTIFICATIONS.STUDENT_HIRED,
+				otherData: { ...params, ...gigDetails }
+			};
+
+            // Notification to the user who is hired for Gig
+            notificationDao.addNotification(userNotification);
+            await push.sendUserRequestPush(userNotification);
+
+
             await gigDao.updateScheduledGig(params);
             await gigDao.updateAppliedStudent(params);
 
