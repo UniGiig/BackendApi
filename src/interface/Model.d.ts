@@ -8,4 +8,6 @@ export declare type ModelNames =
 			"studentGigs" |
 			"gigs" |
 			"gigHistories" |
+			"notifications" |
+			"contacts" |
 			"reviewGigs";

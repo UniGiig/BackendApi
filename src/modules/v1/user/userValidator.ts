@@ -43,6 +43,15 @@ export const validateUserDetail = celebrate({
     }
 });
 
+export const validateProfile = celebrate({
+    body: {
+        firstName: Joi.string().min(3).required(),
+        lastName: Joi.string().allow(""),
+        aboutYourSelf: Joi.string().allow(""),
+        address: Joi.string().allow("")
+    }
+});
+
 export const validateDeleteUser= celebrate({
     params: {
         userId: Joi.string().required()
@@ -80,7 +89,7 @@ export const studentSignup = celebrate({
 		// .regex(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.edu$/)
 		.required(),
         password: fieldsValidator.password['required'],
-        platform: Joi.string().valid("ios", "android").required(),
+        platform: Joi.string().default("ios").valid("ios", "android").optional(),
         deviceId: fieldsValidator.deviceId,
         deviceToken: fieldsValidator.deviceToken
     }
@@ -103,7 +112,7 @@ export const clientSignup = celebrate({
     body: {
         countryCode: fieldsValidator.countryCode["required"],
         mobileNo: fieldsValidator.mobileNo["required"],
-        platform: Joi.string().valid("ios", "android"),
+        platform: Joi.string().default("ios").valid("ios", "android").optional(),
         deviceId: fieldsValidator.deviceId,
         deviceToken: fieldsValidator.deviceToken
     }

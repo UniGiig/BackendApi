@@ -1,13 +1,13 @@
 import { ReviewRequest } from "../../../interface/ReviewRequest";
 import { reviewDao } from "./reviewDao";
 import { MESSAGES } from "./reviewConstant";
-
+import * as config from "./../../../config";
 export class ReviewController {
     async getAllReviews(params) {
         try {
             const reviews = await reviewDao.getGigsList(params);
 
-            return reviews
+            return config.MESSAGES.SUCCESS.RESPONSE(reviews);
         } catch (error) {
             return Promise.reject(error);
         }

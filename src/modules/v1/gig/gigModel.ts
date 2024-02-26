@@ -59,6 +59,8 @@ const gigSchema = new Schema({
 	category: { type: String, required: true},
 
 	address: { type: String, required: true},
+
+	reason: { type: String, default: "" },
 	
 	price: { type: Number, required: true},
 	isPriceNegotiable: { type: Boolean, required: true, default: false},
@@ -68,6 +70,8 @@ const gigSchema = new Schema({
 
 	comment: { type: String, required: false, default: ''},
 
+	gigId: { type: mongoose.Schema.Types.ObjectId },
+	
 	dateTime: { type: Date, required: true },
 	endDateTime: { type: Date, required: true },
 	isDateTimeFlexible: { type: Boolean, required: true, default: true },
@@ -75,7 +79,8 @@ const gigSchema = new Schema({
 	appliedUsers: { type: Number, default: 0},
 	viewedUsers: { type: Number, default: 0},
 	
-	status: { type: String, required: false, default: GigStatus.Pending}
+	status: { type: String, enum: Object.values(config.CONSTANT.GIG_STATUS), default: config.CONSTANT.GIG_STATUS.ACTIVE }
+
 }, {
 	versionKey: false,
 	timestamps: true

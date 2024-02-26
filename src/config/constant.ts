@@ -36,6 +36,23 @@ export const CONSTANT = {
     CURRENCY: {
         US: "$"
     },
+    GIG_LIST_TYPE: {
+        SCHEDULED: "scheduled",
+        PAST: "past",
+        REQUESTS: "requests",
+        APPLIED: "applied"
+    },
+    GIG_STATUS: {
+        SCHEDULED : "scheduled",
+        PENDING: "pending",
+        PAST: "past",
+        CANCELLED: "canceled",
+        ACTIVE: "active",
+        INACTIVE: "inactive",
+        DELETED: "deleted",
+        APPLIED: "applied",
+        HIRED:"hired"
+    },
     STATUS: {
         BLOCKED: "blocked",
         DELETED: "deleted",
@@ -116,15 +133,26 @@ export const CONSTANT = {
         ADMIN: "admins",
         USERS: "users",
         GIGS: "gigs",
+        GIG_HISTORY: "gigHistory",
         LOGIN_HISTORY: "login_history",
         CATEGORIES: "categories",
         SAVED_GIGS: "savedGigs",
         STUDENT_GIGS: "studentGigs",
         REVIEW_GIGS: "reviewGigs",
+        NOTIFICATION: "notifications",
+        CONTACT: "contact"
+    },
+    NOTIFICATIONS: {
+        GIG_CREATED: "gigCreated",
+        GIG_APPLIED: "gigApplied"
+    },
+    GIG_ACTIONS: {
+        UPDATE: "update",
+        RESCHEDULE: "reschedule"
     },
     DEVICE_TYPE: {
-        IOS: 1,
-        ANDROID: 2,
+        IOS: "ios",
+        ANDROID: "android",
         WEB: 3,
         All: 4
     },

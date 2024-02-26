@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.validateUserList = exports.validateLoginWithOtp = exports.validateLogin = exports.changeForgetPassword = exports.resendOtp = exports.commonVerifyOtp = exports.validatePushKey = exports.validateAddProfilePic = exports.validateStudentSetupFinish = exports.validateStudentSetupOtp = exports.validateStudentSetup = exports.validateFinishClientSignup = exports.verifyOtp = exports.clientSignup = exports.validateFinishStudentSignup = exports.verifyEmailOtp = exports.studentSignup = exports.changePassword = exports.validateMultiBlock = exports.validateBlockUser = exports.validateDeleteUser = exports.validateUserDetail = exports.verifyToken = exports.changeForgotPassword = exports.forgotPassword = exports.profile = void 0;
+exports.validateUserList = exports.validateLoginWithOtp = exports.validateLogin = exports.changeForgetPassword = exports.resendOtp = exports.commonVerifyOtp = exports.validatePushKey = exports.validateAddProfilePic = exports.validateStudentSetupFinish = exports.validateStudentSetupOtp = exports.validateStudentSetup = exports.validateFinishClientSignup = exports.verifyOtp = exports.clientSignup = exports.validateFinishStudentSignup = exports.verifyEmailOtp = exports.studentSignup = exports.changePassword = exports.validateMultiBlock = exports.validateBlockUser = exports.validateDeleteUser = exports.validateProfile = exports.validateUserDetail = exports.verifyToken = exports.changeForgotPassword = exports.forgotPassword = exports.profile = void 0;
 const constant_1 = require("../../../config/constant");
 const celebrate_1 = require("celebrate");
 const utils_1 = require("../../../utils");
@@ -40,6 +40,14 @@ exports.validateUserDetail = (0, celebrate_1.celebrate)({
         userId: celebrate_1.Joi.string()
     }
 });
+exports.validateProfile = (0, celebrate_1.celebrate)({
+    body: {
+        firstName: celebrate_1.Joi.string().min(3).required(),
+        lastName: celebrate_1.Joi.string().allow(""),
+        aboutYourSelf: celebrate_1.Joi.string().allow(""),
+        address: celebrate_1.Joi.string().allow("")
+    }
+});
 exports.validateDeleteUser = (0, celebrate_1.celebrate)({
     params: {
         userId: celebrate_1.Joi.string().required()
@@ -73,7 +81,7 @@ exports.studentSignup = (0, celebrate_1.celebrate)({
             // .regex(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.edu$/)
             .required(),
         password: utils_1.fieldsValidator.password['required'],
-        platform: celebrate_1.Joi.string().valid("ios", "android").required(),
+        platform: celebrate_1.Joi.string().default("ios").valid("ios", "android").optional(),
         deviceId: utils_1.fieldsValidator.deviceId,
         deviceToken: utils_1.fieldsValidator.deviceToken
     }
@@ -93,7 +101,7 @@ exports.clientSignup = (0, celebrate_1.celebrate)({
     body: {
         countryCode: utils_1.fieldsValidator.countryCode["required"],
         mobileNo: utils_1.fieldsValidator.mobileNo["required"],
-        platform: celebrate_1.Joi.string().valid("ios", "android"),
+        platform: celebrate_1.Joi.string().default("ios").valid("ios", "android").optional(),
         deviceId: utils_1.fieldsValidator.deviceId,
         deviceToken: utils_1.fieldsValidator.deviceToken
     }

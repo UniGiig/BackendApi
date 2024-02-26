@@ -1,7 +1,7 @@
 import * as config from "../../../config";
 import * as userConstant from "./userConstant";
 import { UserRequest, VerifyOtp, VerifyEmailOtp, UserData } from "../../../interface";
-import { sendEmailOTP, sendOTP, verifyEmailOTP, verifyOTP } from "../../../lib/TwilioManager";
+// import { sendEmailOTP, sendOTP, verifyEmailOTP, verifyOTP } from "../../../lib/TwilioManager";
 import { userDao } from "./userDao";
 import * as tokenManger from '../../../utils/tokenManager'
 import { UserType } from "./userModel";
@@ -10,6 +10,7 @@ import { smsManager } from "./../../../lib/SmsManager";
 import { mailManager } from "./../../../lib/MailManager";
 import * as appUtils from "../../../utils/appUtils";
 import { MESSAGES } from "./userConstant";
+import { loginHistoryDao } from "../loginHistory";
 export class UserController {
     async studentSignup(params: UserRequest.StudentSignup) {
         try {
@@ -30,12 +31,12 @@ export class UserController {
                 user = await userDao.createUser({ ...params, otp });
             }
 
-            //if (config.SERVER.ENVIRONMENT !== "development") {
+            if (config.SERVER.ENVIRONMENT !== "development") {
                 mailManager.sendStudentSignup({
                     email: params.email,
                     otp
                 });
-            //}
+            }
 
             const jwt = tokenManger.generateUserToken({
                 type: config.CONSTANT.TOKEN_TYPE.USER_SIGNUP,
@@ -45,7 +46,12 @@ export class UserController {
                     platform: params.platform
                 },
                 salt: config.SERVER.JWT_CERT_KEY
-            })
+            });
+
+
+            await loginHistoryDao.removeDeviceById({ "userId": user._id });
+            loginHistoryDao.createUserLoginHistory(params);
+
             return userConstant.MESSAGES.SUCCESS.SIGNUP({
                 token: jwt
             })
@@ -91,6 +97,8 @@ export class UserController {
             const existingUser = await userDao.getUserByMobileNo(params);
             const otp = await appUtils.getRandomOtp();
 
+            params.otp = otp;
+            
             if (config.SERVER.ENVIRONMENT !== "development") {
                 smsManager.sendOtpMessage(params.countryCode, params.mobileNo, otp);
             }
@@ -102,7 +110,8 @@ export class UserController {
             if (!existingUser) {
                 user = await userDao.createUser(params);
             } else {
-                params.userId = existingUser.userData._id;
+                user = existingUser;
+                params.userId = existingUser._id;
                 await userDao.modifyUser(params);
             }
 
@@ -115,6 +124,10 @@ export class UserController {
                 },
                 salt: config.SERVER.JWT_CERT_KEY
             })
+
+            await loginHistoryDao.removeDeviceById({ "userId": user._id });
+            loginHistoryDao.createUserLoginHistory(params);
+
             return userConstant.MESSAGES.SUCCESS.SIGNUP({
                 token: jwt
             })
@@ -156,6 +169,9 @@ export class UserController {
 
     async finishClientSignup(params: UserRequest.FinishClientSignup) {
         try {
+
+            params.isProfileCompleted = true;
+
             await userDao.updateUserDetails({
                 firstName: params.firstName,
                 lastName: params.lastName,
@@ -190,7 +206,13 @@ export class UserController {
                         accountLevel: UserType.student,
                         platform: params.platform
                     }
-                })
+                });
+
+                params.userId = user._id;
+
+                await loginHistoryDao.removeDeviceById({ "userId": user._id });
+                loginHistoryDao.createUserLoginHistory(params);
+
                 return userConstant.MESSAGES.SUCCESS.LOGIN({
                     token,
                     status: user.status === config.CONSTANT.STATUS.ACTIVE
@@ -217,14 +239,17 @@ export class UserController {
 
     async studentSetup(params: UserRequest.StudentSetup) {
         try {
-            if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-                sendOTP(params.mobileNo, params.countryCode, params.userData.platform === 'android')
+            const otp = await appUtils.getRandomOtp();
+            
+            if (config.SERVER.ENVIRONMENT !== "development") {
+                smsManager.sendOtpMessage(params.countryCode, params.mobileNo, otp);
             }
 
             await userDao.updateUserDetails({
                 firstName: params.firstName,
                 lastName: params.lastName,
-
+                otpCreated: new Date(),
+                otp: otp,
                 countryCode: params.countryCode,
                 mobileNo: params.mobileNo,
                 zipcode: params.zipcode
@@ -261,6 +286,9 @@ export class UserController {
             if (!params.userData.isMobileVerified) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.MOBILE_NO_NOT_REGISTERED)
             }
+
+            params.isProfileCompleted = true;
+
             await userDao.updateUserDetails({
                 aboutYourSelf: params.about,
                 status: config.CONSTANT.STATUS.ACTIVE
@@ -282,6 +310,23 @@ export class UserController {
         }
     }
 
+    async updateUserProfile(params: UserRequest.UserDetails) {
+        try {
+            if (!params.userId) {
+                params.userId = params.userData._id
+            }
+
+            params.isProfileCompleted = true;
+
+            const userDetails = await userDao.updateProfileDetails(params);
+
+            const loginResponse = await appUtils.userLoginResponse(userDetails);
+            return config.MESSAGES.SUCCESS.RESPONSE(loginResponse)
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
     async getProfilePic(params: UserData) {
         try {
             return {
@@ -294,6 +339,7 @@ export class UserController {
 
     async saveProfilePic(params) {
         try {
+
             await userDao.updateUserDetails({
                 profilePicture: params.profilePicURL
             }, params.userData)
@@ -305,8 +351,20 @@ export class UserController {
 
     async addPushKey(params) {
         try {
-            await userDao.updateUser({ isPushNotification: true, pushNotificationKey: params.key }, params.userData)
+            await loginHistoryDao.updateDeviceToken({ userId: params.userData._id, deviceToken: params.pushKey });
+            await userDao.updateUser({ isPushNotification: true, pushNotificationKey: params.pushKey }, params.userData)
             return userConstant.MESSAGES.SUCCESS.UPDATED
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
+    async closeAccount(params) {
+        try {
+            
+            await userDao.updateUser({ status: config.CONSTANT.STATUS.DELETED }, params.userData);
+
+            return userConstant.MESSAGES.SUCCESS.ACCOUNT_CLOSED;
         } catch (error) {
             return Promise.reject(error)
         }

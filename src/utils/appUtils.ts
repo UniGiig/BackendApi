@@ -214,7 +214,7 @@ let tinyUrl = (url: string) => {
 };
 
 let getRandomOtp = async function () {
-	return randomstring.generate({ charset: "numeric", length: 4 });
+	return randomstring.generate({ charset: "numeric", length: 6 });
 };
 
 let isValidEmail = function (email: string) {
@@ -454,6 +454,10 @@ const previousDate = async () => {
 	return g;
 };
 
+const todaysDate = async () => {
+	return moment().subtract(1, "days").endOf('day').toISOString();
+};
+
 const dateOfPreviousWeek = async () => {
 	return new Date((moment().subtract(8, "days")).hours(23).minutes(59).seconds(59).milliseconds(59).toISOString()).getTime();
 };
@@ -484,8 +488,58 @@ const financialYearWithCustomDate = (params) => {
 	return fiscalyear;
 };
 
+const createAndroidPushPayload = function (data) {
+	let set: any = {};
+	const fieldsToFill = ["type", "title", "body", "link", "image", "contentType", "requestId", "orderId", "category", "priority", "sound", "click_action"];
+
+	data.priority = data.priority ? data.priority : "high";
+	// data.image = data.image ? data.image : "https://s3.amazonaws.com/appinventiv-development/ustandby/15644684745409Ri3K.png";
+	data.contentType = data.image ? "image" : "text"; // video, audio, gif, text
+	data.category = "action";
+	// data.click_action = "FLUTTER_NOTIFICATION_CLICK";
+	set = this.setInsertObject(data, set, fieldsToFill);
+
+	delete data.body;
+	delete data.otherData;
+
+	return {
+		"data": data
+	};
+
+};
+
+const createIOSPushPayload = function (data) {
+	let set: any = {};
+	const fieldsToFill = ["type", "title", "otherData", "body", "link", "image", "contentType", "requestId", "orderId", "category", "mutableContent", "threadId", "priority", "sound"];
+
+	data.priority = data.priority ? data.priority : "high";
+	// data.image = data.image ? data.image : "https://s3.amazonaws.com/appinventiv-development/ustandby/15644684745409Ri3K.png";
+	data.contentType = data.image ? "image" : "text"; // video, audio, gif, text
+	data.category = "action"; // to show buttons
+	data.mutableContent = 1;
+	data.threadId = "RichPush";
+	set = this.setInsertObject(data, set, fieldsToFill);
+	if (set.otherData.otherData) {
+		delete set.otherData.otherData;
+	}
+
+	return {
+		"data": {
+			data: set
+		},
+		"notification": {
+			"title": data.title,
+			"body": data.body.message,
+			"sound": "default",
+			"priority": data.priority ? data.priority : "high"
+		}
+	};
+
+};
 
 export {
+	createAndroidPushPayload,
+	createIOSPushPayload,
 	getCurrentFinancialYear,
 	financialYearWithCustomDate,
 	formatedTimeDateWithZoneSync,
@@ -543,5 +597,6 @@ export {
 	dateOfPreviousWeek,
 	dateOfBeforeOneWeek,
 	formatDateForCSV,
-	basePath
+	basePath,
+	todaysDate
 };

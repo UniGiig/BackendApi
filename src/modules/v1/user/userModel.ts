@@ -52,7 +52,9 @@ export interface IUser extends mongoose.Document {
 	aboutYourSelf: string
 	jobsCompleted: mongoose.Schema.Types.ObjectId[]
 	jobsApplied: number,
-
+	isProfileCompleted: boolean,
+	otp?: string,
+	otpCreated?: Date,
 	status: string;
 }
 
@@ -100,7 +102,7 @@ const userSchema = new Schema({
 	aboutYourSelf: { type: String, default: '' },
 	jobsCompleted: { type: Array<mongoose.Schema.Types.ObjectId>, default: [] },
 	jobsApplied: { type: Number, default: 0 },
-
+	isProfileCompleted: { type: Boolean, default: false },
 	// clientsContacted: { type: Array<mongoose.Schema.Types.ObjectId>, default: [] },
 
 	status: {

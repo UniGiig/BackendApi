@@ -4,6 +4,7 @@ export declare namespace UserRequest {
 
 	interface UserDetails extends UserData {
 		userId?: string;
+		isProfileCompleted?: boolean;
 	}
 
 	interface Signup extends Device {
@@ -27,6 +28,7 @@ export declare namespace UserRequest {
 		userType?: number;
 		otpCreated?: string;
 		fullMobileNo?: string;
+		otp?: string;
 		platform: 'ios' | 'android';
 	}
 
@@ -34,29 +36,26 @@ export declare namespace UserRequest {
 		firstName: string,
 		lastName: string,
 		address: string,
-		pushNotificationKey?: string
+		pushNotificationKey?: string,
+		isProfileCompleted?: boolean
 	}
 
-	export interface StudentSignup {
+	export interface StudentSignup extends Device {
 		email: string,
 		password: string,
 		otp?: string,
 		otpCreated?: Date,
 		userId?: string,
 		hash?: string;
-		deviceId: string,
-		deviceToken: string,
-		platform: 'ios' | 'android'
 	}
 
 	interface FinishStudentSignup extends UserData {
 		categories: [string]
 	}
 
-	interface StudentLogin {
+	interface StudentLogin extends Device {
 		email: string,
 		password: string
-		platform: 'ios' | 'android'
 	}
 
 	interface StudentSetup extends UserData {
@@ -65,7 +64,8 @@ export declare namespace UserRequest {
 
 		countryCode: string,
 		mobileNo: string,
-		zipcode: string
+		zipcode: string,
+		otp?: string
 	}
 
 	interface StudentSetupOtp extends UserData {
@@ -75,7 +75,8 @@ export declare namespace UserRequest {
 	}
 
 	interface StudentSetupFinish extends UserData {
-		about: string
+		about: string,
+		isProfileCompleted: boolean
 	}
 
 	interface AddPushKey extends UserData {

@@ -143,6 +143,15 @@ class UserRoute extends routes_1.BaseRoute {
                 (0, response_1.handleError)(res, error);
             }
         });
+        this.router.put('/profile', userValidator.validateProfile, AuthToken_1.auth.UserAuth, async (req, res) => {
+            try {
+                const result = await userController_1.userController.updateUserProfile(req.body);
+                (0, response_1.sendResp)(res, result);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
         // this.router.get("/profilePic",
         //     auth.UserAuth,
         //     userAccess.allowList(CONSTANT.STATUS.ACTIVE),
@@ -166,6 +175,15 @@ class UserRoute extends routes_1.BaseRoute {
         this.router.post("/push/add", userValidator.validatePushKey, AuthToken_1.auth.UserAuth, async (req, res) => {
             try {
                 const result = await userController_1.userController.addPushKey(req.body);
+                (0, response_1.sendResp)(res, result);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
+        this.router.put("/account/close", AuthToken_1.auth.UserAuth, async (req, res) => {
+            try {
+                const result = await userController_1.userController.closeAccount(req.body);
                 (0, response_1.sendResp)(res, result);
             }
             catch (error) {

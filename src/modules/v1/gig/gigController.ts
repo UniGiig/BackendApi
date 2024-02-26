@@ -2,12 +2,87 @@ import { GigRequest } from "../../../interface/GigRequest";
 import { gigDao } from "./gigDao";
 import { MESSAGES } from "./gigConstant";
 import * as config from "../../../config";
-import { GigStatus } from "./gigModel";
-
+import { gigHistoryDao } from "./../gigHistory/gigHistoryDao";
+import { notificationDao } from "../notification";
+import { userDao } from "../user";
+import * as push from "../../../utils/notificationManager";
 export class GigController {
-    async getScheduledGigs(params) {
+
+    async getGigs(params) {
         try {
             const gigs = await gigDao.gigsList(params);
+            return config.MESSAGES.SUCCESS.RESPONSE(gigs);
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
+    async getGigDetail(params) {
+        try {
+            const gigDetail = await gigDao.getGigById(params);
+            if (!gigDetail) {
+                return Promise.reject(MESSAGES.ERROR.INVAILID_GIG_ID);
+            }
+
+            return config.MESSAGES.SUCCESS.RESPONSE(gigDetail);
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
+    async updateGig(params) {
+        try {
+            const gigDetail = await gigDao.getGigById(params);
+            if (gigDetail?.userId.toString() !== params.userData._id) {
+                return Promise.reject(MESSAGES.ERROR.INVAILID_GIG_ID);
+            }
+
+            const gigId = gigDetail._id;
+
+            delete gigDetail._id;
+
+            const updateGig = { ...gigDetail, ...params, gigId, action: config.CONSTANT.GIG_ACTIONS.UPDATE };
+            gigHistoryDao.addGigHistory(updateGig);
+
+            const gigUpdate = await gigDao.updateGig(params);
+
+            return config.MESSAGES.SUCCESS.RESPONSE(gigUpdate);
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
+    async rescheduleGig(params) {
+        try {
+            const gigDetail = await gigDao.getGigById({ Id: params.gigId });
+            if (gigDetail?.userId.toString() !== params.userData._id) {
+                return Promise.reject(MESSAGES.ERROR.INVAILID_GIG_ID);
+            }
+            const gigId = gigDetail._id;
+
+            delete gigDetail._id;
+
+            const reschedule = { ...gigDetail, ...params, gigId, action: config.CONSTANT.GIG_ACTIONS.RESCHEDULE };
+            gigHistoryDao.addGigHistory(reschedule);
+
+            const gigUpdate = await gigDao.addGig(params);
+
+            return config.MESSAGES.SUCCESS.RESPONSE(gigUpdate);
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
+    async getScheduledGigs(params) {
+        try {
+            params.gigType = config.CONSTANT.GIG_LIST_TYPE.SCHEDULED;
+            let gigs = <any> [];
+            
+            if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
+                gigs = await gigDao.gigsList(params);
+            } else {
+                gigs = await gigDao.getStudentPastGigsList(params);
+            }
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         } catch (error) {
             return Promise.reject(error)
@@ -16,7 +91,15 @@ export class GigController {
 
     async getRequestsGigs(params) {
         try {
-            const gigs = await gigDao.gigsList(params);
+            let gigs = <any> [];
+            params.gigType = config.CONSTANT.GIG_LIST_TYPE.REQUESTS;
+
+            if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
+                gigs = await gigDao.gigsList(params);
+            } else {
+                gigs = await gigDao.getStudentAppliedGigsList(params);
+            }
+
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         } catch (error) {
             return Promise.reject(error)
@@ -25,7 +108,32 @@ export class GigController {
 
     async getPastGigs(params) {
         try {
-            const gigs = await gigDao.gigsList(params);
+            params.gigType = config.CONSTANT.GIG_LIST_TYPE.PAST;
+            let gigs = <any> [];
+            
+            if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
+                gigs = await gigDao.gigsList(params);
+            } else {
+                gigs = await gigDao.getStudentPastGigsList(params);
+            }
+
+            return config.MESSAGES.SUCCESS.RESPONSE(gigs);
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
+    async cancelGigs(params) {
+        try {
+
+            const gitDetails = await gigDao.getGigById(params);
+
+            if (!gitDetails) {
+                return MESSAGES.ERROR.INVAILID_GIG_ID;
+            }
+
+            const gigs = await gigDao.cancelGig(params);
+
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         } catch (error) {
             return Promise.reject(error)
@@ -44,6 +152,21 @@ export class GigController {
 
     async postGig(params: GigRequest.PostGig) {
         try {
+            params.userId = params.userData._id;
+
+            notificationDao.addNotification({
+				receiverId: params.userData._id,
+				title: "Gig Posted",
+				message: `Your gig '${params.title}' posted successfully`,
+				type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
+				userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
+				notificationType: config.CONSTANT.NOTIFICATIONS.GIG_CREATED,
+				otherData: params
+			});
+
+            // Send async push notification to all the users
+            this.sendGigPostNotificationToAllUser(params);
+
             await gigDao.addGig(params)
             return MESSAGES.SUCCESS.POST_GIG
         } catch (error) {
@@ -51,9 +174,58 @@ export class GigController {
         }
     }
 
+    async sendGigPostNotificationToAllUser(params) {
+        try {
+
+            const users = await userDao.getAllActiveStudent(params);
+
+            users.forEach(element => {
+
+                const notificationData = {
+                    userId: element._id,
+                    receiverId: element._id,
+                    senderId: params.userId,
+                    title: "Gig Posted",
+                    message: `${params.userData.firstName} ${params.userData.lastName} has just posted a new gig '${params.title}'`,
+                    type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
+                    userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
+                    notificationType: config.CONSTANT.NOTIFICATIONS.GIG_CREATED,
+                    otherData: params
+                };
+                notificationDao.addNotification(notificationData);
+
+                // This function is used to send push notification
+                push.sendUserRequestPush(notificationData);
+            });
+            
+            return 
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
     async hireApplicant(params: GigRequest.HireApplicant) {
         try {
-            await gigDao.hireApplicants(params)
+
+            const gigDetails = await gigDao.getGigById({ Id: params.gigId}, true);
+            const studentGig = await gigDao.getStudentAppliedGig(params);
+
+
+            if (!gigDetails) {
+                return Promise.reject(MESSAGES.ERROR.INVAILID_GIG_ID);
+            }
+
+            if (studentGig?.status == config.CONSTANT.GIG_STATUS.SCHEDULED) {
+                return Promise.reject(MESSAGES.ERROR.GIG_ALREADY_SCHEDULED);
+            }
+
+            if (!studentGig) {
+                return Promise.reject(MESSAGES.ERROR.GIG_NOT_APPLIED);
+            }
+
+            await gigDao.updateScheduledGig(params);
+            await gigDao.updateAppliedStudent(params);
+
             return MESSAGES.SUCCESS.HIRED
         } catch (error) {
             return Promise.reject(error)

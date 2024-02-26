@@ -189,6 +189,14 @@ export const MESSAGES = {
 			'message': "Success",
 			'type': 'SUCCESS'
 		},
+		CONTACT_US: (data) => {
+			return {
+				"statusCode": CONSTANT.HTTP_STATUS_CODE.CREATED,
+				"message": "Thank you for contacting us. We will be in touch with you soon.",
+				"type": "CONTACT_US",
+				"data": data
+			};
+		},
 		RESET_PASSWORD_SUCCESS: {
 			'statusCode': CONSTANT.HTTP_STATUS_CODE.OK,
 			'message': "Successfully set password",

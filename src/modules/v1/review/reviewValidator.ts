@@ -2,7 +2,8 @@ import { Joi, celebrate } from "celebrate";
 
 export const validateGetReviews = celebrate({
     query: {
-        userId: Joi.string().required(),
+        userId: Joi.string().optional(),
+        gigId: Joi.string().optional()
     }
 })
 

@@ -2,6 +2,7 @@ import { UserData } from "./Shared";
 
 export declare namespace GigRequest {
     interface PostGig extends UserData {
+        _id?: string;
         title: string;
         description?: string;
         category: string;
@@ -15,7 +16,7 @@ export declare namespace GigRequest {
         isShowLocation: boolean;
 
         comment?: string;
-
+        userId?: string;
         dateTime: Date
         endDateTime: Date
         isDateTimeFlexible: boolean

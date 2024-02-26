@@ -21,9 +21,47 @@ class GigRoute extends routes_1.BaseRoute {
     }
     init() {
         // Get all the gigs - used on student home page
+        this.router.get("/", gigValidator.validateGetGig, AuthToken_1.auth.UserAuth, async (req, res) => {
+            try {
+                const docs = await gigController_1.gigController.getGigs(Object.assign(Object.assign({}, req.query), req.body));
+                (0, response_1.sendResp)(res, docs);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
+        // Get the gig details    
+        this.router.get("/detail/:Id", gigValidator.validateGetGig, AuthToken_1.auth.UserAuth, async (req, res) => {
+            try {
+                const docs = await gigController_1.gigController.getGigDetail(Object.assign(Object.assign({}, req.params), req.body));
+                (0, response_1.sendResp)(res, docs);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
+        // Update the gig details
+        this.router.put("/", gigValidator.validateUpdateGig, AuthToken_1.auth.UserAuth, async (req, res) => {
+            try {
+                const docs = await gigController_1.gigController.updateGig(req.body);
+                (0, response_1.sendResp)(res, docs);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
+        this.router.post("/reschedule", gigValidator.validateRescheduleGig, AuthToken_1.auth.UserAuth, async (req, res) => {
+            try {
+                const docs = await gigController_1.gigController.rescheduleGig(req.body);
+                (0, response_1.sendResp)(res, docs);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
         this.router.get("/scheduled", gigValidator.validateGetGig, AuthToken_1.auth.UserAuth, async (req, res) => {
             try {
-                const docs = await gigController_1.gigController.getScheduledGigs(req.query);
+                const docs = await gigController_1.gigController.getScheduledGigs(Object.assign(Object.assign({}, req.query), req.body));
                 (0, response_1.sendResp)(res, docs);
             }
             catch (error) {
@@ -32,7 +70,7 @@ class GigRoute extends routes_1.BaseRoute {
         });
         this.router.get("/requests", gigValidator.validateGetGig, AuthToken_1.auth.UserAuth, async (req, res) => {
             try {
-                const docs = await gigController_1.gigController.getRequestsGigs(req.query);
+                const docs = await gigController_1.gigController.getRequestsGigs(Object.assign(Object.assign({}, req.query), req.body));
                 (0, response_1.sendResp)(res, docs);
             }
             catch (error) {
@@ -41,7 +79,16 @@ class GigRoute extends routes_1.BaseRoute {
         });
         this.router.get("/past", gigValidator.validateGetGig, AuthToken_1.auth.UserAuth, async (req, res) => {
             try {
-                const docs = await gigController_1.gigController.getPastGigs(req.query);
+                const docs = await gigController_1.gigController.getPastGigs(Object.assign(Object.assign({}, req.query), req.body));
+                (0, response_1.sendResp)(res, docs);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
+        this.router.put("/cancel", gigValidator.validateCancelGig, AuthToken_1.auth.UserAuth, async (req, res) => {
+            try {
+                const docs = await gigController_1.gigController.cancelGigs(req.body);
                 (0, response_1.sendResp)(res, docs);
             }
             catch (error) {
@@ -51,7 +98,6 @@ class GigRoute extends routes_1.BaseRoute {
         // Get all of the client's gigs
         this.router.get("/mine", gigValidator.validatePaginationInput, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.userType(models_1.UserType.client), async (req, res) => {
             try {
-                console.log(req.body);
                 const docs = await gigController_1.gigController.getMyGigs(Object.assign(Object.assign({}, req.query), req.body));
                 (0, response_1.sendResp)(res, docs);
             }

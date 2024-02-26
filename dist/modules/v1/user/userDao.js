@@ -242,6 +242,11 @@ class UserDao extends BaseDao_1.BaseDao {
         };
         return await this.updateOne("users", query, update, {});
     }
+    async updateProfileDetails(params) {
+        let query = {};
+        query._id = params.userId;
+        return await this.findOneAndUpdate("users", query, params, { new: true });
+    }
     async updateUserDetails(params, userData) {
         delete params.password;
         let query = {};
@@ -666,8 +671,8 @@ async changePassword(params: ChangeForgotPasswordRequest | ChangePasswordRequest
         let match = {};
         if (searchKey) {
             match["$or"] = [
-                { "name": { "$regex": searchKey, "$options": "-i" } },
-                { "email": { "$regex": searchKey, "$options": "-i" } }
+                { "name": { "$regex": searchKey, "$options": "mi" } },
+                { "email": { "$regex": searchKey, "$options": "mi" } }
             ];
         }
         if (status) {
@@ -718,8 +723,8 @@ async changePassword(params: ChangeForgotPasswordRequest | ChangePasswordRequest
         let match = {};
         if (searchKey) {
             match["$or"] = [
-                { "name": { "$regex": searchKey, "$options": "-i" } },
-                { "email": { "$regex": searchKey, "$options": "-i" } }
+                { "name": { "$regex": searchKey, "$options": "mi" } },
+                { "email": { "$regex": searchKey, "$options": "mi" } }
             ];
         }
         if (status) {
@@ -1051,9 +1056,9 @@ async changePassword(params: ChangeForgotPasswordRequest | ChangePasswordRequest
             const match = {};
             if (searchKey) {
                 match["$or"] = [
-                    { "name": { "$regex": searchKey, "$options": "-i" } },
-                    { "mobileNo": { "$regex": searchKey, "$options": "-i" } },
-                    { "sno": { "$regex": searchKey, "$options": "-i" } }
+                    { "name": { "$regex": searchKey, "$options": "mi" } },
+                    { "mobileNo": { "$regex": searchKey, "$options": "mi" } },
+                    { "sno": { "$regex": searchKey, "$options": "mi" } }
                 ];
             }
             if (status) {
@@ -1195,6 +1200,19 @@ async changePassword(params: ChangeForgotPasswordRequest | ChangePasswordRequest
             result.signup = result.signup[0] ? result.signup[0].total : 0;
             result.total = result.signup + result.facebook + result.google + result.apple;
             return result;
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
+    async getAllActiveStudent(params) {
+        try {
+            const aggPipe = [];
+            const match = {};
+            match.userType = { $eq: config.CONSTANT.USER_TYPES.student };
+            match.status = config.CONSTANT.STATUS.ACTIVE;
+            aggPipe.push({ $match: match });
+            return await this.aggregate("users", aggPipe, {});
         }
         catch (error) {
             return Promise.reject(error);

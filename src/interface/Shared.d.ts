@@ -2,7 +2,7 @@ import { IUser } from '../modules/v1/models';
 import { CONSTANT } from '../config'
 
 export declare interface Device extends UserId {
-    platform?: number;
+	platform?: 'ios' | 'android'
     deviceId?: string;
     deviceToken?: string;
     refreshToken?: string;
@@ -21,6 +21,7 @@ declare interface TokenData {
 	_id: string;
 	accountLevel: UserType.client | UserType.student;
 	otp?: string;
+	userId?: string;
 	platform: "ios" | "android";
 }
 
