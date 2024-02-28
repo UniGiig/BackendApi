@@ -30,12 +30,12 @@ class UserController {
             else {
                 user = await userDao_1.userDao.createUser(Object.assign(Object.assign({}, params), { otp }));
             }
-            if (config.SERVER.ENVIRONMENT !== "development") {
-                MailManager_1.mailManager.sendStudentSignup({
-                    email: params.email,
-                    otp
-                });
-            }
+            // if (config.SERVER.ENVIRONMENT !== "development") {
+            MailManager_1.mailManager.sendStudentSignup({
+                email: params.email,
+                otp
+            });
+            // }
             const jwt = tokenManger.generateUserToken({
                 type: config.CONSTANT.TOKEN_TYPE.USER_SIGNUP,
                 object: {
@@ -64,7 +64,10 @@ class UserController {
             if ((user === null || user === void 0 ? void 0 : user.email) !== params.email) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
-            if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
+            // if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
+            //     return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
+            // }
+            if (user.otp !== params.otp) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
             await userDao_1.userDao.updateUser({ isEmailVerified: true }, params.userData);
@@ -88,9 +91,9 @@ class UserController {
             const existingUser = await userDao_1.userDao.getUserByMobileNo(params);
             const otp = await appUtils.getRandomOtp();
             params.otp = otp;
-            if (config.SERVER.ENVIRONMENT !== "development") {
-                SmsManager_1.smsManager.sendOtpMessage(params.countryCode, params.mobileNo, otp);
-            }
+            // if (config.SERVER.ENVIRONMENT !== "development") {
+            SmsManager_1.smsManager.sendOtpMessage(params.countryCode, params.mobileNo, otp);
+            // }
             params.userType = config.CONSTANT.USER_TYPES.client;
             params.fullMobileNo = params.countryCode + params.mobileNo;
             let user = {};
@@ -133,7 +136,10 @@ class UserController {
             if ((user === null || user === void 0 ? void 0 : user.mobileNo) !== params.mobileNo) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
-            if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
+            // if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
+            //     return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
+            // }
+            if (user.otp !== params.otp) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
             const userData = await userDao_1.userDao.updateUser({ isMobileVerified: true }, params.userData);
@@ -213,9 +219,9 @@ class UserController {
     async studentSetup(params) {
         try {
             const otp = await appUtils.getRandomOtp();
-            if (config.SERVER.ENVIRONMENT !== "development") {
-                SmsManager_1.smsManager.sendOtpMessage(params.countryCode, params.mobileNo, otp);
-            }
+            // if (config.SERVER.ENVIRONMENT !== "development") {
+            SmsManager_1.smsManager.sendOtpMessage(params.countryCode, params.mobileNo, otp);
+            // }
             await userDao_1.userDao.updateUserDetails({
                 firstName: params.firstName,
                 lastName: params.lastName,
@@ -234,7 +240,10 @@ class UserController {
     async studentSetupOtp(params) {
         try {
             const user = await userDao_1.userDao.findUserById(params.userData);
-            if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
+            // if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
+            //     return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
+            // }
+            if (user.otp !== params.otp) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
             await userDao_1.userDao.updateUser({

@@ -1,56 +1,60 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SERVER = exports.BASE_URL = exports.ENC = exports.SALT = exports.PORT = exports.URI = exports.MONGODB_PORT = exports.MONGODB_HOST = exports.MONGODB_DATABASE = exports.MONGODB_PASSWORD = exports.MONGODB_USER = void 0;
+exports.SERVER = exports.BASE_URL = exports.ENC = exports.SALT = exports.PORT = exports.URI = exports.MONGODB_PORT = exports.MONGODB_HOST = exports.MONGODB_DATABASE = exports.MONGODB_PASSWORD = exports.MONGODB_USER = exports.ENVIRONMENT = void 0;
 const dotenv = require("dotenv");
 const fs = require("fs");
 const path = require("path");
-// export const ENVIRONMENT = process.env.NODE_ENV;
-// switch (ENVIRONMENT) {
-//     case "development": {
-//         if (fs.existsSync(path.join(__dirname, "../../.env.development"))) {
-//             dotenv.config({ path: ".env.development" });
-//         } else {
-//             console.log('No env file found for the current enviroment')
-//             process.exit(1);
-//         }
-//         break;
-//     }
-//     case "testing": {
-//         if (fs.existsSync(path.join(__dirname, "../../.env.testing"))) {
-//             dotenv.config({ path: ".env.testing" });
-//         } else {
-//             console.log('No env file found for the current enviroment')
-//             process.exit(1);
-//         }
-//         break;
-//     }
-//     case "staging": {
-//         if (fs.existsSync(path.join(__dirname, "../../.env.staging"))) {
-//             dotenv.config({ path: ".env.staging" });
-//         } else {
-//             process.exit(1);
-//         }
-//         break;
-//     }
-//     case "production": {
-if (fs.existsSync(path.join(__dirname, "../../.env.production"))) {
-    dotenv.config({ path: ".env.production" });
+exports.ENVIRONMENT = process.env.NODE_ENV;
+switch (exports.ENVIRONMENT) {
+    case "development": {
+        if (fs.existsSync(path.join(__dirname, "../../.env.development"))) {
+            dotenv.config({ path: ".env.development" });
+        }
+        else {
+            console.log('No env file found for the current enviroment');
+            process.exit(1);
+        }
+        break;
+    }
+    case "testing": {
+        if (fs.existsSync(path.join(__dirname, "../../.env.testing"))) {
+            dotenv.config({ path: ".env.testing" });
+        }
+        else {
+            console.log('No env file found for the current enviroment');
+            process.exit(1);
+        }
+        break;
+    }
+    case "staging": {
+        if (fs.existsSync(path.join(__dirname, "../../.env.staging"))) {
+            dotenv.config({ path: ".env.staging" });
+        }
+        else {
+            process.exit(1);
+        }
+        break;
+    }
+    case "production": {
+        if (fs.existsSync(path.join(__dirname, "../../.env.production"))) {
+            dotenv.config({ path: ".env.production" });
+        }
+        else {
+            console.log('No env file found for the current enviroment');
+            process.exit(1);
+        }
+        break;
+    }
+    default: {
+        if (fs.existsSync(path.join(__dirname, "../../.env.local"))) {
+            dotenv.config({ path: ".env.local" });
+        }
+        else {
+            console.log('No env file found for the current enviroment');
+            process.exit(1);
+        }
+    }
 }
-else {
-    console.log('No env file found for the current enviroment');
-    process.exit(1);
-}
-//         break;
-//     }
-//     default: {
-//         if (fs.existsSync(path.join(__dirname, "../../.env.local"))) {
-//             dotenv.config({ path: ".env.local" });
-//         } else {
-//             console.log('No env file found for the current enviroment')
-//             process.exit(1);
-//         }
-//     }
-// }
 exports.MONGODB_USER = process.env["MONGODB_USER"];
 exports.MONGODB_PASSWORD = process.env["MONGODB_PASSWORD"];
 exports.MONGODB_DATABASE = process.env["MONGODB_DATABASE"];
