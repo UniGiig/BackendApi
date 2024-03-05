@@ -244,7 +244,12 @@ export class UserRoute extends BaseRoute {
         this.router.post('/student/request-reset-password', 
             userValidator.requestResetPassword,
             async (req, res) => {
-                
+                try {
+                    let result = await userController.requestForResetPassword(req.body)
+                    return sendResp(res, result)
+                } catch (error) {
+                    return handleError(res, error)
+                }
             }
         )
     }
