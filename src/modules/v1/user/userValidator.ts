@@ -37,6 +37,20 @@ export const verifyToken = celebrate({
     }
 });
 
+export const requestResetPassword = celebrate({
+    body: {
+        email: Joi.string().email()
+    }
+})
+
+export const resetPassword = celebrate({
+    body: {
+        email: Joi.string().email(),
+        password: Joi.string(),
+        otp: Joi.string()
+    }
+})
+
 export const validateUserDetail = celebrate({
     query: {
         userId: Joi.string()

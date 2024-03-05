@@ -339,6 +339,55 @@ class UserController {
             return Promise.reject(error);
         }
     }
+    async requestForResetPassword(params) {
+        try {
+            const userDetails = await userDao_1.userDao.getUserByEmail(params);
+            if (!userDetails || !(userDetails === null || userDetails === void 0 ? void 0 : userDetails.email)) {
+                return Promise.reject(userConstant_1.MESSAGES.ERROR.USER_NOT_EXISTS);
+            }
+            const otp = await appUtils.getRandomOtp();
+            const response = await MailManager_1.mailManager.sendEmailForChangePassword({ email: userDetails.email, otp });
+            console.log("email response for OTP =>", response);
+            params = {
+                userId: userDetails === null || userDetails === void 0 ? void 0 : userDetails._id
+            };
+            console.log("user updation params =>", params);
+            const updatedUser = await userDao_1.userDao.modifyUser(Object.assign(Object.assign({}, params), { otp }));
+            console.log("updated user details =>", updatedUser);
+            return userConstant.MESSAGES.SUCCESS.EMAIL_OTP_SENT;
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
+    async resetPasswordByOTPEmail(params) {
+        try {
+            const userDetails = await userDao_1.userDao.getUserByEmail(params);
+            if (!userDetails || !(userDetails === null || userDetails === void 0 ? void 0 : userDetails.email)) {
+                return Promise.reject(userConstant_1.MESSAGES.ERROR.USER_NOT_EXISTS);
+            }
+            if ((params === null || params === void 0 ? void 0 : params.otp) !== (userDetails === null || userDetails === void 0 ? void 0 : userDetails.otp)) {
+                return Promise.reject(userConstant_1.MESSAGES.ERROR.INVALID_OTP);
+            }
+            if (!(params === null || params === void 0 ? void 0 : params.password)) {
+                return Promise.reject(userConstant_1.MESSAGES.ERROR.PASSWORD_IS_REQUIRED);
+            }
+            params.hash = await appUtils.encryptHashPassword(params.password);
+            console.log("params by hashing password =>", params);
+            params = {
+                hash: params === null || params === void 0 ? void 0 : params.hash,
+                userId: userDetails === null || userDetails === void 0 ? void 0 : userDetails._id,
+                otp: null
+            };
+            console.log("params to be updated =>", params);
+            const userUpdate = await userDao_1.userDao.modifyUser(Object.assign({}, params));
+            console.log("updated user details =>", userUpdate);
+            return userConstant.MESSAGES.SUCCESS.CHANGE_PASSWORD;
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
 }
 exports.UserController = UserController;
 exports.userController = new UserController();

@@ -401,6 +401,7 @@ export const CONSTANT = {
             RESET_PASSWORD: "Reset password link",
             VERIFY_EMAIL: "Verify e-mail address",
             WELCOME: "Welcome to Demo!",
+            STUDENT_RESET_PASSWORD: 'Reset your password!',
             CARSH_EMAIL: "Demo App Crash Email",
             IMPORT_SHEET_FAILURE: "Import Sheet Failure",
             CONTACT_US: "Contact Us"
