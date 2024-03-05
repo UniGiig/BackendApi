@@ -5,7 +5,7 @@ import { celebrate, Joi, errors, Segments } from 'celebrate';
 import { fieldsValidator } from "../../../utils";
 
 const validateNotificationList = celebrate({
-    body: {
+    query: {
 		pageNo: Joi.number().default(1).optional().description("Page no"),
 		limit: Joi.number().default(20).optional().description("limit")
 	}

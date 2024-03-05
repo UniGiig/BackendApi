@@ -21,7 +21,7 @@ class NotificationRoute extends routes_1.BaseRoute {
     init() {
         this.router.get("/list", notificationValidator.validateNotificationList, AuthToken_1.auth.UserAuth, async (req, res) => {
             try {
-                let result = await notificationController_1.notificationController.notificationList(req.body, req.body.userData);
+                let result = await notificationController_1.notificationController.notificationList(req.query, req.body.userData);
                 return (0, response_1.sendResp)(res, result);
             }
             catch (err) {

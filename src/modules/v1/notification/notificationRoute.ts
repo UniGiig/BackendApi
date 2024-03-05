@@ -32,7 +32,7 @@ export class NotificationRoute extends BaseRoute {
             auth.UserAuth,
             async (req: any, res: any) => {
                 try {
-                    let result = await notificationController.notificationList(req.body, req.body.userData)
+                    let result = await notificationController.notificationList(req.query, req.body.userData)
                     return sendResp(res, result);
                 } catch (err) {
                     return handleError(res, err);
