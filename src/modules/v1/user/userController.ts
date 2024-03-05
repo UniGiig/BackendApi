@@ -389,7 +389,7 @@ export class UserController {
             const response = await mailManager.sendEmailForChangePassword({ email: userDetails.email, otp });
             console.log("email response for OTP =>", response);
             params = {
-                _id: userDetails?._id
+                userId: userDetails?._id
             }
             console.log("user updation params =>", params);
             const updatedUser = await userDao.modifyUser({...params, otp});
