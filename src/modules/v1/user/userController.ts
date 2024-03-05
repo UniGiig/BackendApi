@@ -386,7 +386,7 @@ export class UserController {
                 return Promise.reject(MESSAGES.ERROR.USER_NOT_EXISTS);
             }
             const otp = await appUtils.getRandomOtp();
-            const response = mailManager.sendEmailForChangePassword({ email: userDetails.email, otp });
+            const response = await mailManager.sendEmailForChangePassword({ email: userDetails.email, otp });
             console.log("email response for OTP =>", response);
             params = {
                 _id: userDetails?._id
@@ -395,6 +395,34 @@ export class UserController {
             const updatedUser = await userDao.modifyUser({...params, otp});
             console.log("updated user details =>", updatedUser);
             return userConstant.MESSAGES.SUCCESS.EMAIL_OTP_SENT;
+        } catch (error) {
+            return Promise.reject(error);
+        }
+    }
+
+    async resetPasswordByOTPEmail(params) {
+        try {
+            const userDetails = await userDao.getUserByEmail(params);
+            if(!userDetails || !userDetails?.email){
+                return Promise.reject(MESSAGES.ERROR.USER_NOT_EXISTS);
+            }
+            if(params?.otp !== userDetails?.otp){
+                return Promise.reject(MESSAGES.ERROR.INVALID_OTP);
+            }
+            if(!params?.password){
+                return Promise.reject(MESSAGES.ERROR.PASSWORD_IS_REQUIRED)
+            }
+            params.hash = await appUtils.encryptHashPassword(params.password);
+            console.log("params by hashing password =>", params);
+            params = {
+                hash: params?.hash,
+                userId: userDetails?._id,
+                otp: null
+            }
+            console.log("params to be updated =>", params);
+            const userUpdate = await userDao.modifyUser({...params})
+            console.log("updated user details =>", userUpdate);
+            return userConstant.MESSAGES.SUCCESS.CHANGE_PASSWORD;
         } catch (error) {
             return Promise.reject(error);
         }

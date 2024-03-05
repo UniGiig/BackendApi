@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.validateUserList = exports.validateLoginWithOtp = exports.validateLogin = exports.changeForgetPassword = exports.resendOtp = exports.commonVerifyOtp = exports.validatePushKey = exports.validateAddProfilePic = exports.validateStudentSetupFinish = exports.validateStudentSetupOtp = exports.validateStudentSetup = exports.validateFinishClientSignup = exports.verifyOtp = exports.clientSignup = exports.validateFinishStudentSignup = exports.verifyEmailOtp = exports.studentSignup = exports.changePassword = exports.validateMultiBlock = exports.validateBlockUser = exports.validateDeleteUser = exports.validateProfile = exports.validateUserDetail = exports.requestResetPassword = exports.verifyToken = exports.changeForgotPassword = exports.forgotPassword = exports.profile = void 0;
+exports.validateUserList = exports.validateLoginWithOtp = exports.validateLogin = exports.changeForgetPassword = exports.resendOtp = exports.commonVerifyOtp = exports.validatePushKey = exports.validateAddProfilePic = exports.validateStudentSetupFinish = exports.validateStudentSetupOtp = exports.validateStudentSetup = exports.validateFinishClientSignup = exports.verifyOtp = exports.clientSignup = exports.validateFinishStudentSignup = exports.verifyEmailOtp = exports.studentSignup = exports.changePassword = exports.validateMultiBlock = exports.validateBlockUser = exports.validateDeleteUser = exports.validateProfile = exports.validateUserDetail = exports.resetPassword = exports.requestResetPassword = exports.verifyToken = exports.changeForgotPassword = exports.forgotPassword = exports.profile = void 0;
 const constant_1 = require("../../../config/constant");
 const celebrate_1 = require("celebrate");
 const utils_1 = require("../../../utils");
@@ -38,6 +38,13 @@ exports.verifyToken = (0, celebrate_1.celebrate)({
 exports.requestResetPassword = (0, celebrate_1.celebrate)({
     body: {
         email: celebrate_1.Joi.string().email()
+    }
+});
+exports.resetPassword = (0, celebrate_1.celebrate)({
+    body: {
+        email: celebrate_1.Joi.string().email(),
+        password: celebrate_1.Joi.string(),
+        otp: celebrate_1.Joi.string()
     }
 });
 exports.validateUserDetail = (0, celebrate_1.celebrate)({

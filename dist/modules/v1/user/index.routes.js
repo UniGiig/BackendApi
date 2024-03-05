@@ -199,6 +199,15 @@ class UserRoute extends routes_1.BaseRoute {
                 return (0, response_1.handleError)(res, error);
             }
         });
+        this.router.post('/student/reset-password', userValidator.resetPassword, async (req, res) => {
+            try {
+                let result = await userController_1.userController.resetPasswordByOTPEmail(req.body);
+                return (0, response_1.sendResp)(res, result);
+            }
+            catch (error) {
+                return (0, response_1.handleError)(res, error);
+            }
+        });
     }
 }
 exports.UserRoute = UserRoute;
