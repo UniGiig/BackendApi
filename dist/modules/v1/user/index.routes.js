@@ -190,6 +190,8 @@ class UserRoute extends routes_1.BaseRoute {
                 (0, response_1.handleError)(res, error);
             }
         });
+        this.router.post('/student/request-reset-password', userValidator.requestResetPassword, async (req, res) => {
+        });
     }
 }
 exports.UserRoute = UserRoute;
