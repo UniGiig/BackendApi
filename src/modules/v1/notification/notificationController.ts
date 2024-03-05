@@ -14,9 +14,9 @@ export class NotificationController {
 	async notificationList (params: ListingRequest, tokenData: TokenData) {
 		try {
 			const step1 = await notificationDao.notificationList(params, tokenData);
-			const notificationUnreadCount = await notificationDao.unreadUserNotificationCount(tokenData._id);
+			const unreadNotifications = await notificationDao.unreadUserNotificationCount(tokenData._id);
 
-			return notificationConstant.MESSAGES.SUCCESS.NOTIFICATION_LIST({ "notificationList": step1, "notificationUnreadCount": notificationUnreadCount });
+			return notificationConstant.MESSAGES.SUCCESS.NOTIFICATION_LIST({ "notificationList": step1, "unreadNotifications": unreadNotifications });
 		} catch (error) {
 			throw error;
 		}
@@ -27,10 +27,10 @@ export class NotificationController {
 	 */
 	async userReadNotification (params: NotificationRequest.ReadNotification, tokenData: TokenData) {
 		try {
-			await notificationDao.readUserNotification(params, tokenData);
-			const notificationUnreadCount = await notificationDao.unreadUserNotificationCount(tokenData._id);
+			const notification = await notificationDao.readUserNotification(params, tokenData);
+			const unreadNotifications = await notificationDao.unreadUserNotificationCount(tokenData._id);
 
-			return config.MESSAGES.SUCCESS.DEFAULT({"notificationUnreadCount": notificationUnreadCount});
+			return config.MESSAGES.SUCCESS.DEFAULT({"notification": notification,"unreadNotifications": unreadNotifications});
 		} catch (error) {
 			throw error;
 		}
@@ -42,9 +42,9 @@ export class NotificationController {
 	async deleteUserNotification (params: NotificationRequest.ReadNotification, tokenData: TokenData) {
 		try {
 			await notificationDao.deleteUserNotification(params, tokenData);
-			const notificationUnreadCount = await notificationDao.unreadUserNotificationCount(tokenData._id);
+			const unreadNotifications = await notificationDao.unreadUserNotificationCount(tokenData._id);
 
-			return notificationConstant.MESSAGES.SUCCESS.NOTIFICATION_DELETED({"notificationUnreadCount": notificationUnreadCount});
+			return notificationConstant.MESSAGES.SUCCESS.NOTIFICATION_DELETED({"unreadNotifications": unreadNotifications});
 		} catch (error) {
 			throw error;
 		}
@@ -56,9 +56,9 @@ export class NotificationController {
 	async deleteUserNotifications (params: NotificationRequest.ReadNotification, tokenData: TokenData) {
 		try {
 			await notificationDao.deleteUserAllNotification(params, tokenData);
-			const notificationUnreadCount = await notificationDao.unreadUserNotificationCount(tokenData._id);
+			const unreadNotifications = await notificationDao.unreadUserNotificationCount(tokenData._id);
 
-			return notificationConstant.MESSAGES.SUCCESS.NOTIFICATION_DELETED({"notificationUnreadCount": notificationUnreadCount});
+			return notificationConstant.MESSAGES.SUCCESS.NOTIFICATION_DELETED({"unreadNotifications": unreadNotifications});
 		} catch (error) {
 			throw error;
 		}
@@ -70,9 +70,9 @@ export class NotificationController {
 	async adminNotificationCount (params: NotificationRequest.ReadNotification, tokenData: TokenData) {
 		try {
 
-			const notificationUnreadCount = await notificationDao.unreadAdminNotificationCount();
+			const unreadNotifications = await notificationDao.unreadAdminNotificationCount();
 
-			return notificationConstant.MESSAGES.SUCCESS.NOTIFICATION_LIST({"notificationUnreadCount": notificationUnreadCount});
+			return notificationConstant.MESSAGES.SUCCESS.NOTIFICATION_LIST({"unreadNotifications": unreadNotifications});
 		} catch (error) {
 			throw error;
 		}
