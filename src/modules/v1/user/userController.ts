@@ -378,5 +378,26 @@ export class UserController {
             return Promise.reject(error)
         }
     }
+
+    async requestForResetPassword(params) {
+        try {
+            const userDetails = await userDao.getUserByEmail(params);
+            if(!userDetails || !userDetails?.email){
+                return Promise.reject(MESSAGES.ERROR.USER_NOT_EXISTS);
+            }
+            const otp = await appUtils.getRandomOtp();
+            const response = mailManager.sendEmailForChangePassword({ email: userDetails.email, otp });
+            console.log("email response for OTP =>", response);
+            params = {
+                _id: userDetails?._id
+            }
+            console.log("user updation params =>", params);
+            const updatedUser = await userDao.modifyUser({...params, otp});
+            console.log("updated user details =>", updatedUser);
+            return userConstant.MESSAGES.SUCCESS.EMAIL_OTP_SENT;
+        } catch (error) {
+            return Promise.reject(error);
+        }
+    }
 }
 export const userController = new UserController();

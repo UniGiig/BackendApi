@@ -207,6 +207,18 @@ export class MailManager {
 			"content": mailContent
 		});
 	}
+
+	async sendEmailForChangePassword(params) {
+		const mailContent = await (new TemplateUtil(config.SERVER.TEMPLATE_PATH + "student-change-password-otp.html"))
+			.compileFile({
+				"year": new Date().getFullYear(),
+				"otp": params.otp,
+				"email": params.email,
+				...this.mailUtils
+
+			});
+		await this.sendMail({ "email": params.email, "subject": config.CONSTANT.EMAIL_TEMPLATE.SUBJECT.STUDENT_RESET_PASSWORD, "content": mailContent });
+	}
 }
 
 export const mailManager = new MailManager();

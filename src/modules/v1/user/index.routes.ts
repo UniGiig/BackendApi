@@ -240,5 +240,12 @@ export class UserRoute extends BaseRoute {
                     handleError(res, error)
                 }
             })
+
+        this.router.post('/student/request-reset-password', 
+            userValidator.requestResetPassword,
+            async (req, res) => {
+                
+            }
+        )
     }
 }
