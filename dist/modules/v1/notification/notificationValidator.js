@@ -4,7 +4,7 @@ exports.validateReadNotification = exports.validateNotificationList = void 0;
 const constant_1 = require("../../../config/constant");
 const celebrate_1 = require("celebrate");
 const validateNotificationList = (0, celebrate_1.celebrate)({
-    body: {
+    query: {
         pageNo: celebrate_1.Joi.number().default(1).optional().description("Page no"),
         limit: celebrate_1.Joi.number().default(20).optional().description("limit")
     }
