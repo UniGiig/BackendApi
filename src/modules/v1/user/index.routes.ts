@@ -243,6 +243,7 @@ export class UserRoute extends BaseRoute {
 
         this.router.post('/student/request-reset-password', 
             userValidator.requestResetPassword,
+            auth.BasicAuth,
             async (req, res) => {
                 try {
                     let result = await userController.requestForResetPassword(req.body)
@@ -254,6 +255,7 @@ export class UserRoute extends BaseRoute {
         )
         this.router.post('/student/reset-password', 
             userValidator.resetPassword,
+            auth.BasicAuth,
             async (req, res) => {
                 try {
                     let result = await userController.resetPasswordByOTPEmail(req.body)
