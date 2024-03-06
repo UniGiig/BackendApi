@@ -12,6 +12,7 @@ let pushNotification = async function (data) {
             resolve(Promise.all(promiseResult));
         }
         catch (error) {
+            console.log("push notification error =>", error);
             reject(error);
         }
     });

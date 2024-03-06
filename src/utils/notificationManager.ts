@@ -127,6 +127,7 @@ export const sendUserRequestPush = async (params) => {
 				"deviceType": step1[0].platform
 			};
 			let step3 = await pushManager.pushNotification(chunkNoticiationPayload);
+			console.log("step 3 =>", step3);
 		}
 	}
 };

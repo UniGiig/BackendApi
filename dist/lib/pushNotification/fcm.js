@@ -45,6 +45,7 @@ let sendPush = async function (deviceId, deviceType, payload) {
             });
         }
         catch (error) {
+            console.log("fcm =>", error);
             reject(error);
         }
     });
