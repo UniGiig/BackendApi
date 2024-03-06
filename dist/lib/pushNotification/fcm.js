@@ -37,6 +37,7 @@ let sendPush = async function (deviceId, deviceType, payload) {
                 console.log(error, response);
                 if (error) {
                     console.log(error);
+                    console.log("*******************FCM SEND PUSH NOTIFICATION ERROR*******************", error, response);
                     // reject(error);
                 }
                 else {
