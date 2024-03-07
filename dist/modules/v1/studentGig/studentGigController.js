@@ -41,6 +41,7 @@ class SavedGigController {
                     select: 'firstName lastName profilePicture aboutYourSelf jobsCompleted userType zipcode'
                 }
             ]);
+            console.log("result =>", result);
             // Add the gig to the result
             result.gigId = gig;
             // Return the result

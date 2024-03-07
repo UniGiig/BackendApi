@@ -51,9 +51,10 @@ export class StudentGigDao extends BaseDao {
         try {
             const data = {
                 gigId: params.gigId,
-                userId: params.userData
+                userId: params.userData,
+                whyHireMe: params?.whyHireMe
             }
-            
+            console.log("gig save data =>", data);
             await this.save('studentGigs', data)
             await this.findOneAndUpdate('users', { _id: params.userData._id }, {$inc: {'jobsApplied': 1}}, {})
             await this.findOneAndUpdate('gigs', { _id: params.gigId }, {$inc : {'appliedUsers' : 1}}, {})
