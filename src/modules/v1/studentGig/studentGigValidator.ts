@@ -18,7 +18,8 @@ export const validateGetApplicant = celebrate({
 
 export const validateApply = celebrate({
     body: {
-        gigId: Joi.string().required()
+        gigId: Joi.string().required(),
+        whyHireMe: Joi.string().required()
     }
 })
 

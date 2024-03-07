@@ -18,7 +18,8 @@ exports.validateGetApplicant = (0, celebrate_1.celebrate)({
 });
 exports.validateApply = (0, celebrate_1.celebrate)({
     body: {
-        gigId: celebrate_1.Joi.string().required()
+        gigId: celebrate_1.Joi.string().required(),
+        whyHireMe: celebrate_1.Joi.string().required()
     }
 });
 exports.validateGet = (0, celebrate_1.celebrate)({
