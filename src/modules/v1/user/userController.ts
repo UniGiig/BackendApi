@@ -50,6 +50,10 @@ export class UserController {
 
 
             await loginHistoryDao.removeDeviceById({ "userId": user._id });
+            if(!params?.userId){
+                params.userId = user?.id
+            }
+            console.log("Save login histories params =>", params);
             loginHistoryDao.createUserLoginHistory(params);
 
             return userConstant.MESSAGES.SUCCESS.SIGNUP({
