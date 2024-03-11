@@ -393,7 +393,7 @@ class UserController {
         }
     }
     async resetPasswordByOTPEmail(token, params) {
-        var _a;
+        var _a, _b;
         try {
             let jwtPayload = await (0, tokenManager_1.decodeToken)({ accessToken: token });
             console.log("jwt payload =>", jwtPayload);
@@ -405,7 +405,7 @@ class UserController {
             if (!userDetails || !(userDetails === null || userDetails === void 0 ? void 0 : userDetails.email)) {
                 return Promise.reject(userConstant_1.MESSAGES.ERROR.USER_NOT_EXISTS);
             }
-            if ((params === null || params === void 0 ? void 0 : params.otp) !== (userDetails === null || userDetails === void 0 ? void 0 : userDetails.otp)) {
+            if (((_b = jwtPayload === null || jwtPayload === void 0 ? void 0 : jwtPayload.payload) === null || _b === void 0 ? void 0 : _b.otp) !== (userDetails === null || userDetails === void 0 ? void 0 : userDetails.otp)) {
                 return Promise.reject(userConstant_1.MESSAGES.ERROR.INVALID_OTP);
             }
             if (!(params === null || params === void 0 ? void 0 : params.password)) {

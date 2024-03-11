@@ -444,7 +444,7 @@ export class UserController {
             if(!userDetails || !userDetails?.email){
                 return Promise.reject(MESSAGES.ERROR.USER_NOT_EXISTS);
             }
-            if(params?.otp !== userDetails?.otp){
+            if(jwtPayload?.payload?.otp !== userDetails?.otp){
                 return Promise.reject(MESSAGES.ERROR.INVALID_OTP);
             }
             if(!params?.password){
