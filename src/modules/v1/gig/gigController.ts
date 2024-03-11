@@ -35,7 +35,7 @@ export class GigController {
             params = {...params, Id: id};
             console.log("params =>", params);
             const gigDetail = await gigDao.getGigById(params);
-            console.log("git details =>", gigDetail);
+            console.log("gig details =>", gigDetail);
             if (gigDetail?.userId.toString() !== params.userData._id) {
                 return Promise.reject(MESSAGES.ERROR.INVAILID_GIG_ID);
             }

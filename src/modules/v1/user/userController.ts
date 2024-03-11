@@ -10,7 +10,9 @@ import { smsManager } from "./../../../lib/SmsManager";
 import { mailManager } from "./../../../lib/MailManager";
 import * as appUtils from "../../../utils/appUtils";
 import { MESSAGES } from "./userConstant";
+import * as MESSAGE_CONSTANTS from '../../../config/message.constant';
 import { loginHistoryDao } from "../loginHistory";
+import { decodeToken, verifyToken } from "../../../utils/tokenManager";
 export class UserController {
     async studentSignup(params: UserRequest.StudentSignup) {
         try {
@@ -404,9 +406,46 @@ export class UserController {
         }
     }
 
-    async resetPasswordByOTPEmail(params) {
+    async verifyResetPasswordOTP(params) {
         try {
             const userDetails = await userDao.getUserByEmail(params);
+            if(!userDetails || !userDetails?.email){
+                return Promise.reject(MESSAGES.ERROR.USER_NOT_EXISTS);
+            }
+            if(params?.otp !== userDetails?.otp){
+                return Promise.reject(MESSAGES.ERROR.INVALID_OTP);
+            }
+            const jwt = tokenManger.generateUserToken({
+                type: config.CONSTANT.TOKEN_TYPE.CHANGE_PASSWORD,
+                object: {
+                    _id: userDetails?._id,
+                    accountLevel: config.CONSTANT.USER_TYPES.student,
+                    platform: params.platform,
+                    otp: userDetails?.otp
+                },
+                salt: config.SERVER.JWT_CERT_KEY
+            })
+            console.log("generated jwt =>", jwt);
+            return config.MESSAGES.SUCCESS.RESPONSE({ jwt })
+        } catch (error) {
+            return Promise.reject(error);
+        }
+    }
+
+    async resetPasswordByOTPEmail(token, params) {
+        try {
+            let jwtPayload = await decodeToken({ accessToken: token });
+            console.log("jwt payload =>", jwtPayload);
+            if(!jwtPayload){
+                return Promise.reject(MESSAGE_CONSTANTS.MESSAGES.ERROR.INVALID_TOKEN);
+            }   
+            let tokenData = await verifyToken({accessToken: token}, config.CONSTANT.ACCOUNT_LEVEL.USER);
+            if(!tokenData || !tokenData?.userId){
+                return Promise.reject(MESSAGE_CONSTANTS.MESSAGES.ERROR.INVALID_TOKEN);
+            }
+            console.log("token data =>", tokenData);
+            const userDetails = await userDao.findUserById({_id: tokenData?.userId});
+            console.log("user details =>", userDetails);
             if(!userDetails || !userDetails?.email){
                 return Promise.reject(MESSAGES.ERROR.USER_NOT_EXISTS);
             }

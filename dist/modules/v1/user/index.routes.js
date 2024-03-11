@@ -8,6 +8,7 @@ const userController_1 = require("./userController");
 const AuthToken_1 = require("../../../middleware/AuthToken");
 const userAccess_1 = require("../../../middleware/userAccess");
 const config_1 = require("../../../config");
+const message_constant_1 = require("../../../config/message.constant");
 class UserRoute extends routes_1.BaseRoute {
     constructor() {
         super();
@@ -199,9 +200,28 @@ class UserRoute extends routes_1.BaseRoute {
                 return (0, response_1.handleError)(res, error);
             }
         });
+        this.router.post('/student/verify-reset-password-otp', userValidator.verifyResetPasswordOTP, AuthToken_1.auth.BasicAuth, async (req, res) => {
+            try {
+                let result = await userController_1.userController.verifyResetPasswordOTP(req.body);
+                return (0, response_1.sendResp)(res, result);
+            }
+            catch (error) {
+                return (0, response_1.handleError)(res, error);
+            }
+        });
         this.router.post('/student/reset-password', userValidator.resetPassword, AuthToken_1.auth.BasicAuth, async (req, res) => {
             try {
-                let result = await userController_1.userController.resetPasswordByOTPEmail(req.body);
+                let token = req.headers['authorization'];
+                if (!token) {
+                    return (0, response_1.sendResp)(res, message_constant_1.MESSAGES.ERROR.SESSION_TOKEN_NOT_PROVIDED);
+                }
+                console.log("token =>", token);
+                token = token.toString().replace("Bearer", " ").trim();
+                if (!token) {
+                    return (0, response_1.sendResp)(res, message_constant_1.MESSAGES.ERROR.INVALID_SESSION_TOKEN);
+                }
+                console.log("final token =>", token);
+                let result = await userController_1.userController.resetPasswordByOTPEmail(token, req.body);
                 return (0, response_1.sendResp)(res, result);
             }
             catch (error) {

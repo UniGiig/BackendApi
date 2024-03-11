@@ -43,11 +43,19 @@ export const requestResetPassword = celebrate({
     }
 })
 
-export const resetPassword = celebrate({
+export const verifyResetPasswordOTP = celebrate({
     body: {
         email: Joi.string().email(),
+        otp: Joi.string(),
+        platform: Joi.string().default("ios").valid("ios", "android").optional(),
+    }
+})
+
+export const resetPassword = celebrate({
+    body: {
+        email: Joi.string(),
+        token: Joi.string(),
         password: Joi.string(),
-        otp: Joi.string()
     }
 })
 

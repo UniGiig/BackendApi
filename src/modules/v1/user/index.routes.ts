@@ -6,6 +6,7 @@ import { auth } from "../../../middleware/AuthToken";
 import { userAccess } from '../../../middleware/userAccess';
 import { UserType } from './userModel';
 import { CONSTANT } from '../../../config';
+import { MESSAGES } from '../../../config/message.constant'
 export class UserRoute extends BaseRoute {
 
     public static path = '/user';
@@ -253,12 +254,34 @@ export class UserRoute extends BaseRoute {
                 }
             }
         )
+        this.router.post('/student/verify-reset-password-otp', 
+            userValidator.verifyResetPasswordOTP,
+            auth.BasicAuth,
+            async (req, res) => {
+                try {
+                    let result = await userController.verifyResetPasswordOTP(req.body)
+                    return sendResp(res, result)
+                } catch (error) {
+                    return handleError(res, error)
+                }
+            }
+        )
         this.router.post('/student/reset-password', 
             userValidator.resetPassword,
             auth.BasicAuth,
             async (req, res) => {
                 try {
-                    let result = await userController.resetPasswordByOTPEmail(req.body)
+                    let token = req.headers['authorization'];
+                    if(!token){
+                        return sendResp(res, MESSAGES.ERROR.SESSION_TOKEN_NOT_PROVIDED);
+                    }
+                    console.log("token =>", token);
+                    token = token.toString().replace("Bearer", " ").trim();
+                    if(!token){
+                        return sendResp(res, MESSAGES.ERROR.INVALID_SESSION_TOKEN);
+                    }
+                    console.log("final token =>", token);
+                    let result = await userController.resetPasswordByOTPEmail(token, req.body)
                     return sendResp(res, result)
                 } catch (error) {
                     return handleError(res, error)

@@ -438,7 +438,8 @@ exports.CONSTANT = {
         VERIFY_EMAIL: "VERIFY_EMAIL",
         CREATE_ADMIN: "CREATE_ADMIN",
         ADMIN_LOGIN: "ADMIN_LOGIN",
-        Demo_PANEL_LOGIN: "Demo_PANEL_LOGIN"
+        Demo_PANEL_LOGIN: "Demo_PANEL_LOGIN",
+        CHANGE_PASSWORD: 'CHANGE_PASSWORD'
     },
     ADMIN_TYPE: {
         ADMIN: "admin",

@@ -12,7 +12,9 @@ const SmsManager_1 = require("./../../../lib/SmsManager");
 const MailManager_1 = require("./../../../lib/MailManager");
 const appUtils = require("../../../utils/appUtils");
 const userConstant_1 = require("./userConstant");
+const MESSAGE_CONSTANTS = require("../../../config/message.constant");
 const loginHistory_1 = require("../loginHistory");
+const tokenManager_1 = require("../../../utils/tokenManager");
 class UserController {
     async studentSignup(params) {
         try {
@@ -364,9 +366,46 @@ class UserController {
             return Promise.reject(error);
         }
     }
-    async resetPasswordByOTPEmail(params) {
+    async verifyResetPasswordOTP(params) {
         try {
             const userDetails = await userDao_1.userDao.getUserByEmail(params);
+            if (!userDetails || !(userDetails === null || userDetails === void 0 ? void 0 : userDetails.email)) {
+                return Promise.reject(userConstant_1.MESSAGES.ERROR.USER_NOT_EXISTS);
+            }
+            if ((params === null || params === void 0 ? void 0 : params.otp) !== (userDetails === null || userDetails === void 0 ? void 0 : userDetails.otp)) {
+                return Promise.reject(userConstant_1.MESSAGES.ERROR.INVALID_OTP);
+            }
+            const jwt = tokenManger.generateUserToken({
+                type: config.CONSTANT.TOKEN_TYPE.CHANGE_PASSWORD,
+                object: {
+                    _id: userDetails === null || userDetails === void 0 ? void 0 : userDetails._id,
+                    accountLevel: config.CONSTANT.USER_TYPES.student,
+                    platform: params.platform,
+                    otp: userDetails === null || userDetails === void 0 ? void 0 : userDetails.otp
+                },
+                salt: config.SERVER.JWT_CERT_KEY
+            });
+            console.log("generated jwt =>", jwt);
+            return config.MESSAGES.SUCCESS.RESPONSE({ jwt });
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
+    async resetPasswordByOTPEmail(token, params) {
+        try {
+            let jwtPayload = await (0, tokenManager_1.decodeToken)({ accessToken: token });
+            console.log("jwt payload =>", jwtPayload);
+            if (!jwtPayload) {
+                return Promise.reject(MESSAGE_CONSTANTS.MESSAGES.ERROR.INVALID_TOKEN);
+            }
+            let tokenData = await (0, tokenManager_1.verifyToken)({ accessToken: token }, config.CONSTANT.ACCOUNT_LEVEL.USER);
+            if (!tokenData || !(tokenData === null || tokenData === void 0 ? void 0 : tokenData.userId)) {
+                return Promise.reject(MESSAGE_CONSTANTS.MESSAGES.ERROR.INVALID_TOKEN);
+            }
+            console.log("token data =>", tokenData);
+            const userDetails = await userDao_1.userDao.findUserById({ _id: tokenData === null || tokenData === void 0 ? void 0 : tokenData.userId });
+            console.log("user details =>", userDetails);
             if (!userDetails || !(userDetails === null || userDetails === void 0 ? void 0 : userDetails.email)) {
                 return Promise.reject(userConstant_1.MESSAGES.ERROR.USER_NOT_EXISTS);
             }
