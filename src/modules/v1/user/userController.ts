@@ -438,13 +438,8 @@ export class UserController {
             console.log("jwt payload =>", jwtPayload);
             if(!jwtPayload){
                 return Promise.reject(MESSAGE_CONSTANTS.MESSAGES.ERROR.INVALID_TOKEN);
-            }   
-            let tokenData = await verifyToken({accessToken: token}, config.CONSTANT.ACCOUNT_LEVEL.USER);
-            if(!tokenData || !tokenData?.userId){
-                return Promise.reject(MESSAGE_CONSTANTS.MESSAGES.ERROR.INVALID_TOKEN);
             }
-            console.log("token data =>", tokenData);
-            const userDetails = await userDao.findUserById({_id: tokenData?.userId});
+            const userDetails = await userDao.findUserById({_id: jwtPayload?.payload?._id});
             console.log("user details =>", userDetails);
             if(!userDetails || !userDetails?.email){
                 return Promise.reject(MESSAGES.ERROR.USER_NOT_EXISTS);

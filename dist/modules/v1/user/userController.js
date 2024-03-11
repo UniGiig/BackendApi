@@ -393,18 +393,14 @@ class UserController {
         }
     }
     async resetPasswordByOTPEmail(token, params) {
+        var _a;
         try {
             let jwtPayload = await (0, tokenManager_1.decodeToken)({ accessToken: token });
             console.log("jwt payload =>", jwtPayload);
             if (!jwtPayload) {
                 return Promise.reject(MESSAGE_CONSTANTS.MESSAGES.ERROR.INVALID_TOKEN);
             }
-            let tokenData = await (0, tokenManager_1.verifyToken)({ accessToken: token }, config.CONSTANT.ACCOUNT_LEVEL.USER);
-            if (!tokenData || !(tokenData === null || tokenData === void 0 ? void 0 : tokenData.userId)) {
-                return Promise.reject(MESSAGE_CONSTANTS.MESSAGES.ERROR.INVALID_TOKEN);
-            }
-            console.log("token data =>", tokenData);
-            const userDetails = await userDao_1.userDao.findUserById({ _id: tokenData === null || tokenData === void 0 ? void 0 : tokenData.userId });
+            const userDetails = await userDao_1.userDao.findUserById({ _id: (_a = jwtPayload === null || jwtPayload === void 0 ? void 0 : jwtPayload.payload) === null || _a === void 0 ? void 0 : _a._id });
             console.log("user details =>", userDetails);
             if (!userDetails || !(userDetails === null || userDetails === void 0 ? void 0 : userDetails.email)) {
                 return Promise.reject(userConstant_1.MESSAGES.ERROR.USER_NOT_EXISTS);
