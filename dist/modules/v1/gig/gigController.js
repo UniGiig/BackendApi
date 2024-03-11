@@ -35,12 +35,14 @@ class GigController {
             params = Object.assign(Object.assign({}, params), { Id: id });
             console.log("params =>", params);
             const gigDetail = await gigDao_1.gigDao.getGigById(params);
+            console.log("git details =>", gigDetail);
             if ((gigDetail === null || gigDetail === void 0 ? void 0 : gigDetail.userId.toString()) !== params.userData._id) {
                 return Promise.reject(gigConstant_1.MESSAGES.ERROR.INVAILID_GIG_ID);
             }
             const gigId = gigDetail._id;
             delete gigDetail._id;
             const updateGig = Object.assign(Object.assign(Object.assign({}, gigDetail), params), { gigId, action: config.CONSTANT.GIG_ACTIONS.UPDATE });
+            console.log("update gig params =>", updateGig);
             gigHistoryDao_1.gigHistoryDao.addGigHistory(updateGig);
             const gigUpdate = await gigDao_1.gigDao.updateGig(params);
             return config.MESSAGES.SUCCESS.RESPONSE(gigUpdate);

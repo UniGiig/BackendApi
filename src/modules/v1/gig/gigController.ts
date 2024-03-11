@@ -35,6 +35,7 @@ export class GigController {
             params = {...params, Id: id};
             console.log("params =>", params);
             const gigDetail = await gigDao.getGigById(params);
+            console.log("git details =>", gigDetail);
             if (gigDetail?.userId.toString() !== params.userData._id) {
                 return Promise.reject(MESSAGES.ERROR.INVAILID_GIG_ID);
             }
@@ -44,10 +45,10 @@ export class GigController {
             delete gigDetail._id;
 
             const updateGig = { ...gigDetail, ...params, gigId, action: config.CONSTANT.GIG_ACTIONS.UPDATE };
+            console.log("update gig params =>", updateGig);
             gigHistoryDao.addGigHistory(updateGig);
 
             const gigUpdate = await gigDao.updateGig(params);
-
             return config.MESSAGES.SUCCESS.RESPONSE(gigUpdate);
         } catch (error) {
             return Promise.reject(error)
