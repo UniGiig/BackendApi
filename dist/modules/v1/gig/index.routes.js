@@ -43,6 +43,7 @@ class GigRoute extends routes_1.BaseRoute {
         // Update the gig details
         this.router.put("/", gigValidator.validateUpdateGig, AuthToken_1.auth.UserAuth, async (req, res) => {
             try {
+                console.log("request body and params =>", req.query, req.body);
                 const docs = await gigController_1.gigController.updateGig(req.body);
                 (0, response_1.sendResp)(res, docs);
             }

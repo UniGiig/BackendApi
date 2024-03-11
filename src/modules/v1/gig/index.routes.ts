@@ -57,6 +57,7 @@ export class GigRoute extends BaseRoute {
             auth.UserAuth,
             async (req, res) => {
                 try {
+                    console.log("request body and params =>", req.query, req.body);
                     const docs = await gigController.updateGig(req.body);
                     sendResp(res, docs)
                 } catch (error) {
