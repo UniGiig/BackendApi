@@ -268,7 +268,6 @@ export class UserRoute extends BaseRoute {
         )
         this.router.post('/student/reset-password', 
             userValidator.resetPassword,
-            auth.BasicAuth,
             async (req, res) => {
                 try {
                     let token = req.headers['authorization'];

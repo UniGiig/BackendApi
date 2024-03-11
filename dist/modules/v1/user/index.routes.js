@@ -209,7 +209,7 @@ class UserRoute extends routes_1.BaseRoute {
                 return (0, response_1.handleError)(res, error);
             }
         });
-        this.router.post('/student/reset-password', userValidator.resetPassword, AuthToken_1.auth.BasicAuth, async (req, res) => {
+        this.router.post('/student/reset-password', userValidator.resetPassword, async (req, res) => {
             try {
                 let token = req.headers['authorization'];
                 if (!token) {
