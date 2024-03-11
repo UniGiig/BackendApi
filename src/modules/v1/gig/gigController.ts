@@ -30,9 +30,10 @@ export class GigController {
         }
     }
 
-    async updateGig(params) {
+    async updateGig(id, params) {
         try {
             console.log("params =>", params);
+            params = {...params, id: id};
             const gigDetail = await gigDao.getGigById(params);
             if (gigDetail?.userId.toString() !== params.userData._id) {
                 return Promise.reject(MESSAGES.ERROR.INVAILID_GIG_ID);
