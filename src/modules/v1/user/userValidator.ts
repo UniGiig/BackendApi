@@ -54,7 +54,6 @@ export const verifyResetPasswordOTP = celebrate({
 export const resetPassword = celebrate({
     body: {
         email: Joi.string(),
-        token: Joi.string(),
         password: Joi.string(),
     }
 })

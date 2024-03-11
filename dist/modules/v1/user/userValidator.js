@@ -50,7 +50,6 @@ exports.verifyResetPasswordOTP = (0, celebrate_1.celebrate)({
 exports.resetPassword = (0, celebrate_1.celebrate)({
     body: {
         email: celebrate_1.Joi.string(),
-        token: celebrate_1.Joi.string(),
         password: celebrate_1.Joi.string(),
     }
 });
