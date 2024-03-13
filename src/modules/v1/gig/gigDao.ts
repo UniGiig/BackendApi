@@ -256,8 +256,12 @@ export class GigDao extends BaseDao {
             const aggPipe: any = [];
             const todaysDate = await appUtils.todaysDate();
             const match: any = {};
-
-            aggPipe.push({ $match: { userId: new mongoose.Types.ObjectId(params.userData._id) } });
+            
+            if(params?.gigType == config.CONSTANT.GIG_LIST_TYPE.SCHEDULED){
+                aggPipe.push({ $match: { userId: new mongoose.Types.ObjectId(params.userData._id), status: config.CONSTANT.GIG_LIST_TYPE.SCHEDULED } });
+            }else{
+                aggPipe.push({ $match: { userId: new mongoose.Types.ObjectId(params.userData._id) } });
+            }
 
             aggPipe.push({ $project: { applyStatus: "$status", studentUserId: "$userId", gigId: 1 } });
 

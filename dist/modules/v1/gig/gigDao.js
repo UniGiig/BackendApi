@@ -239,7 +239,12 @@ class GigDao extends base_1.BaseDao {
             const aggPipe = [];
             const todaysDate = await appUtils.todaysDate();
             const match = {};
-            aggPipe.push({ $match: { userId: new mongoose_1.default.Types.ObjectId(params.userData._id) } });
+            if ((params === null || params === void 0 ? void 0 : params.gigType) == config.CONSTANT.GIG_LIST_TYPE.SCHEDULED) {
+                aggPipe.push({ $match: { userId: new mongoose_1.default.Types.ObjectId(params.userData._id), status: config.CONSTANT.GIG_LIST_TYPE.SCHEDULED } });
+            }
+            else {
+                aggPipe.push({ $match: { userId: new mongoose_1.default.Types.ObjectId(params.userData._id) } });
+            }
             aggPipe.push({ $project: { applyStatus: "$status", studentUserId: "$userId", gigId: 1 } });
             aggPipe.push({
                 $lookup: {
