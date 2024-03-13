@@ -80,7 +80,7 @@ export class GigController {
         try {
             params.gigType = config.CONSTANT.GIG_LIST_TYPE.SCHEDULED;
             let gigs = <any> [];
-            
+            console.log("params =>", params);
             if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
                 gigs = await gigDao.gigsList(params);
             } else {
