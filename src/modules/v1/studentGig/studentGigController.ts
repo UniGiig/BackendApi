@@ -40,7 +40,7 @@ export class SavedGigController {
             }, {}, {}, [
                 {
                     path: 'userId',
-                    select: 'firstName lastName profilePicture aboutYourSelf jobsCompleted userType zipcode'
+                    select: 'firstName lastName profilePicture aboutYourSelf jobsCompleted userType zipcode pushNotificationKey isPushNotification'
                 }
             ])
             console.log("result =>", result);
