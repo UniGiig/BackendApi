@@ -88,7 +88,7 @@ const sendUserRequestPush = async (params) => {
             "otherData": params,
             "notificationType": params.notificationType
         };
-        let step2 = await NotificationDao_1.notificationDao.addNotification(noticiationData);
+        // let step2 = await notificationDao.addNotification(noticiationData);
         if (noticiationData.otherData) {
             delete noticiationData.otherData;
         }
