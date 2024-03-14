@@ -117,6 +117,10 @@ export class GigDao extends BaseDao {
                 match.isVirtual = false;
                 match.isInPerson = true;
             }
+            if (params?.isVirtual && params?.isInPerson) {
+                match.isVirtual = true;
+                match.isInPerson = true;
+            }
             if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
                 match.status = { $eq: config.CONSTANT.GIG_STATUS.SCHEDULED };
                 match.endDateTime = { $lt: new Date(todaysDate) };
