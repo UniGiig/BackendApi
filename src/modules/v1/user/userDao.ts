@@ -86,6 +86,12 @@ export class UserDao extends BaseDao {
 		return await this.updateOne("users", query, update, {});
 	}
 
+	async updateProfileDetails(params) {
+		let query: any = {};
+		query._id = params.userId;
+
+		return await this.findOneAndUpdate("users", query, params, { new: true });
+	}
 
 	async updateUserDetails(params: Partial<IUser>, userData: AuthParams) {
 		delete params.password;
@@ -576,8 +582,8 @@ export class UserDao extends BaseDao {
 		let match: any = {};
 		if (searchKey) {
 			match["$or"] = [
-				{ "name": { "$regex": searchKey, "$options": "-i" } },
-				{ "email": { "$regex": searchKey, "$options": "-i" } }
+				{ "name": { "$regex": searchKey, "$options": "mi" } },
+				{ "email": { "$regex": searchKey, "$options": "mi" } }
 			];
 		}
 		if (status) {
@@ -629,8 +635,8 @@ export class UserDao extends BaseDao {
 		let match: any = {};
 		if (searchKey) {
 			match["$or"] = [
-				{ "name": { "$regex": searchKey, "$options": "-i" } },
-				{ "email": { "$regex": searchKey, "$options": "-i" } }
+				{ "name": { "$regex": searchKey, "$options": "mi" } },
+				{ "email": { "$regex": searchKey, "$options": "mi" } }
 			];
 		}
 		if (status) {
@@ -1204,9 +1210,9 @@ export class UserDao extends BaseDao {
 			const match: any = {};
 			if (searchKey) {
 				match["$or"] = [
-					{ "name": { "$regex": searchKey, "$options": "-i" } },
-					{ "mobileNo": { "$regex": searchKey, "$options": "-i" } },
-					{ "sno": { "$regex": searchKey, "$options": "-i" } }
+					{ "name": { "$regex": searchKey, "$options": "mi" } },
+					{ "mobileNo": { "$regex": searchKey, "$options": "mi" } },
+					{ "sno": { "$regex": searchKey, "$options": "mi" } }
 				];
 			}
 
@@ -1349,6 +1355,23 @@ export class UserDao extends BaseDao {
 			result.total = result.signup + result.facebook + result.google + result.apple;
 
 			return result;
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+
+	async getAllActiveStudent(params) {
+		try {
+			const aggPipe = [];
+
+			const match: any = {};
+			match.userType = { $eq: config.CONSTANT.USER_TYPES.student };
+			match.status = config.CONSTANT.STATUS.ACTIVE;
+
+			aggPipe.push({ $match: match });
+
+			return await this.aggregate("users", aggPipe, {});
+
 		} catch (error) {
 			return Promise.reject(error);
 		}

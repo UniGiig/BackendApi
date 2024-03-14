@@ -75,7 +75,7 @@ export const ENC = process.env["ENC"];
 export const BASE_URL = process.env["baseURL"];
 
 export const SERVER: Server = {
-    APP_NAME: "Uni Gig",
+    APP_NAME: process.env["APP_NAME"],
     APPLE_DATA: {
         APPLE_URL: "https://api.sandbox.push.apple.com",
         KEY_FILE: process.env["APPLE_FILE"],
@@ -115,6 +115,7 @@ export const SERVER: Server = {
 		PASSWORD: "",
 		NAME: "",
 	},
+    FCM_SERVER_KEY: process.env["FCM_SERVER_KEY"] || '',
     FIRESTORE: {
         PROJECT_ID : process.env["FIRESTORE_PROJECT_ID"],
         KEY_FILE_NAME: process.env["FIRESTORE_FILE_NAME"]
@@ -143,9 +144,9 @@ export const SERVER: Server = {
     ADMIN_URL: process.env["ADMIN_URL"],
     PEPPER: 'y7o0u!@$5fLoWeR6Fe$#44sd%f',
     TWILIO: {
-		ACCOUNT_SID: process.env["TWILIO_ACCOUNT_SID"],
-		AUTH_TOKEN: process.env["TWILIO_AUTH_TOKEN"],
-		TWILIO_NUMBER: process.env["TWILIO_VERIFY_SID"]
+		ACCOUNT_SID: process.env["ACCOUNT_SID"],
+		AUTH_TOKEN: process.env["AUTH_TOKEN"],
+		TWILIO_NUMBER: process.env["TWILIO_NUMBER"]
     },
     SNS: {
 		ACCESS_KEY_ID: process.env["SNS_ACCESS_KEY_ID"],
@@ -157,7 +158,7 @@ export const SERVER: Server = {
 		TOPIC_ARN: process.env["TOPIC_ARN"],
 		PROTOCOL: process.env["SNS_PROTOCOL"]
 	},
-    SMS_TYPE: 2,
+    SMS_TYPE: 1,
     S3: {
         AWS_BUCKET: process.env["AWS_BUCKET"],
         AWS_ACCESS_KEY: process.env["AWS_ACCESS_KEY"],

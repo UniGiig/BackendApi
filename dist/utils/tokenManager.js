@@ -31,6 +31,9 @@ let generateUserToken = function (params) {
         else if (params.type === constant_1.CONSTANT.TOKEN_TYPE.VERIFY_OTP) {
             return Jwt.sign(params.object, environment_1.SERVER.JWT_CERT_KEY, { algorithm: environment_1.SERVER.JWT_ALGO, expiresIn: "60m" }); // 60 min
         }
+        else if ((params === null || params === void 0 ? void 0 : params.type) === constant_1.CONSTANT.TOKEN_TYPE.CHANGE_PASSWORD) {
+            return Jwt.sign(params.object, environment_1.SERVER.JWT_CERT_KEY, { algorithm: environment_1.SERVER.JWT_ALGO, expiresIn: "10m" }); // 10 min	
+        }
     }
     catch (error) {
         throw customException.tokenGenerateException(error);

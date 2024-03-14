@@ -6,7 +6,7 @@ const appUtils = require("../utils/appUtils");
 const message_constant_1 = require("../config/message.constant");
 let client;
 if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-    client = require("twilio")(config.SERVER.TWILIO.ACCOUNT_SID, config.SERVER.TWILIO.AUTH_TOKEN);
+    client = {}; // require("twilio")(config.SERVER.TWILIO.ACCOUNT_SID, config.SERVER.TWILIO.AUTH_TOKEN);
 }
 else {
     client = {};

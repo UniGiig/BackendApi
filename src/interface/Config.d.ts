@@ -4,6 +4,7 @@ import { Algorithm } from "@types/jsonwebtoken";
 export declare interface Server {
     APP_NAME: string;
     APP_URL: string | null;
+    FCM_SERVER_KEY: string;
     APPLE_DATA: {
         APPLE_URL: string,
         KEY_FILE: string,

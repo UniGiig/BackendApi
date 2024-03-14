@@ -36,6 +36,23 @@ export const CONSTANT = {
     CURRENCY: {
         US: "$"
     },
+    GIG_LIST_TYPE: {
+        SCHEDULED: "scheduled",
+        PAST: "past",
+        REQUESTS: "requests",
+        APPLIED: "applied"
+    },
+    GIG_STATUS: {
+        SCHEDULED : "scheduled",
+        PENDING: "pending",
+        PAST: "past",
+        CANCELLED: "canceled",
+        ACTIVE: "active",
+        INACTIVE: "inactive",
+        DELETED: "deleted",
+        APPLIED: "applied",
+        HIRED:"hired"
+    },
     STATUS: {
         BLOCKED: "blocked",
         DELETED: "deleted",
@@ -116,15 +133,27 @@ export const CONSTANT = {
         ADMIN: "admins",
         USERS: "users",
         GIGS: "gigs",
+        GIG_HISTORY: "gigHistory",
         LOGIN_HISTORY: "login_history",
         CATEGORIES: "categories",
         SAVED_GIGS: "savedGigs",
         STUDENT_GIGS: "studentGigs",
         REVIEW_GIGS: "reviewGigs",
+        NOTIFICATION: "notifications",
+        CONTACT: "contact"
+    },
+    NOTIFICATIONS: {
+        GIG_CREATED: "gigCreated",
+        GIG_APPLIED: "gigApplied",
+        STUDENT_HIRED: "studentHired"
+    },
+    GIG_ACTIONS: {
+        UPDATE: "update",
+        RESCHEDULE: "reschedule"
     },
     DEVICE_TYPE: {
-        IOS: 1,
-        ANDROID: 2,
+        IOS: "ios",
+        ANDROID: "android",
         WEB: 3,
         All: 4
     },
@@ -372,6 +401,7 @@ export const CONSTANT = {
             RESET_PASSWORD: "Reset password link",
             VERIFY_EMAIL: "Verify e-mail address",
             WELCOME: "Welcome to Demo!",
+            STUDENT_RESET_PASSWORD: 'Reset your password!',
             CARSH_EMAIL: "Demo App Crash Email",
             IMPORT_SHEET_FAILURE: "Import Sheet Failure",
             CONTACT_US: "Contact Us"
@@ -407,7 +437,8 @@ export const CONSTANT = {
         VERIFY_EMAIL: "VERIFY_EMAIL",
         CREATE_ADMIN: "CREATE_ADMIN",
         ADMIN_LOGIN: "ADMIN_LOGIN",
-        Demo_PANEL_LOGIN: "Demo_PANEL_LOGIN"
+        Demo_PANEL_LOGIN: "Demo_PANEL_LOGIN",
+        CHANGE_PASSWORD: 'CHANGE_PASSWORD'
     },
     ADMIN_TYPE: {
         ADMIN: "admin",

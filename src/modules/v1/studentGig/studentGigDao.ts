@@ -2,25 +2,14 @@ import { CONSTANT } from "../../../config";
 import { AuthParams, UserData } from "../../../interface";
 import { StudentGigRequest } from "../../../interface/StudentGigRequest";
 import { BaseDao } from "../base";
-import { GigStatus, IReview, IStudentGig, IUser } from "../models";
 import { MESSAGES } from "./studentGigConstant";
 
 export class StudentGigDao extends BaseDao {
     async getApplicants(params, userData: AuthParams) {
-        const gig = await this.findOne('gigs', {_id: params.gigId}, {}, {}, {})
-        // console.log(gig.userId)
-        // console.log(userData.id)
-        // The test results show the only way to prove inequality.
-        // console.log(gig.userId == userData.id) false
-        // console.log(gig.userId === userData.id) false
-        // console.log(gig.userId == userData._id) true
-        // console.log(gig.userId === userData._id) false
-        if (gig.userId != userData._id) {
-            return Promise.reject(MESSAGES.ERROR.NO_SUCH_ITEM_EXISTS)
-        }
+        
         return await this.find('studentGigs', {gigId: params.gigId}, {}, {}, {}, {}, {
             path: 'userId',
-            select: 'firstName lastName profilePicture aboutYourSelf jobsCompleted userType zipcode'
+            select: 'firstName lastName profilePicture aboutYourSelf jobsCompleted userType zipcode pushNotificationKey isPushNotification'
          })
     }
 
@@ -38,7 +27,7 @@ export class StudentGigDao extends BaseDao {
         }, {}, {}, [
             {
                 path: 'userId',
-                select: 'firstName lastName profilePicture aboutYourSelf jobsCompleted userType zipcode'
+                select: 'firstName lastName profilePicture aboutYourSelf jobsCompleted userType zipcode pushNotificationKey isPushNotification'
             }
         ])
         result.gigId = gig;
@@ -46,20 +35,26 @@ export class StudentGigDao extends BaseDao {
         return result
     }
 
+    async findStudentGig(params) {
+        try {
+            const query: any = {};
+            query.gigId = params.gigId;
+            query.userId = params.userData._id;
+
+            return await this.findOneLean('studentGigs', query, {}, {}, )
+
+        } catch (err) {
+            throw err;
+        }
+    }
     async applyToGig(params: StudentGigRequest.ApplyGig) {
         try {
             const data = {
                 gigId: params.gigId,
                 userId: params.userData,
-                status: GigStatus.Pending
+                whyHireMe: params?.whyHireMe
             }
-            const currentApplication = await this.findOne('studentGigs', {
-                gigId: params.gigId,
-                userId: params.userData,
-            }, {}, {}, {})
-            if (currentApplication) {
-                return Promise.reject(MESSAGES.ERROR.STUDENT_ALREADY_APPLIED)
-            }
+            console.log("gig save data =>", data);
             await this.save('studentGigs', data)
             await this.findOneAndUpdate('users', { _id: params.userData._id }, {$inc: {'jobsApplied': 1}}, {})
             await this.findOneAndUpdate('gigs', { _id: params.gigId }, {$inc : {'appliedUsers' : 1}}, {})
@@ -116,7 +111,7 @@ export class StudentGigDao extends BaseDao {
     async getMyGigs(params: { pageNo?: any; userData: AuthParams }) {
         const gigs = await this.find('studentGigs', {
             status: {
-                $ne: GigStatus.Pending
+                $ne: CONSTANT.GIG_STATUS.APPLIED
             }
         }, {}, {}, {}, {
             pageNo: params.pageNo || 0,
@@ -133,7 +128,7 @@ export class StudentGigDao extends BaseDao {
 
         const pendingGigs = await this.find('gigs', {
             userId: params.userData._id,
-            status: GigStatus.Pending
+            status: CONSTANT.GIG_STATUS.ACTIVE
         }, {}, {}, {}, {}, {})
 
         return [...gigs, ...pendingGigs.map(item => ({
@@ -143,7 +138,7 @@ export class StudentGigDao extends BaseDao {
     }
 
     async getMyStudentGigs(params: { pageNo?: any; userData: AuthParams }) {
-        const gigs: IStudentGig[] = await this.find('studentGigs', {
+        const gigs: any = await this.find('studentGigs', {
             userId: params.userData._id,
         }, {}, {}, {}, {
             pageNo: params.pageNo || 0,

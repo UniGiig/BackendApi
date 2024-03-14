@@ -8,7 +8,8 @@
         "start": "npm run build && ts-node src/server.ts",
         "start:server": "ts-node src/server.ts",
         "test": "jest --coverage",
-        "test:watch": "jest --watch"
+        "test:watch": "jest --watch",
+        "start:nodemon": "nodemon - exec 'ts-node' src/server.ts"
     },
     "author": "Rajiv Pandey",
     "license": "ISC",
@@ -38,6 +39,7 @@
         "exceljs": "^4.3.0",
         "express": "^4.18.1",
         "express-session": "^1.17.3",
+        "fcm-node": "^1.6.1",
         "firebase-admin": "^11.9.0",
         "generate-password": "^1.7.0",
         "handlebars": "^4.7.7",
@@ -55,6 +57,7 @@
         "node-fetch": "^2.6.11",
         "nodemailer": "^6.7.8",
         "nodemailer-ses-transport": "^1.5.1",
+        "nodemon": "^3.1.0",
         "randomstring": "^1.2.2",
         "redis": "^4.6.4",
         "socket.io": "^4.6.1",

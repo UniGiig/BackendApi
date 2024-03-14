@@ -47,6 +47,8 @@ export class SmsManager {
 	
 	async sendMessageViaTwilio(countryCode, mobileNo, body) {
 		let smsCounter = 0;
+
+		console.log("SID", config.SERVER.TWILIO.ACCOUNT_SID , "token", config.SERVER.TWILIO.AUTH_TOKEN, "Number", config.SERVER.TWILIO.TWILIO_NUMBER);
 		// // Twilio Constants
 		const TWILIO_NUMBER = config.SERVER.TWILIO.TWILIO_NUMBER;
 		const client = require("twilio")(config.SERVER.TWILIO.ACCOUNT_SID, config.SERVER.TWILIO.AUTH_TOKEN);
@@ -119,7 +121,7 @@ export class SmsManager {
 				console.log("Aws Message");
 	
 				return this.sendMessageViaAWS(countryCode, mobileNo, body);
-			} else { // config.CONSTANT.SMS_SENDING_TYPE.TWILIO
+			} else if (config.SERVER.SMS_TYPE === config.CONSTANT.SMS_SENDING_TYPE.TWILIO) {
 				return this.sendMessageViaTwilio(countryCode, mobileNo, body);
 			}
 		} catch (error) {

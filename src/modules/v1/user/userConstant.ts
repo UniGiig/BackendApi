@@ -143,6 +143,11 @@ export const MESSAGES = {
 			"message": "The user data has been succesfully been updated",
 			"type": "UPDATED"
 		},
+		ACCOUNT_CLOSED: {
+			"statusCode": config.CONSTANT.HTTP_STATUS_CODE.UPDATED,
+			"message": "Your account is closed successfully",
+			"type": "ACCOUNT_CLOSED"
+		},
 		CHANGE_PASSWORD: {
 			"statusCode": config.CONSTANT.HTTP_STATUS_CODE.OK,
 			"message": "Password changed successfully.",

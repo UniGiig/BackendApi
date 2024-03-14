@@ -6,6 +6,7 @@ import { auth } from "../../../middleware/AuthToken";
 import { userAccess } from '../../../middleware/userAccess';
 import { UserType } from './userModel';
 import { CONSTANT } from '../../../config';
+import { MESSAGES } from '../../../config/message.constant'
 export class UserRoute extends BaseRoute {
 
     public static path = '/user';
@@ -48,7 +49,7 @@ export class UserRoute extends BaseRoute {
                     return handleError(res, error)
                 }
             })
-        
+
         this.router.post("/student/signup/finish",
             userValidator.validateFinishStudentSignup,
             auth.UserAuth,
@@ -61,7 +62,7 @@ export class UserRoute extends BaseRoute {
                 }
             })
 
-        this.router.post("/client/signup", 
+        this.router.post("/client/signup",
             userValidator.clientSignup,
             auth.BasicAuth,
             async (req, res) => {
@@ -71,7 +72,7 @@ export class UserRoute extends BaseRoute {
                 } catch (err) {
                     return handleError(res, err)
                 }
-        })
+            })
 
         this.router.post("/otp/verify",
             userValidator.verifyOtp,
@@ -83,7 +84,7 @@ export class UserRoute extends BaseRoute {
                 } catch (err) {
                     return handleError(res, err);
                 }
-        });
+            });
 
         this.router.post("/client/signup/finish",
             userValidator.validateFinishClientSignup,
@@ -96,9 +97,9 @@ export class UserRoute extends BaseRoute {
                     return handleError(res, error)
                 }
             })
-        
 
-        this.router.post("/student/login", 
+
+        this.router.post("/student/login",
             userValidator.studentSignup,
             auth.BasicAuth,
             async (req, res) => {
@@ -110,7 +111,7 @@ export class UserRoute extends BaseRoute {
                 }
             })
 
-        this.router.get("/student/isSetup", 
+        this.router.get("/student/isSetup",
             auth.UserAuth,
             //userAccess.userType(UserType.student),
             async (req, res) => {
@@ -180,7 +181,19 @@ export class UserRoute extends BaseRoute {
                     handleError(res, error)
                 }
             })
- 
+
+        this.router.put('/profile',
+            userValidator.validateProfile,
+            auth.UserAuth,
+            async (req, res) => {
+                try {
+                    const result = await userController.updateUserProfile(req.body)
+                    sendResp(res, result)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
+
         // this.router.get("/profilePic",
         //     auth.UserAuth,
         //     userAccess.allowList(CONSTANT.STATUS.ACTIVE),
@@ -192,11 +205,11 @@ export class UserRoute extends BaseRoute {
         //             handleError(res, error)
         //         }
         //     })
- 
+
         this.router.post("/profilePic",
             userValidator.validateAddProfilePic,
             auth.UserAuth,
-            userAccess.allowList(CONSTANT.STATUS.ACTIVE), 
+            userAccess.allowList(CONSTANT.STATUS.ACTIVE),
             async (req, res) => {
                 try {
                     const result = await userController.saveProfilePic(req.body);
@@ -217,5 +230,62 @@ export class UserRoute extends BaseRoute {
                     handleError(res, error)
                 }
             })
+        
+        this.router.put("/account/close",
+            auth.UserAuth,
+            async (req, res) => {
+                try {
+                    const result = await userController.closeAccount(req.body)
+                    sendResp(res, result)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
+
+        this.router.post('/student/request-reset-password', 
+            userValidator.requestResetPassword,
+            auth.BasicAuth,
+            async (req, res) => {
+                try {
+                    let result = await userController.requestForResetPassword(req.body)
+                    return sendResp(res, result)
+                } catch (error) {
+                    return handleError(res, error)
+                }
+            }
+        )
+        this.router.post('/student/verify-reset-password-otp', 
+            userValidator.verifyResetPasswordOTP,
+            auth.BasicAuth,
+            async (req, res) => {
+                try {
+                    let result = await userController.verifyResetPasswordOTP(req.body)
+                    return sendResp(res, result)
+                } catch (error) {
+                    return handleError(res, error)
+                }
+            }
+        )
+        this.router.post('/student/reset-password', 
+            userValidator.resetPassword,
+            async (req, res) => {
+                try {
+                    let token = req.headers['authorization'];
+                    if(!token){
+                        return sendResp(res, MESSAGES.ERROR.SESSION_TOKEN_NOT_PROVIDED);
+                    }
+                    console.log("token =>", token);
+                    token = token.toString().replace("Bearer", " ").trim();
+                    if(!token){
+                        return sendResp(res, MESSAGES.ERROR.INVALID_SESSION_TOKEN);
+                    }
+                    console.log("final token =>", token);
+                    let result = await userController.resetPasswordByOTPEmail(token, req.body)
+                    return sendResp(res, result)
+                } catch (error) {
+                    return handleError(res, error)
+                }
+            }
+        )
     }
 }

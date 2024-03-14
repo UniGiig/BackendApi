@@ -30,10 +30,10 @@ export class ReviewRoute extends BaseRoute {
             reviewValidator.validateGetReviews,
             auth.UserAuth,
             userAccess.activeUserType(UserType.client),
-            (req, res) => {
+            async (req, res) => {
                 try {
-                    const result = reviewController.getAllReviews(req.query);
-                    sendResp(res, result);
+                    const result = await reviewController.getAllReviews({ ...req.query, ...req.body });
+                    return sendResp(res, result);
                 } catch (error) {
                     return handleError(res, error);
                 }
@@ -46,22 +46,12 @@ export class ReviewRoute extends BaseRoute {
             async (req, res) => {
                 try {
                     const result = await reviewController.submitReview(req.body);
-                    sendResp(res, result)
+                    return sendResp(res, result)
                 } catch (error) {
                     handleError(res, error)
                 }
             }
         )
 
-        // this.router.get("/recalc",
-        //     async (req, res) => {
-        //         try {                    
-        //             const result = await reviewDao.recalculateRating(req.body.t);
-        //             sendResp(res, result)
-        //         } catch (error) {
-        //             handleError(res, error)
-        //         }
-        //     }
-        // )
     }
 }

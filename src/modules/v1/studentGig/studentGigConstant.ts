@@ -20,6 +20,12 @@ export const MESSAGES = {
             statusCode: CONSTANT.HTTP_STATUS_CODE.NO_CONTENT,
             message: "No such item exists",
             type: "NO_SUCH_ITEM_EXISTS"
+        },
+        GIG_IS_NOT_EXIST: {
+            // It isn't price, but they still mismatched user data, so it's the same status code.
+            statusCode: CONSTANT.HTTP_STATUS_CODE.NO_CONTENT,
+            message: "Sorry, No such gig exists",
+            type: "GIG_IS_NOT_EXIST"
         }
     }
 }

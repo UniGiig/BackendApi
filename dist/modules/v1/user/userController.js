@@ -3,7 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.userController = exports.UserController = void 0;
 const config = require("../../../config");
 const userConstant = require("./userConstant");
-const TwilioManager_1 = require("../../../lib/TwilioManager");
+// import { sendEmailOTP, sendOTP, verifyEmailOTP, verifyOTP } from "../../../lib/TwilioManager";
 const userDao_1 = require("./userDao");
 const tokenManger = require("../../../utils/tokenManager");
 const userModel_1 = require("./userModel");
@@ -12,6 +12,9 @@ const SmsManager_1 = require("./../../../lib/SmsManager");
 const MailManager_1 = require("./../../../lib/MailManager");
 const appUtils = require("../../../utils/appUtils");
 const userConstant_1 = require("./userConstant");
+const MESSAGE_CONSTANTS = require("../../../config/message.constant");
+const loginHistory_1 = require("../loginHistory");
+const tokenManager_1 = require("../../../utils/tokenManager");
 class UserController {
     async studentSignup(params) {
         try {
@@ -29,12 +32,12 @@ class UserController {
             else {
                 user = await userDao_1.userDao.createUser(Object.assign(Object.assign({}, params), { otp }));
             }
-            //if (config.SERVER.ENVIRONMENT !== "development") {
+            // if (config.SERVER.ENVIRONMENT !== "development") {
             MailManager_1.mailManager.sendStudentSignup({
                 email: params.email,
                 otp
             });
-            //}
+            // }
             const jwt = tokenManger.generateUserToken({
                 type: config.CONSTANT.TOKEN_TYPE.USER_SIGNUP,
                 object: {
@@ -44,6 +47,12 @@ class UserController {
                 },
                 salt: config.SERVER.JWT_CERT_KEY
             });
+            await loginHistory_1.loginHistoryDao.removeDeviceById({ "userId": user._id });
+            if (!(params === null || params === void 0 ? void 0 : params.userId)) {
+                params.userId = user === null || user === void 0 ? void 0 : user.id;
+            }
+            console.log("Save login histories params =>", params);
+            loginHistory_1.loginHistoryDao.createUserLoginHistory(params);
             return userConstant.MESSAGES.SUCCESS.SIGNUP({
                 token: jwt
             });
@@ -61,7 +70,10 @@ class UserController {
             if ((user === null || user === void 0 ? void 0 : user.email) !== params.email) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
-            if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
+            // if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
+            //     return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
+            // }
+            if (user.otp !== params.otp) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
             await userDao_1.userDao.updateUser({ isEmailVerified: true }, params.userData);
@@ -84,9 +96,10 @@ class UserController {
         try {
             const existingUser = await userDao_1.userDao.getUserByMobileNo(params);
             const otp = await appUtils.getRandomOtp();
-            if (config.SERVER.ENVIRONMENT !== "development") {
-                SmsManager_1.smsManager.sendOtpMessage(params.countryCode, params.mobileNo, otp);
-            }
+            params.otp = otp;
+            // if (config.SERVER.ENVIRONMENT !== "development") {
+            SmsManager_1.smsManager.sendOtpMessage(params.countryCode, params.mobileNo, otp);
+            // }
             params.userType = config.CONSTANT.USER_TYPES.client;
             params.fullMobileNo = params.countryCode + params.mobileNo;
             let user = {};
@@ -94,7 +107,8 @@ class UserController {
                 user = await userDao_1.userDao.createUser(params);
             }
             else {
-                params.userId = existingUser.userData._id;
+                user = existingUser;
+                params.userId = existingUser._id;
                 await userDao_1.userDao.modifyUser(params);
             }
             const jwt = tokenManger.generateUserToken({
@@ -106,6 +120,8 @@ class UserController {
                 },
                 salt: config.SERVER.JWT_CERT_KEY
             });
+            await loginHistory_1.loginHistoryDao.removeDeviceById({ "userId": user._id });
+            loginHistory_1.loginHistoryDao.createUserLoginHistory(params);
             return userConstant.MESSAGES.SUCCESS.SIGNUP({
                 token: jwt
             });
@@ -126,7 +142,10 @@ class UserController {
             if ((user === null || user === void 0 ? void 0 : user.mobileNo) !== params.mobileNo) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
-            if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
+            // if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
+            //     return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
+            // }
+            if (user.otp !== params.otp) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
             const userData = await userDao_1.userDao.updateUser({ isMobileVerified: true }, params.userData);
@@ -144,6 +163,7 @@ class UserController {
     ;
     async finishClientSignup(params) {
         try {
+            params.isProfileCompleted = true;
             await userDao_1.userDao.updateUserDetails({
                 firstName: params.firstName,
                 lastName: params.lastName,
@@ -177,6 +197,9 @@ class UserController {
                         platform: params.platform
                     }
                 });
+                params.userId = user._id;
+                await loginHistory_1.loginHistoryDao.removeDeviceById({ "userId": user._id });
+                loginHistory_1.loginHistoryDao.createUserLoginHistory(params);
                 return userConstant.MESSAGES.SUCCESS.LOGIN({
                     token,
                     status: user.status === config.CONSTANT.STATUS.ACTIVE
@@ -201,12 +224,15 @@ class UserController {
     }
     async studentSetup(params) {
         try {
-            if (config.SERVER.ENVIRONMENT === "production" || config.SERVER.ENVIRONMENT === "staging") {
-                (0, TwilioManager_1.sendOTP)(params.mobileNo, params.countryCode, params.userData.platform === 'android');
-            }
+            const otp = await appUtils.getRandomOtp();
+            // if (config.SERVER.ENVIRONMENT !== "development") {
+            SmsManager_1.smsManager.sendOtpMessage(params.countryCode, params.mobileNo, otp);
+            // }
             await userDao_1.userDao.updateUserDetails({
                 firstName: params.firstName,
                 lastName: params.lastName,
+                otpCreated: new Date(),
+                otp: otp,
                 countryCode: params.countryCode,
                 mobileNo: params.mobileNo,
                 zipcode: params.zipcode
@@ -220,7 +246,10 @@ class UserController {
     async studentSetupOtp(params) {
         try {
             const user = await userDao_1.userDao.findUserById(params.userData);
-            if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
+            // if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
+            //     return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
+            // }
+            if (user.otp !== params.otp) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
             await userDao_1.userDao.updateUser({
@@ -240,6 +269,7 @@ class UserController {
             if (!params.userData.isMobileVerified) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.MOBILE_NO_NOT_REGISTERED);
             }
+            params.isProfileCompleted = true;
             await userDao_1.userDao.updateUserDetails({
                 aboutYourSelf: params.about,
                 status: config.CONSTANT.STATUS.ACTIVE
@@ -256,6 +286,20 @@ class UserController {
                 params.userId = params.userData._id;
             }
             return await userDao_1.userDao.userDetails(params);
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
+    async updateUserProfile(params) {
+        try {
+            if (!params.userId) {
+                params.userId = params.userData._id;
+            }
+            params.isProfileCompleted = true;
+            const userDetails = await userDao_1.userDao.updateProfileDetails(params);
+            const loginResponse = await appUtils.userLoginResponse(userDetails);
+            return config.MESSAGES.SUCCESS.RESPONSE(loginResponse);
         }
         catch (error) {
             return Promise.reject(error);
@@ -284,8 +328,100 @@ class UserController {
     }
     async addPushKey(params) {
         try {
-            await userDao_1.userDao.updateUser({ isPushNotification: true, pushNotificationKey: params.key }, params.userData);
+            await loginHistory_1.loginHistoryDao.updateDeviceToken({ userId: params.userData._id, deviceToken: params.pushKey });
+            await userDao_1.userDao.updateUser({ isPushNotification: true, pushNotificationKey: params.pushKey }, params.userData);
             return userConstant.MESSAGES.SUCCESS.UPDATED;
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
+    async closeAccount(params) {
+        try {
+            await userDao_1.userDao.updateUser({ status: config.CONSTANT.STATUS.DELETED }, params.userData);
+            return userConstant.MESSAGES.SUCCESS.ACCOUNT_CLOSED;
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
+    async requestForResetPassword(params) {
+        try {
+            const userDetails = await userDao_1.userDao.getUserByEmail(params);
+            if (!userDetails || !(userDetails === null || userDetails === void 0 ? void 0 : userDetails.email)) {
+                return Promise.reject(userConstant_1.MESSAGES.ERROR.USER_NOT_EXISTS);
+            }
+            const otp = await appUtils.getRandomOtp();
+            const response = await MailManager_1.mailManager.sendEmailForChangePassword({ email: userDetails.email, otp });
+            console.log("email response for OTP =>", response);
+            params = {
+                userId: userDetails === null || userDetails === void 0 ? void 0 : userDetails._id
+            };
+            console.log("user updation params =>", params);
+            const updatedUser = await userDao_1.userDao.modifyUser(Object.assign(Object.assign({}, params), { otp }));
+            console.log("updated user details =>", updatedUser);
+            return userConstant.MESSAGES.SUCCESS.EMAIL_OTP_SENT;
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
+    async verifyResetPasswordOTP(params) {
+        try {
+            const userDetails = await userDao_1.userDao.getUserByEmail(params);
+            if (!userDetails || !(userDetails === null || userDetails === void 0 ? void 0 : userDetails.email)) {
+                return Promise.reject(userConstant_1.MESSAGES.ERROR.USER_NOT_EXISTS);
+            }
+            if ((params === null || params === void 0 ? void 0 : params.otp) !== (userDetails === null || userDetails === void 0 ? void 0 : userDetails.otp)) {
+                return Promise.reject(userConstant_1.MESSAGES.ERROR.INVALID_OTP);
+            }
+            const jwt = tokenManger.generateUserToken({
+                type: config.CONSTANT.TOKEN_TYPE.CHANGE_PASSWORD,
+                object: {
+                    _id: userDetails === null || userDetails === void 0 ? void 0 : userDetails._id,
+                    accountLevel: config.CONSTANT.USER_TYPES.student,
+                    platform: params.platform,
+                    otp: userDetails === null || userDetails === void 0 ? void 0 : userDetails.otp
+                },
+                salt: config.SERVER.JWT_CERT_KEY
+            });
+            console.log("generated jwt =>", jwt);
+            return config.MESSAGES.SUCCESS.RESPONSE({ jwt });
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
+    async resetPasswordByOTPEmail(token, params) {
+        var _a, _b;
+        try {
+            let jwtPayload = await (0, tokenManager_1.decodeToken)({ accessToken: token });
+            console.log("jwt payload =>", jwtPayload);
+            if (!jwtPayload) {
+                return Promise.reject(MESSAGE_CONSTANTS.MESSAGES.ERROR.INVALID_TOKEN);
+            }
+            const userDetails = await userDao_1.userDao.findUserById({ _id: (_a = jwtPayload === null || jwtPayload === void 0 ? void 0 : jwtPayload.payload) === null || _a === void 0 ? void 0 : _a._id });
+            console.log("user details =>", userDetails);
+            if (!userDetails || !(userDetails === null || userDetails === void 0 ? void 0 : userDetails.email)) {
+                return Promise.reject(userConstant_1.MESSAGES.ERROR.USER_NOT_EXISTS);
+            }
+            if (((_b = jwtPayload === null || jwtPayload === void 0 ? void 0 : jwtPayload.payload) === null || _b === void 0 ? void 0 : _b.otp) !== (userDetails === null || userDetails === void 0 ? void 0 : userDetails.otp)) {
+                return Promise.reject(userConstant_1.MESSAGES.ERROR.INVALID_OTP);
+            }
+            if (!(params === null || params === void 0 ? void 0 : params.password)) {
+                return Promise.reject(userConstant_1.MESSAGES.ERROR.PASSWORD_IS_REQUIRED);
+            }
+            params.hash = await appUtils.encryptHashPassword(params.password);
+            console.log("params by hashing password =>", params);
+            params = {
+                hash: params === null || params === void 0 ? void 0 : params.hash,
+                userId: userDetails === null || userDetails === void 0 ? void 0 : userDetails._id,
+                otp: null
+            };
+            console.log("params to be updated =>", params);
+            const userUpdate = await userDao_1.userDao.modifyUser(Object.assign({}, params));
+            console.log("updated user details =>", userUpdate);
+            return userConstant.MESSAGES.SUCCESS.CHANGE_PASSWORD;
         }
         catch (error) {
             return Promise.reject(error);

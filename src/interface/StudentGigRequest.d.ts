@@ -6,6 +6,8 @@ export declare namespace StudentGigRequest {
     }
 
     interface ApplyGig extends UserData {
-        gigId: string
+        gigId: string,
+        userId: string,
+        whyHireMe: string
     }
 }

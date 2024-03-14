@@ -20,10 +20,10 @@ class ReviewRoute extends routes_1.BaseRoute {
         return ReviewRoute.instance.router;
     }
     init() {
-        this.router.get("/", reviewValidator.validateGetReviews, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.activeUserType(models_1.UserType.client), (req, res) => {
+        this.router.get("/", reviewValidator.validateGetReviews, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.activeUserType(models_1.UserType.client), async (req, res) => {
             try {
-                const result = reviewController_1.reviewController.getAllReviews(req.query);
-                (0, response_1.sendResp)(res, result);
+                const result = await reviewController_1.reviewController.getAllReviews(Object.assign(Object.assign({}, req.query), req.body));
+                return (0, response_1.sendResp)(res, result);
             }
             catch (error) {
                 return (0, response_1.handleError)(res, error);
@@ -32,22 +32,12 @@ class ReviewRoute extends routes_1.BaseRoute {
         this.router.post("/submit", reviewValidator.validateSubmitReview, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.activeUserType(models_1.UserType.client), async (req, res) => {
             try {
                 const result = await reviewController_1.reviewController.submitReview(req.body);
-                (0, response_1.sendResp)(res, result);
+                return (0, response_1.sendResp)(res, result);
             }
             catch (error) {
                 (0, response_1.handleError)(res, error);
             }
         });
-        // this.router.get("/recalc",
-        //     async (req, res) => {
-        //         try {                    
-        //             const result = await reviewDao.recalculateRating(req.body.t);
-        //             sendResp(res, result)
-        //         } catch (error) {
-        //             handleError(res, error)
-        //         }
-        //     }
-        // )
     }
 }
 exports.ReviewRoute = ReviewRoute;

@@ -3,11 +3,12 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.reviewController = exports.ReviewController = void 0;
 const reviewDao_1 = require("./reviewDao");
 const reviewConstant_1 = require("./reviewConstant");
+const config = require("./../../../config");
 class ReviewController {
     async getAllReviews(params) {
         try {
             const reviews = await reviewDao_1.reviewDao.getGigsList(params);
-            return reviews;
+            return config.MESSAGES.SUCCESS.RESPONSE(reviews);
         }
         catch (error) {
             return Promise.reject(error);

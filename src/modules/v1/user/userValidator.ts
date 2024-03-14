@@ -37,9 +37,39 @@ export const verifyToken = celebrate({
     }
 });
 
+export const requestResetPassword = celebrate({
+    body: {
+        email: Joi.string().email()
+    }
+})
+
+export const verifyResetPasswordOTP = celebrate({
+    body: {
+        email: Joi.string().email(),
+        otp: Joi.string(),
+        platform: Joi.string().default("ios").valid("ios", "android").optional(),
+    }
+})
+
+export const resetPassword = celebrate({
+    body: {
+        email: Joi.string(),
+        password: Joi.string(),
+    }
+})
+
 export const validateUserDetail = celebrate({
     query: {
         userId: Joi.string()
+    }
+});
+
+export const validateProfile = celebrate({
+    body: {
+        firstName: Joi.string().min(3).required(),
+        lastName: Joi.string().allow(""),
+        aboutYourSelf: Joi.string().allow(""),
+        address: Joi.string().allow("")
     }
 });
 
@@ -80,7 +110,7 @@ export const studentSignup = celebrate({
 		// .regex(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.edu$/)
 		.required(),
         password: fieldsValidator.password['required'],
-        platform: Joi.string().valid("ios", "android").required(),
+        platform: Joi.string().default("ios").valid("ios", "android").optional(),
         deviceId: fieldsValidator.deviceId,
         deviceToken: fieldsValidator.deviceToken
     }
@@ -103,7 +133,7 @@ export const clientSignup = celebrate({
     body: {
         countryCode: fieldsValidator.countryCode["required"],
         mobileNo: fieldsValidator.mobileNo["required"],
-        platform: Joi.string().valid("ios", "android"),
+        platform: Joi.string().default("ios").valid("ios", "android").optional(),
         deviceId: fieldsValidator.deviceId,
         deviceToken: fieldsValidator.deviceToken
     }

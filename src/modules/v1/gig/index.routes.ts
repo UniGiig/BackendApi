@@ -24,13 +24,66 @@ export class GigRoute extends BaseRoute {
     }
 
     private init() {
+
         // Get all the gigs - used on student home page
+        this.router.get("/",
+            gigValidator.validateGetGig,
+            auth.UserAuth,
+            async (req, res) => {
+                try {
+                    const docs = await gigController.getGigs({ ...req.query, ...req.body });
+                    sendResp(res, docs)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
+
+        // Get the gig details    
+        this.router.get("/detail/:Id",
+            gigValidator.validateGetGig,
+            auth.UserAuth,
+            async (req, res) => {
+                try {
+                    const docs = await gigController.getGigDetail({ ...req.params, ...req.body});
+                    sendResp(res, docs)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
+        
+        // Update the gig details
+        this.router.put("/",
+            gigValidator.validateUpdateGig,
+            auth.UserAuth,
+            async (req, res) => {
+                try {
+                    console.log("request body and params =>", req.query, req.body);
+                    const id = req?.query?.id;
+                    const docs = await gigController.updateGig(id, req.body);
+                    sendResp(res, docs)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
+
+        this.router.post("/reschedule",
+            gigValidator.validateRescheduleGig,
+            auth.UserAuth,
+            async (req, res) => {
+                try {
+                    const docs = await gigController.rescheduleGig(req.body);
+                    sendResp(res, docs)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            });
+
         this.router.get("/scheduled",
             gigValidator.validateGetGig,
             auth.UserAuth,
             async (req, res) => {
                 try {
-                    const docs = await gigController.getScheduledGigs(req.query)
+                    const docs = await gigController.getScheduledGigs({ ...req.query, ...req.body })
                     sendResp(res, docs)
                 } catch (error) {
                     handleError(res, error)
@@ -42,7 +95,7 @@ export class GigRoute extends BaseRoute {
             auth.UserAuth,
             async (req, res) => {
                 try {
-                    const docs = await gigController.getRequestsGigs(req.query)
+                    const docs = await gigController.getRequestsGigs({ ...req.query, ...req.body })
                     sendResp(res, docs)
                 } catch (error) {
                     handleError(res, error)
@@ -54,7 +107,19 @@ export class GigRoute extends BaseRoute {
             auth.UserAuth,
             async (req, res) => {
                 try {
-                    const docs = await gigController.getPastGigs(req.query)
+                    const docs = await gigController.getPastGigs({ ...req.query, ...req.body })
+                    sendResp(res, docs)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
+
+        this.router.put("/cancel",
+            gigValidator.validateCancelGig,
+            auth.UserAuth,
+            async (req, res) => {
+                try {
+                    const docs = await gigController.cancelGigs(req.body)
                     sendResp(res, docs)
                 } catch (error) {
                     handleError(res, error)
@@ -68,7 +133,7 @@ export class GigRoute extends BaseRoute {
             userAccess.userType(UserType.client),
             async (req, res) => {
                 try {
-                    console.log(req.body)
+                    
                     const docs = await gigController.getMyGigs({ ...req.query, ...req.body })
                     sendResp(res, docs)
                 } catch (error) {
