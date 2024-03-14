@@ -31,6 +31,7 @@ class UserController {
             }
             else {
                 user = await userDao_1.userDao.createUser(Object.assign(Object.assign({}, params), { otp }));
+                params.userId = user._id;
             }
             // if (config.SERVER.ENVIRONMENT !== "development") {
             MailManager_1.mailManager.sendStudentSignup({
