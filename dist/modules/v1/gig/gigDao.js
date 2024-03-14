@@ -98,6 +98,14 @@ class GigDao extends base_1.BaseDao {
             if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
                 match.userId = new mongoose_1.default.Types.ObjectId(params.userData._id);
             }
+            if (params === null || params === void 0 ? void 0 : params.isVirtual) {
+                match.isVirtual = true;
+                match.isInPerson = false;
+            }
+            if (params === null || params === void 0 ? void 0 : params.isInPerson) {
+                match.isVirtual = false;
+                match.isInPerson = true;
+            }
             if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
                 match.status = { $eq: config.CONSTANT.GIG_STATUS.SCHEDULED };
                 match.endDateTime = { $lt: new Date(todaysDate) };

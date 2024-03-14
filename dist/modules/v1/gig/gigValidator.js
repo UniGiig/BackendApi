@@ -52,7 +52,9 @@ exports.validateGetGig = (0, celebrate_1.celebrate)({
         id: celebrate_1.Joi.string(),
         search: celebrate_1.Joi.string(),
         limit: celebrate_1.Joi.number().optional(),
-        pageNo: celebrate_1.Joi.number().optional()
+        pageNo: celebrate_1.Joi.number().optional(),
+        isVirtual: celebrate_1.Joi.boolean().optional(),
+        isInPerson: celebrate_1.Joi.boolean().optional()
     }
 });
 exports.validateUpdateGig = (0, celebrate_1.celebrate)({

@@ -65,7 +65,9 @@ export const validateGetGig = celebrate({
         id: Joi.string(),
         search: Joi.string(),
         limit: Joi.number().optional(),
-        pageNo: Joi.number().optional()
+        pageNo: Joi.number().optional(),
+        isVirtual: Joi.boolean().optional(),
+        isInPerson: Joi.boolean().optional()
     }
 })
 
