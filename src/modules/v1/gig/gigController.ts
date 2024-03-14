@@ -10,6 +10,7 @@ export class GigController {
 
     async getGigs(params) {
         try {
+            console.log("params =>", params);
             const gigs = await gigDao.gigsList(params);
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         } catch (error) {
