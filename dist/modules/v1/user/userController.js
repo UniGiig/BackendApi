@@ -49,10 +49,6 @@ class UserController {
                 salt: config.SERVER.JWT_CERT_KEY
             });
             await loginHistory_1.loginHistoryDao.removeDeviceById({ "userId": user._id });
-            if (!(params === null || params === void 0 ? void 0 : params.userId)) {
-                params.userId = user === null || user === void 0 ? void 0 : user.id;
-            }
-            console.log("Save login histories params =>", params);
             loginHistory_1.loginHistoryDao.createUserLoginHistory(params);
             return userConstant.MESSAGES.SUCCESS.SIGNUP({
                 token: jwt
@@ -106,6 +102,7 @@ class UserController {
             let user = {};
             if (!existingUser) {
                 user = await userDao_1.userDao.createUser(params);
+                params.userId = user._id;
             }
             else {
                 user = existingUser;
