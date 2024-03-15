@@ -34,12 +34,12 @@ export class UserController {
                 params.userId = user._id;
             }
 
-            // if (config.SERVER.ENVIRONMENT !== "development") {
+            if (config.SERVER.ENVIRONMENT !== "development") {
                 mailManager.sendStudentSignup({
                     email: params.email,
                     otp
                 });
-            // }
+            }
 
             const jwt = tokenManger.generateUserToken({
                 type: config.CONSTANT.TOKEN_TYPE.USER_SIGNUP,
@@ -75,9 +75,10 @@ export class UserController {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP)
             }
 
-            // if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
-            //     return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
-            // }
+            if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
+                return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
+            }
+
             if (user.otp !== params.otp) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
@@ -105,9 +106,9 @@ export class UserController {
 
             params.otp = otp;
             
-            // if (config.SERVER.ENVIRONMENT !== "development") {
+            if (config.SERVER.ENVIRONMENT !== "development") {
                 smsManager.sendOtpMessage(params.countryCode, params.mobileNo, otp);
-            // }
+            }
 
             params.userType = config.CONSTANT.USER_TYPES.client;
             params.fullMobileNo = params.countryCode + params.mobileNo
@@ -159,9 +160,10 @@ export class UserController {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP)
             }
 
-            // if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
-            //     return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
-            // }
+            if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
+                return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
+            }
+
             if (user.otp !== params.otp) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
@@ -252,9 +254,9 @@ export class UserController {
         try {
             const otp = await appUtils.getRandomOtp();
             
-            // if (config.SERVER.ENVIRONMENT !== "development") {
+            if (config.SERVER.ENVIRONMENT !== "development") {
                 smsManager.sendOtpMessage(params.countryCode, params.mobileNo, otp);
-            // }
+            }
 
             await userDao.updateUserDetails({
                 firstName: params.firstName,
@@ -276,9 +278,10 @@ export class UserController {
         try {
             const user = await userDao.findUserById(params.userData);
 
-            // if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
-            //     return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
-            // }
+            if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
+                return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
+            }
+            
             if (user.otp !== params.otp) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
