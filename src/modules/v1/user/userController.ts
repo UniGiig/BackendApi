@@ -31,6 +31,7 @@ export class UserController {
                 user = await userDao.modifyUser({ ...params, otp });
             } else {
                 user = await userDao.createUser({ ...params, otp });
+                params.userId = user._id;
             }
 
             // if (config.SERVER.ENVIRONMENT !== "development") {
