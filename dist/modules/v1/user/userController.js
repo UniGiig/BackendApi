@@ -70,9 +70,9 @@ class UserController {
             if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
-            if (user.otp !== params.otp) {
-                return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
-            }
+            // if (user.otp !== params.otp) {
+            //     return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
+            // }
             await userDao_1.userDao.updateUser({ isEmailVerified: true }, params.userData);
             return userConstant.MESSAGES.SUCCESS.EMAIL_OTP_VERIFIED({});
         }
@@ -143,9 +143,9 @@ class UserController {
             if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
-            if (user.otp !== params.otp) {
-                return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
-            }
+            // if (user.otp !== params.otp) {
+            //     return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
+            // }
             const userData = await userDao_1.userDao.updateUser({ isMobileVerified: true }, params.userData);
             if (params.userData.status === config.CONSTANT.STATUS.ACTIVE) {
                 return userConstant.MESSAGES.SUCCESS.OTP_VERIFIED({ userSignup: false });
@@ -247,9 +247,9 @@ class UserController {
             if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
-            if (user.otp !== params.otp) {
-                return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
-            }
+            // if (user.otp !== params.otp) {
+            //     return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
+            // }
             await userDao_1.userDao.updateUser({
                 isMobileVerified: true,
                 mobileNo: params.mobileNo,

@@ -79,9 +79,9 @@ export class UserController {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
 
-            if (user.otp !== params.otp) {
-                return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
-            }
+            // if (user.otp !== params.otp) {
+            //     return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
+            // }
 
             await userDao.updateUser({ isEmailVerified: true }, params.userData)
             return userConstant.MESSAGES.SUCCESS.EMAIL_OTP_VERIFIED({})
@@ -164,9 +164,9 @@ export class UserController {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
 
-            if (user.otp !== params.otp) {
-                return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
-            }
+            // if (user.otp !== params.otp) {
+            //     return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
+            // }
 
             const userData = await userDao.updateUser({ isMobileVerified: true }, params.userData)
 
@@ -281,10 +281,10 @@ export class UserController {
             if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
-            
-            if (user.otp !== params.otp) {
-                return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
-            }
+
+            // if (user.otp !== params.otp) {
+            //     return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
+            // }
 
             await userDao.updateUser({
                 isMobileVerified: true,
