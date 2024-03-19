@@ -20,6 +20,13 @@ export enum GigStatus {
 	Canceled="canceled"
 }
 
+export enum RecurringType {
+	Onetime="onetime",
+	Daily="daily",
+	Monthly="monthly",
+	Weekly="weekly"
+};
+
 export interface IGig extends mongoose.Document {
 	_id: string;
 	userId: string;
@@ -47,6 +54,7 @@ export interface IGig extends mongoose.Document {
 	viewedUsers: number;
 	
 	status: GigStatus;
+	recurringType: RecurringType;
 	createdAt: Date;
 	updatedAt: Date;
 }
@@ -82,7 +90,8 @@ const gigSchema = new Schema({
 	appliedUsers: { type: Number, default: 0},
 	viewedUsers: { type: Number, default: 0},
 	
-	status: { type: String, enum: Object.values(config.CONSTANT.GIG_STATUS), default: config.CONSTANT.GIG_STATUS.ACTIVE }
+	status: { type: String, enum: Object.values(config.CONSTANT.GIG_STATUS), default: config.CONSTANT.GIG_STATUS.ACTIVE },
+	recurringType: { type: String, enum: Object.values(config.CONSTANT.RECURRING_TYPE), default: '' }
 
 }, {
 	versionKey: false,

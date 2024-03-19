@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.gigs = exports.GigStatus = void 0;
+exports.gigs = exports.RecurringType = exports.GigStatus = void 0;
 // import * as bcrypt from "bcrypt";
 const mongoose = require("mongoose");
 const appUtils = require("../../../utils/appUtils");
@@ -15,6 +15,14 @@ var GigStatus;
     GigStatus["Past"] = "past";
     GigStatus["Canceled"] = "canceled";
 })(GigStatus = exports.GigStatus || (exports.GigStatus = {}));
+var RecurringType;
+(function (RecurringType) {
+    RecurringType["Onetime"] = "onetime";
+    RecurringType["Daily"] = "daily";
+    RecurringType["Monthly"] = "monthly";
+    RecurringType["Weekly"] = "weekly";
+})(RecurringType = exports.RecurringType || (exports.RecurringType = {}));
+;
 const gigSchema = new Schema({
     _id: { type: mongoose.Schema.Types.ObjectId, required: true, auto: true },
     userId: { type: mongoose.Schema.Types.ObjectId, required: true, ref: config.CONSTANT.DB_MODEL_REF.USERS },
@@ -36,7 +44,8 @@ const gigSchema = new Schema({
     isDateTimeFlexible: { type: Boolean, required: true, default: true },
     appliedUsers: { type: Number, default: 0 },
     viewedUsers: { type: Number, default: 0 },
-    status: { type: String, enum: Object.values(config.CONSTANT.GIG_STATUS), default: config.CONSTANT.GIG_STATUS.ACTIVE }
+    status: { type: String, enum: Object.values(config.CONSTANT.GIG_STATUS), default: config.CONSTANT.GIG_STATUS.ACTIVE },
+    recurringType: { type: String, enum: Object.values(config.CONSTANT.RECURRING_TYPE), default: '' }
 }, {
     versionKey: false,
     timestamps: true

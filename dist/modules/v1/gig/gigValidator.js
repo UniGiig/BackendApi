@@ -25,6 +25,7 @@ exports.validatePostGigRequired = (0, celebrate_1.celebrate)({
         dateTime: celebrate_1.Joi.string().required(),
         endDateTime: celebrate_1.Joi.string().required(),
         isDateTimeFlexible: celebrate_1.Joi.boolean().required(),
+        recurringType: celebrate_1.Joi.string().required()
     }
 });
 exports.validateRescheduleGig = (0, celebrate_1.celebrate)({

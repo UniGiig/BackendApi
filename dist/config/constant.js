@@ -55,6 +55,12 @@ exports.CONSTANT = {
         APPLIED: "applied",
         HIRED: "hired"
     },
+    RECURRING_TYPE: {
+        ONETIME: 'onetime',
+        DAILY: 'daily',
+        MONTHLY: 'monthly',
+        WEEKLY: 'weekly'
+    },
     STATUS: {
         BLOCKED: "blocked",
         DELETED: "deleted",
