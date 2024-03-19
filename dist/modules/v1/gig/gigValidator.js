@@ -74,7 +74,8 @@ exports.validateUpdateGig = (0, celebrate_1.celebrate)({
         comment: celebrate_1.Joi.string().allow(""),
         dateTime: celebrate_1.Joi.string().required(),
         endDateTime: celebrate_1.Joi.string().required(),
-        isDateTimeFlexible: celebrate_1.Joi.boolean().required()
+        isDateTimeFlexible: celebrate_1.Joi.boolean().required(),
+        recurringType: celebrate_1.Joi.string().required()
     }
 });
 exports.validateCancelGig = (0, celebrate_1.celebrate)({
