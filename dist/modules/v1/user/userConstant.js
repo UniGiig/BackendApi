@@ -75,7 +75,7 @@ exports.MESSAGES = {
         },
         USER_NOT_EXISTS: {
             statusCode: config.CONSTANT.HTTP_STATUS_CODE.BAD_REQUEST,
-            message: "User blocked by admin or doesnot exists.",
+            message: "Sorry, this email id does exist at UniGiig.",
             type: "USER_NOT_EXISTS"
         },
         EMAIL_IS_REQUIRED: {
