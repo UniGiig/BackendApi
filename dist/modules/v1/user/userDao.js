@@ -298,6 +298,9 @@ async changePassword(params: ChangeForgotPasswordRequest | ChangePasswordRequest
         let query = {};
         query._id = params._id;
         query.status = { "$ne": config.CONSTANT.STATUS.DELETED };
+        if (params === null || params === void 0 ? void 0 : params.userType) {
+            query.userType = params === null || params === void 0 ? void 0 : params.userType;
+        }
         // let projection = { updatedAt: 0 };
         let projection = {};
         let options = { lean: true };
@@ -403,6 +406,9 @@ async changePassword(params: ChangeForgotPasswordRequest | ChangePasswordRequest
             query.mobileNo = params.mobileNo;
             query.countryCode = params.countryCode;
             query.status = { $ne: config.CONSTANT.STATUS.DELETED };
+            if (params === null || params === void 0 ? void 0 : params.userType) {
+                query.userType = params.userType;
+            }
             return await this.findOne('users', query, {}, {}, {});
         }
         catch (error) {

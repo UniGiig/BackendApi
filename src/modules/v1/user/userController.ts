@@ -101,6 +101,8 @@ export class UserController {
 
     async clientSignup(params: UserRequest.ClientSignup) {
         try {
+            params.userType = config.CONSTANT.USER_TYPES.client;
+
             const existingUser = await userDao.getUserByMobileNo(params);
             const otp = await appUtils.getRandomOtp();
 
@@ -110,7 +112,7 @@ export class UserController {
                 smsManager.sendOtpMessage(params.countryCode, params.mobileNo, otp);
             }
 
-            params.userType = config.CONSTANT.USER_TYPES.client;
+            
             params.fullMobileNo = params.countryCode + params.mobileNo
 
             let user: any = {};
@@ -150,6 +152,7 @@ export class UserController {
      */
     async verifyOtp(params: VerifyOtp) {
         try {
+
             const user = await userDao.findUserById(params.userData);
 
             // if (user?.isMobileVerified) {

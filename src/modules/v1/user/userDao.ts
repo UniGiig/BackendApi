@@ -155,6 +155,9 @@ export class UserDao extends BaseDao {
 		query._id = params._id;
 		query.status = { "$ne": config.CONSTANT.STATUS.DELETED };
 
+		if (params?.userType) {
+			query.userType = params?.userType;
+		}
 		// let projection = { updatedAt: 0 };
 		let projection = {}
 
@@ -288,6 +291,10 @@ export class UserDao extends BaseDao {
 			query.mobileNo = params.mobileNo;
 			query.countryCode = params.countryCode;
 			query.status = { $ne: config.CONSTANT.STATUS.DELETED };
+
+			if(params?.userType) {
+				query.userType = params.userType;
+			}
 
 			return await this.findOne('users', query, {}, {}, {});
 		} catch (error) {

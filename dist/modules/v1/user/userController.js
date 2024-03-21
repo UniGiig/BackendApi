@@ -91,13 +91,13 @@ class UserController {
     }
     async clientSignup(params) {
         try {
+            params.userType = config.CONSTANT.USER_TYPES.client;
             const existingUser = await userDao_1.userDao.getUserByMobileNo(params);
             const otp = await appUtils.getRandomOtp();
             params.otp = otp;
             if (config.SERVER.ENVIRONMENT !== "development") {
                 SmsManager_1.smsManager.sendOtpMessage(params.countryCode, params.mobileNo, otp);
             }
-            params.userType = config.CONSTANT.USER_TYPES.client;
             params.fullMobileNo = params.countryCode + params.mobileNo;
             let user = {};
             if (!existingUser) {
