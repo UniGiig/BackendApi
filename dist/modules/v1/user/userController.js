@@ -33,12 +33,12 @@ class UserController {
                 user = await userDao_1.userDao.createUser(Object.assign(Object.assign({}, params), { otp }));
                 params.userId = user._id;
             }
-            if (config.SERVER.ENVIRONMENT !== "development") {
-                MailManager_1.mailManager.sendStudentSignup({
-                    email: params.email,
-                    otp
-                });
-            }
+            //if (config.SERVER.ENVIRONMENT !== "development") {
+            MailManager_1.mailManager.sendStudentSignup({
+                email: params.email,
+                otp
+            });
+            //}
             const jwt = tokenManger.generateUserToken({
                 type: config.CONSTANT.TOKEN_TYPE.USER_SIGNUP,
                 object: {
@@ -91,13 +91,13 @@ class UserController {
     }
     async clientSignup(params) {
         try {
-            const existingUser = await userDao_1.userDao.getUserByMobileNo(params);
+            params.userType = config.CONSTANT.USER_TYPES.client;
+            const existingUser = await userDao_1.userDao.getUserByMobileNo(params, params.userType);
             const otp = await appUtils.getRandomOtp();
             params.otp = otp;
             if (config.SERVER.ENVIRONMENT !== "development") {
                 SmsManager_1.smsManager.sendOtpMessage(params.countryCode, params.mobileNo, otp);
             }
-            params.userType = config.CONSTANT.USER_TYPES.client;
             params.fullMobileNo = params.countryCode + params.mobileNo;
             let user = {};
             if (!existingUser) {
@@ -178,7 +178,8 @@ class UserController {
     }
     async studentLogin(params) {
         try {
-            const user = await userDao_1.userDao.findUserByEmailOrMobileNo({ email: params.email });
+            params.userType = config.CONSTANT.USER_TYPES.student;
+            const user = await userDao_1.userDao.findUserByEmailOrMobileNo({ email: params.email }, params.userType);
             console.log(user);
             if (user.status === config.CONSTANT.STATUS.PENDING || user.status === config.CONSTANT.STATUS.DELETED) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_CREDENTIALS);
