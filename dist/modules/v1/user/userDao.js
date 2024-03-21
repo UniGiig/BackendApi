@@ -195,14 +195,14 @@ class UserDao extends BaseDao_1.BaseDao {
         let query = {};
         query._id = params.userId;
         query.status = { "$ne": config.CONSTANT.STATUS.DELETED };
-        let softProjection = { updatedAt: 0, password: 0, pushNotificationKey: 0 };
+        let softProjection = { updatedAt: 0, password: 0 };
         let projection = Object.assign(Object.assign({}, softProjection), { address: 0, email: 0, fullMobileNo: 0, mobileNo: 0, facebookId: 0, googleId: 0, appleId: 0, isMobileVerified: 0, isEmailVerified: 0 });
         let options = {};
-        // Save mongo requests when we don't need them
-        if (params.userData._id === query._id) {
-            // Clone existing data and overwrite what we don't want to give.
-            return Object.assign(Object.assign({}, params.userData), softProjection);
-        }
+        // // Save mongo requests when we don't need them
+        // if (params.userData._id === query._id) {
+        // 	// Clone existing data and overwrite what we don't want to give.
+        // 	return { ...params.userData, ...softProjection }
+        // }
         return await this.findOneLean("users", query, projection, options);
     }
     /**
