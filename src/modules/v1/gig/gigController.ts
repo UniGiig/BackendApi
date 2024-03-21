@@ -231,7 +231,7 @@ export class GigController {
                 senderId: gigDetails.userId,
 				receiverId: studentGig.userId,
 				title: "You are hired for a gig",
-				message: `You are hired for the gig '${gigDetails.title}'`,
+				message: `Congratulations, you are hired for the gig '${gigDetails.title}'`,
 				type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
 				userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
 				notificationType: config.CONSTANT.NOTIFICATIONS.STUDENT_HIRED,
