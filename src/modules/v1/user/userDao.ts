@@ -17,7 +17,7 @@ export class UserDao extends BaseDao {
 		query._id = params.userId;
 		query.status = { "$ne": config.CONSTANT.STATUS.DELETED };
 
-		let softProjection = { updatedAt: 0, password: 0 };
+		let softProjection = { updatedAt: 0, password: 0, pushNotificationKey: 0 };
 		let projection = {
 			...softProjection,
 			address: 0,
@@ -33,11 +33,11 @@ export class UserDao extends BaseDao {
 
 		let options = {};
 
-		// // Save mongo requests when we don't need them
-		// if (params.userData._id === query._id) {
-		// 	// Clone existing data and overwrite what we don't want to give.
-		// 	return { ...params.userData, ...softProjection }
-		// }
+		// Save mongo requests when we don't need them
+		if (params.userData._id === query._id) {
+			// Clone existing data and overwrite what we don't want to give.
+			return { ...params.userData, ...softProjection }
+		}
 
 		return await this.findOneLean("users", query, projection, options);
 	}
