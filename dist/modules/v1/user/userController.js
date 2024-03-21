@@ -92,7 +92,7 @@ class UserController {
     async clientSignup(params) {
         try {
             params.userType = config.CONSTANT.USER_TYPES.client;
-            const existingUser = await userDao_1.userDao.getUserByMobileNo(params);
+            const existingUser = await userDao_1.userDao.getUserByMobileNo(params, params.userType);
             const otp = await appUtils.getRandomOtp();
             params.otp = otp;
             if (config.SERVER.ENVIRONMENT !== "development") {
@@ -178,7 +178,8 @@ class UserController {
     }
     async studentLogin(params) {
         try {
-            const user = await userDao_1.userDao.findUserByEmailOrMobileNo({ email: params.email });
+            params.userType = config.CONSTANT.USER_TYPES.student;
+            const user = await userDao_1.userDao.findUserByEmailOrMobileNo({ email: params.email }, params.userType);
             console.log(user);
             if (user.status === config.CONSTANT.STATUS.PENDING || user.status === config.CONSTANT.STATUS.DELETED) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_CREDENTIALS);

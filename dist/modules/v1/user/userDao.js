@@ -208,7 +208,7 @@ class UserDao extends BaseDao_1.BaseDao {
     /**
      * @function findUserByEmailOrMobileNo
      */
-    async findUserByEmailOrMobileNo(params) {
+    async findUserByEmailOrMobileNo(params, userType = null) {
         let query = {};
         if ((params.email && params.email !== "") && (params.mobileNo && params.mobileNo !== "")) {
             query["$or"] = [{ "email": params.email }, { "countryCode": params.countryCode, "mobileNo": params.mobileNo }];
@@ -222,6 +222,9 @@ class UserDao extends BaseDao_1.BaseDao {
         }
         if (params.actionId && params.actionType) {
             query.action = { actionId: params.actionId, actionType: params.actionType };
+        }
+        if (userType !== null) {
+            query.userType = userType;
         }
         query.status = { "$ne": config.CONSTANT.STATUS.DELETED };
         let options = { lean: true };
@@ -298,9 +301,6 @@ async changePassword(params: ChangeForgotPasswordRequest | ChangePasswordRequest
         let query = {};
         query._id = params._id;
         query.status = { "$ne": config.CONSTANT.STATUS.DELETED };
-        if (params === null || params === void 0 ? void 0 : params.userType) {
-            query.userType = params === null || params === void 0 ? void 0 : params.userType;
-        }
         // let projection = { updatedAt: 0 };
         let projection = {};
         let options = { lean: true };
@@ -400,14 +400,14 @@ async changePassword(params: ChangeForgotPasswordRequest | ChangePasswordRequest
         delete update.password;
         return await this.updateOne('users', { _id: userData._id }, update, {});
     }
-    async getUserByMobileNo(params) {
+    async getUserByMobileNo(params, userType = null) {
         try {
             const query = {};
             query.mobileNo = params.mobileNo;
             query.countryCode = params.countryCode;
             query.status = { $ne: config.CONSTANT.STATUS.DELETED };
-            if (params === null || params === void 0 ? void 0 : params.userType) {
-                query.userType = params.userType;
+            if (userType !== null) {
+                query.userType = userType;
             }
             return await this.findOne('users', query, {}, {}, {});
         }

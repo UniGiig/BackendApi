@@ -103,7 +103,7 @@ export class UserController {
         try {
             params.userType = config.CONSTANT.USER_TYPES.client;
 
-            const existingUser = await userDao.getUserByMobileNo(params);
+            const existingUser = await userDao.getUserByMobileNo(params, params.userType);
             const otp = await appUtils.getRandomOtp();
 
             params.otp = otp;
@@ -204,7 +204,9 @@ export class UserController {
 
     async studentLogin(params: UserRequest.StudentLogin) {
         try {
-            const user = await userDao.findUserByEmailOrMobileNo({ email: params.email })
+            params.userType = config.CONSTANT.USER_TYPES.student;
+
+            const user = await userDao.findUserByEmailOrMobileNo({ email: params.email }, params.userType)
             console.log(user);
             if (user.status === config.CONSTANT.STATUS.PENDING || user.status === config.CONSTANT.STATUS.DELETED) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_CREDENTIALS)

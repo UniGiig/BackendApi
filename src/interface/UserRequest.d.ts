@@ -54,6 +54,7 @@ export declare namespace UserRequest {
 	}
 
 	interface StudentLogin extends Device {
+		userType: number;
 		email: string,
 		password: string
 	}
