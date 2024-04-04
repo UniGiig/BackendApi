@@ -126,6 +126,18 @@ export class GigRoute extends BaseRoute {
                 }
             })
 
+        this.router.put("/unlist",
+        gigValidator.validateUnlistGig,
+        auth.UserAuth,
+        async (req, res) => {
+            try {
+                const docs = await gigController.cancelGigs(req.body)
+                sendResp(res, docs)
+            } catch (error) {
+                handleError(res, error)
+            }
+        });
+
         // Get all of the client's gigs
         this.router.get("/mine",
             gigValidator.validatePaginationInput,

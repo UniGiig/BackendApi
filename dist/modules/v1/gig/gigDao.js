@@ -12,6 +12,12 @@ class GigDao extends base_1.BaseDao {
     }
     async addGig(params) {
         delete params._id;
+        params.isEndDate = false;
+        if (params.recurringType == config.CONSTANT.RECURRING_TYPE.ONETIME) {
+            if (params.isDateTimeFlexible === false) {
+                params.isEndDate = true;
+            }
+        }
         return await this.save("gigs", Object.assign(Object.assign({}, params), { userId: params.userData._id }));
     }
     async cancelGig(params) {
@@ -20,6 +26,18 @@ class GigDao extends base_1.BaseDao {
             query._id = params.Id;
             const update = {};
             update.status = config.CONSTANT.GIG_STATUS.CANCELLED;
+            return await this.findOneAndUpdate("gigs", query, update, { new: true });
+        }
+        catch (err) {
+            throw err;
+        }
+    }
+    async unlistGig(params) {
+        try {
+            const query = {};
+            query._id = params.Id;
+            const update = {};
+            update.status = config.CONSTANT.GIG_STATUS.UNLIST;
             return await this.findOneAndUpdate("gigs", query, update, { new: true });
         }
         catch (err) {
@@ -84,7 +102,9 @@ class GigDao extends base_1.BaseDao {
         try {
             const aggPipe = [];
             const todaysDate = await appUtils.todaysDate();
+            const nextDay = await appUtils.nextDate();
             const match = {};
+            const matchTwo = {};
             if (params.id) {
                 match._id = {
                     _id: new mongoose_1.default.Types.ObjectId(params.id)
@@ -110,24 +130,34 @@ class GigDao extends base_1.BaseDao {
                 match.isVirtual = true;
                 match.isInPerson = true;
             }
+            aggPipe.push({
+                $addFields: {
+                    endTime: {
+                        $cond: { if: { $eq: ["$isEndDate", true] }, then: "$endDateTime", else: new Date(nextDay) }
+                    }
+                }
+            });
+            aggPipe.push({
+                $match: match
+            });
             if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
-                match.status = { $eq: config.CONSTANT.GIG_STATUS.SCHEDULED };
-                match.endDateTime = { $lt: new Date(todaysDate) };
+                matchTwo.status = { $eq: config.CONSTANT.GIG_STATUS.SCHEDULED };
+                matchTwo.endDateTime = { $lt: new Date(todaysDate) };
             }
             else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.SCHEDULED) {
                 // match.endDateTime = { $gte: new Date(todaysDate) };
-                match.status = { $eq: config.CONSTANT.GIG_STATUS.SCHEDULED };
+                matchTwo.status = { $eq: config.CONSTANT.GIG_STATUS.SCHEDULED };
             }
             else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.REQUESTS) {
                 // match.endDateTime = { $gte: new Date(todaysDate) };
-                match.status = { $ne: config.CONSTANT.GIG_STATUS.SCHEDULED };
+                matchTwo.status = { $ne: config.CONSTANT.GIG_STATUS.SCHEDULED };
                 //match.appliedUsers = { $gt: 0 }
             }
             else if (!params.gigType && params.userData.userType === config.CONSTANT.USER_TYPES.student) {
-                match.endDateTime = { $gte: new Date(todaysDate) };
+                matchTwo.endDateTime = { $gte: new Date(todaysDate) };
             }
             aggPipe.push({
-                $match: match
+                $match: matchTwo
             });
             aggPipe.push({
                 $lookup: {

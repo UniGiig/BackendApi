@@ -14,6 +14,7 @@ var GigStatus;
     GigStatus["Pending"] = "pending";
     GigStatus["Past"] = "past";
     GigStatus["Canceled"] = "canceled";
+    GigStatus["Unlist"] = "unlist";
 })(GigStatus = exports.GigStatus || (exports.GigStatus = {}));
 var RecurringType;
 (function (RecurringType) {
@@ -42,6 +43,7 @@ const gigSchema = new Schema({
     dateTime: { type: Date, required: true },
     endDateTime: { type: Date, required: true },
     isDateTimeFlexible: { type: Boolean, required: true, default: true },
+    isEndDate: { type: Boolean, default: false },
     appliedUsers: { type: Number, default: 0 },
     viewedUsers: { type: Number, default: 0 },
     status: { type: String, enum: Object.values(config.CONSTANT.GIG_STATUS), default: config.CONSTANT.GIG_STATUS.ACTIVE },

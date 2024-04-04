@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.validateHireApplicant = exports.validateCancelGig = exports.validateUpdateGig = exports.validateGetGig = exports.validateRescheduleGig = exports.validatePostGigRequired = exports.validatePaginationInput = void 0;
+exports.validateHireApplicant = exports.validateUnlistGig = exports.validateCancelGig = exports.validateUpdateGig = exports.validateGetGig = exports.validateRescheduleGig = exports.validatePostGigRequired = exports.validatePaginationInput = void 0;
 const celebrate_1 = require("celebrate");
 exports.validatePaginationInput = (0, celebrate_1.celebrate)({
     query: {
@@ -82,6 +82,11 @@ exports.validateCancelGig = (0, celebrate_1.celebrate)({
     body: {
         Id: celebrate_1.Joi.string(),
         reason: celebrate_1.Joi.string().allow('')
+    }
+});
+exports.validateUnlistGig = (0, celebrate_1.celebrate)({
+    body: {
+        Id: celebrate_1.Joi.string()
     }
 });
 // export const validateGetGigs = celebrate({

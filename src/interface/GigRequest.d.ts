@@ -15,11 +15,13 @@ export declare namespace GigRequest {
         isShowMobileNo: boolean;
         isShowLocation: boolean;
 
+        recurringType?: string;
         comment?: string;
         userId?: string;
-        dateTime: Date
-        endDateTime: Date
-        isDateTimeFlexible: boolean
+        dateTime: Date;
+        endDateTime: Date;
+        isDateTimeFlexible: boolean;
+        isEndDate: boolean;
     }
 
     interface HireApplicant extends UserData {

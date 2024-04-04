@@ -98,6 +98,15 @@ class GigRoute extends routes_1.BaseRoute {
                 (0, response_1.handleError)(res, error);
             }
         });
+        this.router.put("/unlist", gigValidator.validateUnlistGig, AuthToken_1.auth.UserAuth, async (req, res) => {
+            try {
+                const docs = await gigController_1.gigController.cancelGigs(req.body);
+                (0, response_1.sendResp)(res, docs);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
         // Get all of the client's gigs
         this.router.get("/mine", gigValidator.validatePaginationInput, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.userType(models_1.UserType.client), async (req, res) => {
             try {

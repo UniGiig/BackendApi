@@ -12,6 +12,14 @@ export class GigDao extends BaseDao {
     async addGig(params: GigRequest.PostGig) {
         delete params._id;
 
+        params.isEndDate = false;
+
+        if (params.recurringType == config.CONSTANT.RECURRING_TYPE.ONETIME) {
+                if (params.isDateTimeFlexible === false) {
+                    params.isEndDate = true;
+                }
+        }
+
         return await this.save("gigs", {
             ...params,
             userId: params.userData._id
@@ -25,6 +33,20 @@ export class GigDao extends BaseDao {
 
             const update: any = {};
             update.status = config.CONSTANT.GIG_STATUS.CANCELLED;
+
+            return await this.findOneAndUpdate("gigs", query, update, { new: true });
+        } catch (err) {
+            throw err
+        }
+    }
+
+    async unlistGig(params) {
+        try {
+            const query: any = {};
+            query._id = params.Id;
+
+            const update: any = {};
+            update.status = config.CONSTANT.GIG_STATUS.UNLIST;
 
             return await this.findOneAndUpdate("gigs", query, update, { new: true });
         } catch (err) {
@@ -92,7 +114,10 @@ export class GigDao extends BaseDao {
         try {
             const aggPipe: any = [];
             const todaysDate = await appUtils.todaysDate();
+            const nextDay = await appUtils.nextDate();
             const match: any = {};
+
+            const matchTwo: any = {};
 
             if (params.id) {
                 match._id = {
@@ -121,23 +146,37 @@ export class GigDao extends BaseDao {
                 match.isVirtual = true;
                 match.isInPerson = true;
             }
-            if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
-                match.status = { $eq: config.CONSTANT.GIG_STATUS.SCHEDULED };
-                match.endDateTime = { $lt: new Date(todaysDate) };
-            } else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.SCHEDULED) {
-                // match.endDateTime = { $gte: new Date(todaysDate) };
-                match.status = { $eq: config.CONSTANT.GIG_STATUS.SCHEDULED }
-            } else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.REQUESTS) {
-                // match.endDateTime = { $gte: new Date(todaysDate) };
-                match.status = { $ne: config.CONSTANT.GIG_STATUS.SCHEDULED }
-                //match.appliedUsers = { $gt: 0 }
-            }  else if (!params.gigType && params.userData.userType === config.CONSTANT.USER_TYPES.student) {
-                match.endDateTime = { $gte: new Date(todaysDate) };
-            }
+
+            aggPipe.push({
+                $addFields:{
+                    endTime:
+                           {
+                             $cond: { if:{ $eq: [ "$isEndDate", true ]}, then: "$endDateTime", else: new Date(nextDay) }
+                           }
+                }
+            });
 
             aggPipe.push({
                 $match: match
-            })
+            });
+
+            if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
+                matchTwo.status = { $eq: config.CONSTANT.GIG_STATUS.SCHEDULED };
+                matchTwo.endDateTime = { $lt: new Date(todaysDate) };
+            } else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.SCHEDULED) {
+                // match.endDateTime = { $gte: new Date(todaysDate) };
+                matchTwo.status = { $eq: config.CONSTANT.GIG_STATUS.SCHEDULED }
+            } else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.REQUESTS) {
+                // match.endDateTime = { $gte: new Date(todaysDate) };
+                matchTwo.status = { $ne: config.CONSTANT.GIG_STATUS.SCHEDULED }
+                //match.appliedUsers = { $gt: 0 }
+            }  else if (!params.gigType && params.userData.userType === config.CONSTANT.USER_TYPES.student) {
+                matchTwo.endDateTime = { $gte: new Date(todaysDate) };
+            }
+
+            aggPipe.push({
+                $match: matchTwo
+            });
 
             aggPipe.push({
                 $lookup: {

@@ -17,7 +17,8 @@ export enum GigStatus {
 	Scheduled="scheduled",
 	Pending="pending",
 	Past="past",
-	Canceled="canceled"
+	Canceled="canceled",
+	Unlist="unlist"
 }
 
 export enum RecurringType {
@@ -86,6 +87,7 @@ const gigSchema = new Schema({
 	dateTime: { type: Date, required: true },
 	endDateTime: { type: Date, required: true },
 	isDateTimeFlexible: { type: Boolean, required: true, default: true },
+	isEndDate: { type: Boolean, default: false },
 	
 	appliedUsers: { type: Number, default: 0},
 	viewedUsers: { type: Number, default: 0},

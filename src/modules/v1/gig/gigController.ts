@@ -6,6 +6,7 @@ import { gigHistoryDao } from "./../gigHistory/gigHistoryDao";
 import { notificationDao } from "../notification";
 import { userDao } from "../user";
 import * as push from "../../../utils/notificationManager";
+import * as appUtils from "../../../utils/appUtils";
 export class GigController {
 
     async getGigs(params) {
@@ -130,13 +131,32 @@ export class GigController {
     async cancelGigs(params) {
         try {
 
-            const gitDetails = await gigDao.getGigById(params);
+            const gigDetails = await gigDao.getGigById(params);
 
-            if (!gitDetails) {
+            if (!gigDetails) {
                 return MESSAGES.ERROR.INVAILID_GIG_ID;
             }
 
             const gigs = await gigDao.cancelGig(params);
+
+            return config.MESSAGES.SUCCESS.RESPONSE(gigs);
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
+    async unlistGigs(params) {
+        try {
+            const todaysDate = await appUtils.todaysDate();
+            const gigDetails = await gigDao.getGigById(params);
+
+            console.log(todaysDate);
+
+            if (!gigDetails) {
+                return MESSAGES.ERROR.INVAILID_GIG_ID;
+            }
+
+            const gigs = await gigDao.unlistGig(params);
 
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         } catch (error) {

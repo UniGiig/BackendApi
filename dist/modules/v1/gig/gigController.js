@@ -8,6 +8,7 @@ const gigHistoryDao_1 = require("./../gigHistory/gigHistoryDao");
 const notification_1 = require("../notification");
 const user_1 = require("../user");
 const push = require("../../../utils/notificationManager");
+const appUtils = require("../../../utils/appUtils");
 class GigController {
     async getGigs(params) {
         try {
@@ -120,11 +121,26 @@ class GigController {
     }
     async cancelGigs(params) {
         try {
-            const gitDetails = await gigDao_1.gigDao.getGigById(params);
-            if (!gitDetails) {
+            const gigDetails = await gigDao_1.gigDao.getGigById(params);
+            if (!gigDetails) {
                 return gigConstant_1.MESSAGES.ERROR.INVAILID_GIG_ID;
             }
             const gigs = await gigDao_1.gigDao.cancelGig(params);
+            return config.MESSAGES.SUCCESS.RESPONSE(gigs);
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
+    async unlistGigs(params) {
+        try {
+            const todaysDate = await appUtils.todaysDate();
+            const gigDetails = await gigDao_1.gigDao.getGigById(params);
+            console.log(todaysDate);
+            if (!gigDetails) {
+                return gigConstant_1.MESSAGES.ERROR.INVAILID_GIG_ID;
+            }
+            const gigs = await gigDao_1.gigDao.unlistGig(params);
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         }
         catch (error) {

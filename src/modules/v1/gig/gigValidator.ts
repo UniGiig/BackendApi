@@ -106,6 +106,12 @@ export const validateCancelGig = celebrate({
     }
 })
 
+export const validateUnlistGig = celebrate({
+    body: {
+        Id: Joi.string()
+    }
+})
+
 // export const validateGetGigs = celebrate({
 
 // })
