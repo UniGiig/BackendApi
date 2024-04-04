@@ -131,14 +131,14 @@ class GigDao extends base_1.BaseDao {
                 match.isInPerson = true;
             }
             aggPipe.push({
+                $match: match
+            });
+            aggPipe.push({
                 $addFields: {
                     endTime: {
                         $cond: { if: { $eq: ["$isEndDate", true] }, then: "$endDateTime", else: new Date(nextDay) }
                     }
                 }
-            });
-            aggPipe.push({
-                $match: match
             });
             if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
                 matchTwo.status = { $eq: config.CONSTANT.GIG_STATUS.SCHEDULED };
