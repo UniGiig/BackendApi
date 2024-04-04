@@ -154,7 +154,7 @@ class GigDao extends base_1.BaseDao {
                 //match.appliedUsers = { $gt: 0 }
             }
             else if (!params.gigType && params.userData.userType === config.CONSTANT.USER_TYPES.student) {
-                matchTwo.endDateTime = { $gte: new Date(todaysDate) };
+                matchTwo.endTime = { $gte: new Date(todaysDate) };
             }
             aggPipe.push({
                 $match: matchTwo

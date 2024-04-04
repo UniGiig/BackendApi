@@ -170,7 +170,7 @@ export class GigDao extends BaseDao {
                 matchTwo.status = { $ne: config.CONSTANT.GIG_STATUS.SCHEDULED }
                 //match.appliedUsers = { $gt: 0 }
             }  else if (!params.gigType && params.userData.userType === config.CONSTANT.USER_TYPES.student) {
-                matchTwo.endDateTime = { $gte: new Date(todaysDate) };
+                matchTwo.endTime = { $gte: new Date(todaysDate) };
             }
 
             aggPipe.push({
