@@ -407,8 +407,8 @@ export const CONSTANT = {
             FORGOT_PWD_EMAIL: "Reset Password Request",
             RESET_PASSWORD: "Reset password link",
             VERIFY_EMAIL: "Verify e-mail address",
-            WELCOME: "Welcome to UniGiig!",
-            STUDENT_RESET_PASSWORD: 'Reset your password!',
+            WELCOME: "Complete Your UniGiig Registration - Verify Your Email",
+            STUDENT_RESET_PASSWORD: 'Reset Your UniGiig Password - Confirm Your Email',
             CARSH_EMAIL: "Demo App Crash Email",
             IMPORT_SHEET_FAILURE: "Import Sheet Failure",
             CONTACT_US: "Contact Us"

@@ -88,7 +88,7 @@ export const SERVER: Server = {
 	PUBLIC_DIR: process.cwd() + "/src/public/priceExcel",
     SMS_URL: process.env["SMS_URL"],
     verifyEmailUrl: process.env["APP_URL"] + "unigig/api/" + process.env["API_VERSION"] + "/user/verify-email/",
-    SUPPORT_MAIL: "",
+    SUPPORT_MAIL: "support@unigiig.com",
     RABBIT_MQ: process.env["RABBIT_MQ"],
     API_BASE_URL: "/unigig/api/" + process.env["API_VERSION"],
     MAIL: {
@@ -134,7 +134,7 @@ export const SERVER: Server = {
         SERVER: "localhost",
         PORT: 6379,
         NAMESPACE: "uniGig",
-        APP_NAME: "unigig"
+        APP_NAME: "UniGiig"
     },
     JOB_SCHEDULER_TYPE : {
         AUTO_SESSION_EXPIRE: "AUTO_SESSION_EXPIRE"

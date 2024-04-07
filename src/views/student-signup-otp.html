@@ -16,7 +16,7 @@
         }
         
         span {
-            font-weight: 600;
+            font-weight: 400;
         }
         
         .logo {
@@ -26,7 +26,7 @@
 </head>
 
 <body style="padding: 0; margin: 0; background-color: #eaeaea;">
-    <table cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto; min-width:320px; max-width:600px; width:100%; font-family: Arial,sans-serif;color: #ffffff;">
+    <table cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto; min-width:320px; max-width:600px; width:100%; font-family: 'Open Sans',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Helvetica,Arial,sans-serif; color: #ffffff;">
         
         
         <tr>
@@ -43,7 +43,7 @@
                         </td>
                     </tr>
                     <tr>
-                        <td align="center" class="head" style=" padding: 0 0 20px; font-size: 45px; color: black;  font-weight: 600;">Welcome to {{ projectName }}</td>
+                        <td align="center" class="head" style=" padding: 0 0 20px; font-size: 20px; color: black;  font-weight: 400;">Welcome to {{ projectName }}</td>
                     </tr>
                     <tr>
                         <td style="width: 100%">
@@ -54,39 +54,51 @@
                         <td align="center"><img src="{{ appUrl }}/images/logo.png" width="200" alt="Logo" class="logo"></td>
                     </tr>
                     <tr>
-                        <td class="subhead" style="padding: 40px 0 20px; font-size: 24px; font-weight: 600;color:#444444;">Hello</td>
+                        <td class="subhead" style="font-size: 17px; line-height: 1.9; color: #444444; letter-spacing: 0.4px; padding: 15px 0 10px;">Dear {{ projectName }} User,</td>
                     </tr>
 
                     <tr>
-                        <td class="subhead" style="padding: 40px 0 20px; font-size: 24px; font-weight: 600;color:#444444;">Please use otp - {{otp}} to verify your account. </td>
+                        <td class="para" style="font-size: 17px; line-height: 1.9; color: #444444; letter-spacing: 0.4px; padding: 15px 0 10px;">
+                            Thank you for choosing {{ projectName }} to explore part-time paid opportunities and experiential learning!
+                        </td>
                     </tr>
 
                     <tr>
-                        <td class="para" style="font-size: 19px; font-weight: 500; line-height: 1.9; color: #444444; letter-spacing: 0.4px; padding: 15px 0 10px;">
-                            Thanks for the signing up to keep in touch with {{ projectName }}. We are excited to have you get started.
+                        <td class="para" style="font-size: 17px; line-height: 1.9; color: #444444; letter-spacing: 0.4px; padding: 15px 0 10px;">
+                            To finish signing up, please enter the one-time password (OTP) provided below into the {{ projectName }} mobile app:
                         </td>
                     </tr>
-                    <!-- <tr>
-                        <td class="para" style="font-size: 19px; font-weight: 500; line-height: 1.9; color: #444444; letter-spacing: 0.4px; padding: 5px 0 5px;">
-                            <b>Your Login Credentials</b></br>
-                        </td>
-                    </tr>
+
                     <tr>
-                        <td class="para" style="font-size: 19px; font-weight: 500; line-height: 1.9; color: #444444; letter-spacing: 0.4px; padding: 0px 0 0px;">
-                            <b>Mobile No: </b> {{ mobileNo }}
+                        <td class="para" style="font-size: 17px; line-height: 1.9; color: #444444; letter-spacing: 0.4px; padding: 15px 0 10px;">
+                            Your OTP: <b> {{otp}} </b> 
                         </td>
                     </tr>
+
                     <tr>
-                        <td class="para" style="font-size: 19px; font-weight: 500; line-height: 1.9; color: #444444; letter-spacing: 0.4px; padding: 0px 0 0px;">
-                            <b>Password:</b> {{ password }}
+                        <td class="para" style="font-size: 17px; line-height: 1.9; color: #444444; letter-spacing: 0.4px; padding: 15px 0 10px;">
+                            Once verified, you'll be ready to start browsing gigs and making connections.
                         </td>
-                    </tr> -->
+                    </tr>
+
+                    <tr>
+                        <td class="para" style="font-size: 17px; line-height: 1.9; color: #444444; letter-spacing: 0.4px; padding: 15px 0 10px;">
+                            If you need assistance or have any questions, please reach out to our support team at support@unigiig.com.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="para" style="font-size: 17px; line-height: 1.9; color: #444444; letter-spacing: 0.4px; padding: 15px 0 10px;">
+                            We're excited to have you join {{ projectName }}!
+                        </td>
+                    </tr>
+                    
                    
                     <tr>
-                        <td class="title" style="padding: 20px 0 10px; font-size: 18px; font-weight: 600;color: #444;">Cheers,</td>
+                        <td class="title" style="padding: 20px 0 10px; font-size: 18px; font-weight: 400;color: #444;">Best regards,</td>
                     </tr>
                     <tr>
-                        <td class="title" style="padding: 0 0 20px; font-size: 18px; font-weight: 600;color: #444;">{{ projectName }} </td>
+                        <td class="title" style="padding: 0 0 20px; font-size: 18px; font-weight: 400;color: #444;">{{ projectName }} Team </td>
                     </tr>
                 </table>
             </td>
@@ -98,12 +110,6 @@
                         <td class="copyrgt" style="font-size: 14px; color: #a0a9bd;">
                             Copyright © {{ year }} {{ projectName }}.
                         </td>
-                        <!-- <td align="right"> -->
-                            <!-- <a href="{{ facebook }}" style="padding: 0 3px; display: inline-block "><img src="{{ appUrl }}/images/facebook.png " alt="image"></a>
-                            <a href="{{ instagram }}" style="padding: 0 3px; display: inline-block "><img src="{{ appUrl }}/images/instagram.png " alt="image"></a>
-                            <a href="{{ twitter }}" style="padding: 0 3px; display: inline-block "><img src="{{ appUrl }}/images/twitter.png " alt="image"></a> -->
-                            <!-- <a href=" javascript:void(0) " style="padding: 0 3px; display: inline-block "><img src="{{ appUrl }}/images/linkedin.png " alt="image"></a> -->
-                        <!-- </td> -->
                     </tr>
                 </table>
             </td>
