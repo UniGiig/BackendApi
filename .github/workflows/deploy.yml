@@ -26,10 +26,10 @@ jobs:
     - name: Deploy to AWS EC2
       uses: appleboy/ssh-action@master
       with:
-        #host: ${{ secrets.EC2_HOST }}
-        #username: ${{ secrets.EC2_USERNAME }}
-        #key: ${{ secrets.SSH_PRIVATE_KEY }}
-        #script: |
+        host: ${{ secrets.EC2_HOST }}
+        username: ${{ secrets.EC2_USERNAME }}
+        key: ${{ secrets.SSH_PRIVATE_KEY }}
+        script: |
           cd ../../var/www/html/backend
           git pull https://${{ secrets.GIT_USER }}:${{ secrets.GIT_PASS }}@github.com/UniGiig/BackendApi.git
           npm install
