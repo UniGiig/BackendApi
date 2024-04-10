@@ -141,8 +141,8 @@ export class SmsManager {
 
 	async studentHired(countryCode, mobileNo, giigName, clientName) {
 		try {
-			const sms = config.CONSTANT.SMS.TEMPLATES.HIRED_STUDENT.replace("GIIG_NAME", giigName).replace("GIIG_NAME", clientName);
-			console.log(sms);
+			const sms = config.CONSTANT.SMS.TEMPLATES.HIRED_STUDENT.replace("GIIG_NAME", giigName).replace("CLIENT_NAME", clientName);
+			console.log("Sms", sms);
 			return await this._sendMessage(countryCode, mobileNo, sms);
 		} catch (error) {
 			return Promise.reject(error);
