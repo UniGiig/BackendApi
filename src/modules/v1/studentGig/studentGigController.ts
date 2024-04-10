@@ -5,6 +5,8 @@ import { gigDao } from "../gig";
 import { notificationDao } from "../notification";
 import * as config from "../../../config";
 import * as push from "../../../utils/notificationManager";
+import { smsManager } from "./../../../lib/SmsManager";
+import { userDao } from "./../user/userDao";
 export class SavedGigController {
     async getApplicants(params, userData: AuthParams) {
         try {
@@ -84,6 +86,11 @@ export class SavedGigController {
             // Notification to the owner of the Gig
             notificationDao.addNotification(ownerNotification);
             push.sendUserRequestPush(ownerNotification);
+
+            if (config.SERVER.ENVIRONMENT !== "development") {
+                const owner = await userDao.findUserById({ _id: gigDetails.userId });
+                smsManager.studentApplied(owner.countryCode, owner.mobileNo, gigDetails.title, `${params.userData.firstName} ${params.userData.lastName}`);
+            }
 
             const userNotification = {
                 senderId: gigDetails.userId,

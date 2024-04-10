@@ -7,6 +7,8 @@ const gig_1 = require("../gig");
 const notification_1 = require("../notification");
 const config = require("../../../config");
 const push = require("../../../utils/notificationManager");
+const SmsManager_1 = require("./../../../lib/SmsManager");
+const userDao_1 = require("./../user/userDao");
 class SavedGigController {
     async getApplicants(params, userData) {
         try {
@@ -75,6 +77,10 @@ class SavedGigController {
             // Notification to the owner of the Gig
             notification_1.notificationDao.addNotification(ownerNotification);
             push.sendUserRequestPush(ownerNotification);
+            if (config.SERVER.ENVIRONMENT !== "development") {
+                const owner = await userDao_1.userDao.findUserById({ _id: gigDetails.userId });
+                SmsManager_1.smsManager.studentApplied(owner.countryCode, owner.mobileNo, gigDetails.title, `${params.userData.firstName} ${params.userData.lastName}`);
+            }
             const userNotification = {
                 senderId: gigDetails.userId,
                 receiverId: params.userData._id,
