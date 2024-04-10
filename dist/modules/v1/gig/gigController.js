@@ -9,6 +9,7 @@ const notification_1 = require("../notification");
 const user_1 = require("../user");
 const push = require("../../../utils/notificationManager");
 const appUtils = require("../../../utils/appUtils");
+const SmsManager_1 = require("./../../../lib/SmsManager");
 class GigController {
     async getGigs(params) {
         try {
@@ -228,6 +229,10 @@ class GigController {
             // Notification to the user who is hired for Gig
             notification_1.notificationDao.addNotification(userNotification);
             await push.sendUserRequestPush(userNotification);
+            if (config.SERVER.ENVIRONMENT !== "development") {
+                const student = await user_1.userDao.findUserById({ _id: studentGig.userId });
+                SmsManager_1.smsManager.studentHired(student.countryCode, student.mobileNo, gigDetails.title, `${params.userData.firstName} ${params.userData.lastName}`);
+            }
             await gigDao_1.gigDao.updateScheduledGig(params);
             await gigDao_1.gigDao.updateAppliedStudent(params);
             return gigConstant_1.MESSAGES.SUCCESS.HIRED;

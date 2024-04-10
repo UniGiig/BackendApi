@@ -7,6 +7,7 @@ import { notificationDao } from "../notification";
 import { userDao } from "../user";
 import * as push from "../../../utils/notificationManager";
 import * as appUtils from "../../../utils/appUtils";
+import { smsManager } from "./../../../lib/SmsManager";
 export class GigController {
 
     async getGigs(params) {
@@ -262,6 +263,10 @@ export class GigController {
             notificationDao.addNotification(userNotification);
             await push.sendUserRequestPush(userNotification);
 
+            if (config.SERVER.ENVIRONMENT !== "development") {
+                const student = await userDao.findUserById({ _id: studentGig.userId });
+                smsManager.studentHired(student.countryCode, student.mobileNo, gigDetails.title, `${params.userData.firstName} ${params.userData.lastName}`);
+            }
 
             await gigDao.updateScheduledGig(params);
             await gigDao.updateAppliedStudent(params);

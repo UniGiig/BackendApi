@@ -129,6 +129,28 @@ class SmsManager {
         }
     }
     ;
+    async studentHired(countryCode, mobileNo, giigName, clientName) {
+        try {
+            const sms = config.CONSTANT.SMS.TEMPLATES.HIRED_STUDENT.replace("GIIG_NAME", giigName).replace("GIIG_NAME", clientName);
+            console.log(sms);
+            return await this._sendMessage(countryCode, mobileNo, sms);
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
+    ;
+    async studentApplied(countryCode, mobileNo, giigName, studentName) {
+        try {
+            const sms = config.CONSTANT.SMS.TEMPLATES.STUDENT_APPLIED.replace("STUDENT_NAME", studentName).replace("GIIG_NAME", giigName);
+            console.log(sms);
+            return await this._sendMessage(countryCode, mobileNo, sms);
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
+    ;
 }
 exports.SmsManager = SmsManager;
 exports.smsManager = new SmsManager();

@@ -9,12 +9,12 @@ import { MESSAGES } from "../config/message.constant";
 export class SmsManager {
 	smsCounter = 0;
 
-	constructor () {}
+	constructor() { }
 	// console.log("TT", config.SERVER.TWILIO.ACCOUNT_SID);
 
 	async sendMessageViaBulkSmsPlan(mobileNo: string, message: string, sms_type: string) {
 		const url = process.env["BULK_SMS_URL"];
-	
+
 		const body = {
 			api_id: process.env["BULK_SMS_API_KEY"],
 			api_password: process.env["BULK_SMS_API_PASSWORD"],
@@ -29,7 +29,7 @@ export class SmsManager {
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify(body)
 		};
-	
+
 		console.log(url);
 		return new Promise((resolve, reject) => {
 			fetch(url, options)
@@ -44,15 +44,15 @@ export class SmsManager {
 				});
 		});
 	}
-	
+
 	async sendMessageViaTwilio(countryCode, mobileNo, body) {
 		let smsCounter = 0;
 
-		console.log("SID", config.SERVER.TWILIO.ACCOUNT_SID , "token", config.SERVER.TWILIO.AUTH_TOKEN, "Number", config.SERVER.TWILIO.TWILIO_NUMBER);
+		console.log("SID", config.SERVER.TWILIO.ACCOUNT_SID, "token", config.SERVER.TWILIO.AUTH_TOKEN, "Number", config.SERVER.TWILIO.TWILIO_NUMBER);
 		// // Twilio Constants
 		const TWILIO_NUMBER = config.SERVER.TWILIO.TWILIO_NUMBER;
 		const client = require("twilio")(config.SERVER.TWILIO.ACCOUNT_SID, config.SERVER.TWILIO.AUTH_TOKEN);
-		
+
 		return client.messages.create({
 			to: countryCode ? "+" + countryCode + mobileNo : "+" + mobileNo,
 			from: TWILIO_NUMBER,
@@ -65,7 +65,7 @@ export class SmsManager {
 				throw error;
 			});
 	}
-	
+
 	async sendMessageViaAWS(countryCode, mobileNo, body) {
 		// Set region
 		AWS.config.update({
@@ -86,12 +86,12 @@ export class SmsManager {
 				// 'DefaultSMSType': 'Promotional' /* lowest cost */
 			}
 		};
-	
+
 		// Create promise and SNS service object
 		const publishTextPromise = new AWS.SNS({ apiVersion: "2010-03-31" });
-	
+
 		publishTextPromise.setSMSAttributes(params);
-	
+
 		publishTextPromise.publish({
 			Message: body,
 			PhoneNumber: countryCode ? "+" + countryCode + mobileNo : "+" + mobileNo,
@@ -104,7 +104,7 @@ export class SmsManager {
 			}
 		});
 	}
-	
+
 	async _validateNumber(countryCode, mobileNo) {
 		if (!appUtils.isValidMobileNumber(countryCode + "" + mobileNo)) {
 			return Promise.reject(MESSAGES.ERROR.INVALID_MOBILE_NUMBER);
@@ -113,13 +113,13 @@ export class SmsManager {
 			return Promise.reject(MESSAGES.ERROR.BLOCKED_MOBILE);
 		}
 	}
-	
+
 	async _sendMessage(countryCode, mobileNo, body) {
 		try {
 			this._validateNumber(countryCode, mobileNo);
 			if (config.SERVER.SMS_TYPE === config.CONSTANT.SMS_SENDING_TYPE.AWS_SDK) {
 				console.log("Aws Message");
-	
+
 				return this.sendMessageViaAWS(countryCode, mobileNo, body);
 			} else if (config.SERVER.SMS_TYPE === config.CONSTANT.SMS_SENDING_TYPE.TWILIO) {
 				return this.sendMessageViaTwilio(countryCode, mobileNo, body);
@@ -131,12 +131,32 @@ export class SmsManager {
 	}
 
 	async sendOtpMessage(countryCode, mobileNo, otp) {
-			try {
-				const sms = config.CONSTANT.SMS.TEMPLATES.SEND_OTP.replace("OTP_NUMBER", String(otp)); //.replace("Name", name)
-				return await this._sendMessage(countryCode, mobileNo, sms);
-			} catch (error) {
-				return Promise.reject(error);
-			}
+		try {
+			const sms = config.CONSTANT.SMS.TEMPLATES.SEND_OTP.replace("OTP_NUMBER", String(otp)); //.replace("Name", name)
+			return await this._sendMessage(countryCode, mobileNo, sms);
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	};
+
+	async studentHired(countryCode, mobileNo, giigName, clientName) {
+		try {
+			const sms = config.CONSTANT.SMS.TEMPLATES.HIRED_STUDENT.replace("GIIG_NAME", giigName).replace("GIIG_NAME", clientName);
+			console.log(sms);
+			return await this._sendMessage(countryCode, mobileNo, sms);
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	};
+
+	async studentApplied(countryCode, mobileNo, giigName, studentName) {
+		try {
+			const sms = config.CONSTANT.SMS.TEMPLATES.STUDENT_APPLIED.replace("STUDENT_NAME", studentName).replace("GIIG_NAME", giigName);
+			console.log(sms);
+			return await this._sendMessage(countryCode, mobileNo, sms);
+		} catch (error) {
+			return Promise.reject(error);
+		}
 	};
 }
 

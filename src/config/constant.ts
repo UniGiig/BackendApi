@@ -458,6 +458,8 @@ export const CONSTANT = {
         TOKEN: "[TOKEN]",
         TEMPLATES: {
             SEND_OTP: "Use this otp to verify your mobile number OTP_NUMBER - UniGiig",
+            STUDENT_APPLIED: "STUDENT_NAME has applied to your GIIG_NAME gig.",
+            HIRED_STUDENT: "Congratulations! You are hired for GIIG_NAME by CLIENT_NAME"
         }
     }
 };
