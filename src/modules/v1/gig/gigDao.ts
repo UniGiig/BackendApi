@@ -324,6 +324,7 @@ export class GigDao extends BaseDao {
             if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
                 match.userId = new mongoose.Types.ObjectId(params.userData._id);
             }
+
             if (params?.isVirtual) {
                 match.isVirtual = true;
                 match.isInPerson = false;
@@ -345,7 +346,8 @@ export class GigDao extends BaseDao {
                     endTime:
                            {
                              $cond: { if:{ $eq: [ "$isEndDate", true ]}, then: "$endDateTime", else: new Date(nextDay) }
-                           }
+                           },
+                    gigId: "$_id"
                 }
             });
 
@@ -399,7 +401,7 @@ export class GigDao extends BaseDao {
             aggPipe.push({
                 $lookup: {
                     from: "studentgigs",
-                    let: { gigId: "$_id" },
+                    let: { gigId: "$gigId" },
                     pipeline: [
                         {
                             "$match": {
@@ -449,7 +451,7 @@ export class GigDao extends BaseDao {
             aggPipe.push({
                 $lookup: {
                     from: "studentgigs",
-                    let: { gigId: "$_id" },
+                    let: { gigId: "$gigId" },
                     pipeline: [
                         {
                             "$match": {
@@ -467,7 +469,8 @@ export class GigDao extends BaseDao {
 
             aggPipe.push({
                 $addFields: {
-                    appliedUsers: { $cond: { if: { $isArray: "$appliedGigs" }, then: { $size: "$appliedGigs" }, else: 0 } }
+                    appliedUsers: { $cond: { if: { $isArray: "$appliedGigs" }, then: { $size: "$appliedGigs" }, else: 0 } },
+                    _id: "$gigId"
                 }
             });
 

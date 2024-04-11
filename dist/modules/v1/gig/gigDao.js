@@ -315,7 +315,8 @@ class GigDao extends base_1.BaseDao {
                 $addFields: {
                     endTime: {
                         $cond: { if: { $eq: ["$isEndDate", true] }, then: "$endDateTime", else: new Date(nextDay) }
-                    }
+                    },
+                    gigId: "$_id"
                 }
             });
             if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
@@ -367,7 +368,7 @@ class GigDao extends base_1.BaseDao {
             aggPipe.push({
                 $lookup: {
                     from: "studentgigs",
-                    let: { gigId: "$_id" },
+                    let: { gigId: "$gigId" },
                     pipeline: [
                         {
                             "$match": {
@@ -417,7 +418,7 @@ class GigDao extends base_1.BaseDao {
             aggPipe.push({
                 $lookup: {
                     from: "studentgigs",
-                    let: { gigId: "$_id" },
+                    let: { gigId: "$gigId" },
                     pipeline: [
                         {
                             "$match": {
@@ -434,7 +435,8 @@ class GigDao extends base_1.BaseDao {
             });
             aggPipe.push({
                 $addFields: {
-                    appliedUsers: { $cond: { if: { $isArray: "$appliedGigs" }, then: { $size: "$appliedGigs" }, else: 0 } }
+                    appliedUsers: { $cond: { if: { $isArray: "$appliedGigs" }, then: { $size: "$appliedGigs" }, else: 0 } },
+                    _id: "$gigId"
                 }
             });
             aggPipe.push({
