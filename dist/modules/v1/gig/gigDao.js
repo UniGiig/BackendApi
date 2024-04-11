@@ -423,8 +423,7 @@ class GigDao extends base_1.BaseDao {
                             "$match": {
                                 "$expr": {
                                     "$and": [
-                                        { "$eq": ["$gigId", "$$gigId"] },
-                                        { "$eq": ["$status", config.CONSTANT.GIG_STATUS.APPLIED] },
+                                        { "$eq": ["$gigId", "$$gigId"] }
                                     ]
                                 }
                             }

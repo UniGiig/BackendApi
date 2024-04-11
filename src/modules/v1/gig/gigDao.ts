@@ -455,8 +455,7 @@ export class GigDao extends BaseDao {
                             "$match": {
                                 "$expr": {
                                     "$and": [
-                                        { "$eq": ["$gigId", "$$gigId"] },
-                                        { "$eq": ["$status", config.CONSTANT.GIG_STATUS.APPLIED ] },
+                                        { "$eq": ["$gigId", "$$gigId"] }
                                     ]
                                 }
                             }
