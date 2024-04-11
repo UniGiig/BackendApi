@@ -123,11 +123,11 @@ class App {
       console.log("user-agent", req.headers["user-agent"]);
       console.log("Host", req.headers["host"]);
       if (process.env.NODE_ENV !== "production") {
-        console.log("Req Body stringigy", JSON.stringify(req.body));
-        console.log("Req body", req.body);
+        console.log("Req Body stringify", JSON.stringify(req.body));
+        console.log("Req Params stringify", JSON.stringify(req.params));
+        console.log("Req Query stringify", JSON.stringify(req.query));
       }
-      console.log("Req Params", req.params);
-      console.log("Req Query", req.query);
+      
       console.log(
         "-----------------------------------------ENDS------------------------------------------"
       );
