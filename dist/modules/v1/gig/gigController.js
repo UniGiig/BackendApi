@@ -14,7 +14,7 @@ class GigController {
     async getGigs(params) {
         try {
             console.log("params =>", params);
-            const gigs = await gigDao_1.gigDao.gigsList(params);
+            const gigs = await gigDao_1.gigDao.studentGigsList(params);
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         }
         catch (error) {
@@ -235,6 +235,7 @@ class GigController {
             }
             await gigDao_1.gigDao.updateScheduledGig(params);
             await gigDao_1.gigDao.updateAppliedStudent(params);
+            await gigDao_1.gigDao.unlistGig({ Id: params.gigId });
             return gigConstant_1.MESSAGES.SUCCESS.HIRED;
         }
         catch (error) {

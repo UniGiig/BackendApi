@@ -100,7 +100,7 @@ class GigRoute extends routes_1.BaseRoute {
         });
         this.router.put("/unlist", gigValidator.validateUnlistGig, AuthToken_1.auth.UserAuth, async (req, res) => {
             try {
-                const docs = await gigController_1.gigController.cancelGigs(req.body);
+                const docs = await gigController_1.gigController.unlistGigs(req.body);
                 (0, response_1.sendResp)(res, docs);
             }
             catch (error) {

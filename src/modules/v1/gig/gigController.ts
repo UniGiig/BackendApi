@@ -13,7 +13,7 @@ export class GigController {
     async getGigs(params) {
         try {
             console.log("params =>", params);
-            const gigs = await gigDao.gigsList(params);
+            const gigs = await gigDao.studentGigsList(params);
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         } catch (error) {
             return Promise.reject(error)
@@ -270,6 +270,8 @@ export class GigController {
 
             await gigDao.updateScheduledGig(params);
             await gigDao.updateAppliedStudent(params);
+
+            await gigDao.unlistGig({ Id: params.gigId });
 
             return MESSAGES.SUCCESS.HIRED
         } catch (error) {
