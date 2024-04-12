@@ -93,7 +93,7 @@ class GigController {
             let gigs = [];
             params.gigType = config.CONSTANT.GIG_LIST_TYPE.REQUESTS;
             if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
-                gigs = await gigDao_1.gigDao.gigsList(params);
+                gigs = await gigDao_1.gigDao.clientGigRequests(params);
             }
             else {
                 gigs = await gigDao_1.gigDao.getStudentAppliedGigsList(params);
