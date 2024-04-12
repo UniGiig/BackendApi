@@ -77,7 +77,7 @@ class GigController {
             let gigs = [];
             console.log("params =>", params);
             if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
-                gigs = await gigDao_1.gigDao.gigsList(params);
+                gigs = await gigDao_1.gigDao.getScheduledGigsForClient(params);
             }
             else {
                 gigs = await gigDao_1.gigDao.getStudentPastGigsList(params);
@@ -109,7 +109,7 @@ class GigController {
             params.gigType = config.CONSTANT.GIG_LIST_TYPE.PAST;
             let gigs = [];
             if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
-                gigs = await gigDao_1.gigDao.gigsList(params);
+                gigs = await gigDao_1.gigDao.clientPastGigs(params);
             }
             else {
                 gigs = await gigDao_1.gigDao.getStudentPastGigsList(params);
