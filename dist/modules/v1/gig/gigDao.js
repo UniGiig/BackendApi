@@ -320,16 +320,16 @@ class GigDao extends base_1.BaseDao {
                 }
             });
             if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
-                matchTwo.status = { $eq: config.CONSTANT.GIG_STATUS.SCHEDULED };
+                matchTwo.status = { $eq: config.CONSTANT.GIG_STATUS.UNLIST };
                 matchTwo.endDateTime = { $lt: new Date(todaysDate) };
             }
             else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.SCHEDULED) {
                 // match.endDateTime = { $gte: new Date(todaysDate) };
-                matchTwo.status = { $eq: config.CONSTANT.GIG_STATUS.SCHEDULED };
+                matchTwo.status = { $eq: config.CONSTANT.GIG_STATUS.UNLIST };
             }
             else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.REQUESTS) {
                 // match.endDateTime = { $gte: new Date(todaysDate) };
-                matchTwo.status = { $ne: config.CONSTANT.GIG_STATUS.SCHEDULED };
+                matchTwo.status = { $ne: config.CONSTANT.GIG_STATUS.UNLIST };
                 //match.appliedUsers = { $gt: 0 }
             }
             else if (!params.gigType && params.userData.userType === config.CONSTANT.USER_TYPES.student) {
