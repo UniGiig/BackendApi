@@ -101,7 +101,7 @@ export class GigController {
             params.gigType = config.CONSTANT.GIG_LIST_TYPE.REQUESTS;
 
             if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
-                gigs = await gigDao.gigsList(params);
+                gigs = await gigDao.clientGigRequests(params);
             } else {
                 gigs = await gigDao.getStudentAppliedGigsList(params);
             }
@@ -261,7 +261,7 @@ export class GigController {
 
             // Notification to the user who is hired for Gig
             notificationDao.addNotification(userNotification);
-            await push.sendUserRequestPush(userNotification);
+            push.sendUserRequestPush(userNotification);
 
             if (config.SERVER.ENVIRONMENT !== "development") {
                 const student = await userDao.findUserById({ _id: studentGig.userId });
@@ -270,8 +270,6 @@ export class GigController {
 
             await gigDao.updateScheduledGig(params);
             await gigDao.updateAppliedStudent(params);
-
-            await gigDao.unlistGig({ Id: params.gigId });
 
             return MESSAGES.SUCCESS.HIRED
         } catch (error) {
