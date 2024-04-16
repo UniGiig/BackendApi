@@ -186,56 +186,54 @@ class GigDao extends base_1.BaseDao {
                     preserveNullAndEmptyArrays: true
                 }
             });
-            aggPipe.push({
-                $lookup: {
-                    from: "studentgigs",
-                    let: { gigId: "$_id" },
-                    pipeline: [
-                        {
-                            "$match": {
-                                "$expr": {
-                                    "$and": [
-                                        { "$eq": ["$gigId", "$$gigId"] }
-                                    ]
-                                }
-                            }
-                        },
-                        {
-                            $lookup: {
-                                from: "users",
-                                let: { userId: "$userId" },
-                                pipeline: [
-                                    {
-                                        "$match": {
-                                            "$expr": {
-                                                "$and": [
-                                                    { "$eq": ["$_id", "$$userId"] }
-                                                ]
-                                            }
-                                        }
-                                    }
-                                ],
-                                as: "user"
-                            }
-                        },
-                        {
-                            $unwind: {
-                                path: "$user",
-                                preserveNullAndEmptyArrays: true
-                            }
-                        },
-                        { $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$user"] } } },
-                        { $project: this.projectUser }
-                    ],
-                    as: "students"
-                }
-            });
-            aggPipe.push({
-                $unwind: {
-                    path: "$students",
-                    preserveNullAndEmptyArrays: true
-                }
-            });
+            // aggPipe.push({
+            //     $lookup: {
+            //         from: "studentgigs",
+            //         let: { gigId: "$_id" },
+            //         pipeline: [
+            //             {
+            //                 "$match": {
+            //                     "$expr": {
+            //                         "$and": [
+            //                             { "$eq": ["$gigId", "$$gigId"] }]
+            //                     }
+            //                 }
+            //             },
+            //             {
+            //                 $lookup: {
+            //                     from: "users",
+            //                     let: { userId: "$userId" },
+            //                     pipeline: [
+            //                         {
+            //                             "$match": {
+            //                                 "$expr": {
+            //                                     "$and": [
+            //                                         { "$eq": ["$_id", "$$userId"] }]
+            //                                 }
+            //                             }
+            //                         }
+            //                     ],
+            //                     as: "user"
+            //                 }
+            //             },
+            //             {
+            //                 $unwind: {
+            //                     path: "$user",
+            //                     preserveNullAndEmptyArrays: true
+            //                 }
+            //             },
+            //             { $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$user"] } } },
+            //             { $project: this.projectUser }
+            //         ],
+            //         as: "students"
+            //     }
+            // });
+            // aggPipe.push({
+            //     $unwind: {
+            //         path: "$students",
+            //         preserveNullAndEmptyArrays: true
+            //     }
+            // });
             aggPipe.push({
                 $lookup: {
                     from: "studentgigs",
