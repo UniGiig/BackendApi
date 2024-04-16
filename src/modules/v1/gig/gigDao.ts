@@ -1139,7 +1139,7 @@ export class GigDao extends BaseDao {
             const todaysDate = await appUtils.todaysDate();
             const match: any = {};
 
-            aggPipe.push({ $match: { userId: new mongoose.Types.ObjectId(params.userData._id), status: config.CONSTANT.GIG_STATUS.APPLIED }});
+            aggPipe.push({ $match: { userId: new mongoose.Types.ObjectId(params.userData._id), status: { $in: [config.CONSTANT.GIG_STATUS.APPLIED, config.CONSTANT.GIG_STATUS.SCHEDULED ] } }});
 
             aggPipe.push({ $project: { applyStatus: "$status", studentUserId: "$userId", gigId: 1 } });
 
