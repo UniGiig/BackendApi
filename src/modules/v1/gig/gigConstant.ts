@@ -43,6 +43,12 @@ export const MESSAGES = {
             message: "Sorry, The gig is already scheduled",
             type: "GIG_ALREADY_SCHEDULED"
         },
+        GIG_ALREADY_COMPLETED: {
+            // It isn't price, but they still mismatched user data, so it's the same status code.
+            statusCode: CONSTANT.HTTP_STATUS_CODE.ACCESS_FORBIDDEN,
+            message: "Sorry, The gig is already completed",
+            type: "GIG_ALREADY_COMPLETED"
+        },
         INVALID_DATA: {
             statusCode: CONSTANT.HTTP_STATUS_CODE.PRICE_MISMATCHED,
             message: "The data provided is invalid",

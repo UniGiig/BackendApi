@@ -133,6 +133,22 @@ class GigController {
             return Promise.reject(error);
         }
     }
+    async updateGigAsComplete(params) {
+        try {
+            const gigDetails = await gigDao_1.gigDao.getGigById(params);
+            if (!gigDetails) {
+                return gigConstant_1.MESSAGES.ERROR.INVAILID_GIG_ID;
+            }
+            if ((gigDetails === null || gigDetails === void 0 ? void 0 : gigDetails.status) == config.CONSTANT.GIG_STATUS.COMPLETED) {
+                return gigConstant_1.MESSAGES.ERROR.GIG_ALREADY_COMPLETED;
+            }
+            const gigs = await gigDao_1.gigDao.updateGigAsCoimplete(params);
+            return config.MESSAGES.SUCCESS.RESPONSE(gigs);
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
     async unlistGigs(params) {
         try {
             const todaysDate = await appUtils.todaysDate();

@@ -52,7 +52,8 @@ export const CONSTANT = {
         DELETED: "deleted",
         APPLIED: "applied",
         HIRED:"hired",
-        UNLIST: "unlist"
+        UNLIST: "unlist",
+        COMPLETED: "completed"
     },
     RECURRING_TYPE: {
         ONETIME: 'onetime',

@@ -126,6 +126,18 @@ export class GigRoute extends BaseRoute {
                 }
             })
 
+        this.router.put("/mark-complete",
+            gigValidator.markCompleteGig,
+            auth.UserAuth,
+            async (req, res) => {
+                try {
+                    const docs = await gigController.updateGigAsComplete(req.body)
+                    sendResp(res, docs)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
+
         this.router.put("/unlist",
         gigValidator.validateUnlistGig,
         auth.UserAuth,

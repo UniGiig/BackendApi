@@ -146,6 +146,27 @@ export class GigController {
         }
     }
 
+    async updateGigAsComplete(params) {
+        try {
+
+            const gigDetails = await gigDao.getGigById(params);
+
+            if (!gigDetails) {
+                return MESSAGES.ERROR.INVAILID_GIG_ID;
+            }
+
+            if (gigDetails?.status == config.CONSTANT.GIG_STATUS.COMPLETED) {
+                return MESSAGES.ERROR.GIG_ALREADY_COMPLETED;
+            }
+
+            const gigs = await gigDao.updateGigAsCoimplete(params);
+
+            return config.MESSAGES.SUCCESS.RESPONSE(gigs);
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
     async unlistGigs(params) {
         try {
             const todaysDate = await appUtils.todaysDate();
