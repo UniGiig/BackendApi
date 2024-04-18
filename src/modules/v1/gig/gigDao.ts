@@ -643,19 +643,7 @@ export class GigDao extends BaseDao {
                 }
             });
 
-            if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
-                matchTwo.status = { $eq: config.CONSTANT.GIG_STATUS.UNLIST };
-                matchTwo.endDateTime = { $lt: new Date(todaysDate) };
-            } else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.SCHEDULED) {
-                // match.endDateTime = { $gte: new Date(todaysDate) };
-                matchTwo.status = { $eq: config.CONSTANT.GIG_STATUS.UNLIST };
-            } else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.REQUESTS) {
-                // match.endDateTime = { $gte: new Date(todaysDate) };
-                matchTwo.status = { $ne: config.CONSTANT.GIG_STATUS.UNLIST }
-                //match.appliedUsers = { $gt: 0 }
-            }  else if (!params.gigType && params.userData.userType === config.CONSTANT.USER_TYPES.student) {
-                matchTwo.endTime = { $gte: new Date(todaysDate) };
-            }
+            matchTwo.endDateTime = { $lt: new Date(todaysDate) };
 
             aggPipe.push({
                 $match: matchTwo
@@ -737,38 +725,6 @@ export class GigDao extends BaseDao {
                 $unwind: {
                     path: "$students",
                     preserveNullAndEmptyArrays: true
-                }
-            });
-           
-            aggPipe.push({
-                $lookup: {
-                    from: "studentgigs",
-                    let: { gigId: "$gigId" },
-                    pipeline: [
-                        {
-                            "$match": {
-                                "$expr": {
-                                    "$and": [
-                                        { "$eq": ["$gigId", "$$gigId"] }
-                                    ]
-                                }
-                            }
-                        }
-                    ],
-                    as: "appliedGigs"
-                }
-            });
-
-            aggPipe.push({
-                $addFields: {
-                    appliedUsers: { $cond: { if: { $isArray: "$appliedGigs" }, then: { $size: "$appliedGigs" }, else: 0 } },
-                    _id: "$gigId"
-                }
-            });
-
-            aggPipe.push({
-                $project: {
-                    appliedGigs: 0
                 }
             });
             
