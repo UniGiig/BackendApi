@@ -55,7 +55,8 @@ exports.CONSTANT = {
         APPLIED: "applied",
         HIRED: "hired",
         UNLIST: "unlist",
-        COMPLETED: "completed"
+        COMPLETED: "completed",
+        EXPIRED: "expired"
     },
     RECURRING_TYPE: {
         ONETIME: 'onetime',

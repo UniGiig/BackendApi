@@ -198,54 +198,6 @@ class GigDao extends base_1.BaseDao {
                     preserveNullAndEmptyArrays: true
                 }
             });
-            // aggPipe.push({
-            //     $lookup: {
-            //         from: "studentgigs",
-            //         let: { gigId: "$_id" },
-            //         pipeline: [
-            //             {
-            //                 "$match": {
-            //                     "$expr": {
-            //                         "$and": [
-            //                             { "$eq": ["$gigId", "$$gigId"] }]
-            //                     }
-            //                 }
-            //             },
-            //             {
-            //                 $lookup: {
-            //                     from: "users",
-            //                     let: { userId: "$userId" },
-            //                     pipeline: [
-            //                         {
-            //                             "$match": {
-            //                                 "$expr": {
-            //                                     "$and": [
-            //                                         { "$eq": ["$_id", "$$userId"] }]
-            //                                 }
-            //                             }
-            //                         }
-            //                     ],
-            //                     as: "user"
-            //                 }
-            //             },
-            //             {
-            //                 $unwind: {
-            //                     path: "$user",
-            //                     preserveNullAndEmptyArrays: true
-            //                 }
-            //             },
-            //             { $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$user"] } } },
-            //             { $project: this.projectUser }
-            //         ],
-            //         as: "students"
-            //     }
-            // });
-            // aggPipe.push({
-            //     $unwind: {
-            //         path: "$students",
-            //         preserveNullAndEmptyArrays: true
-            //     }
-            // });
             aggPipe.push({
                 $lookup: {
                     from: "studentgigs",
@@ -291,8 +243,7 @@ class GigDao extends base_1.BaseDao {
             const aggPipe = [];
             const todaysDate = await appUtils.todaysDate();
             const nextDay = await appUtils.nextDate();
-            const match = {};
-            const matchTwo = {};
+            const match = { status: { $ne: config.CONSTANT.GIG_STATUS.COMPLETED } };
             if (params.id) {
                 match._id = {
                     _id: new mongoose_1.default.Types.ObjectId(params.id)
@@ -328,9 +279,6 @@ class GigDao extends base_1.BaseDao {
                     },
                     gigId: "$_id"
                 }
-            });
-            aggPipe.push({
-                $match: matchTwo
             });
             aggPipe.push({
                 $lookup: {
@@ -377,7 +325,7 @@ class GigDao extends base_1.BaseDao {
             const aggPipe = [];
             const todaysDate = await appUtils.todaysDate();
             const nextDay = await appUtils.nextDate();
-            const match = {};
+            const match = { status: { $ne: config.CONSTANT.GIG_STATUS.COMPLETED } };
             if (params.id) {
                 match._id = {
                     _id: new mongoose_1.default.Types.ObjectId(params.id)
@@ -539,7 +487,8 @@ class GigDao extends base_1.BaseDao {
             const nextDay = await appUtils.nextDate();
             const match = { status: { $in: [config.CONSTANT.GIG_STATUS.UNLIST,
                         config.CONSTANT.GIG_STATUS.PAST,
-                        config.CONSTANT.GIG_STATUS.ACTIVE,
+                        config.CONSTANT.GIG_STATUS.COMPLETED,
+                        config.CONSTANT.GIG_STATUS.EXPIRED
                     ] } };
             const matchTwo = {};
             if (params.id) {
@@ -1158,6 +1107,21 @@ class GigDao extends base_1.BaseDao {
             query.gigId = params.gigId;
             query.userId = params.applicantId;
             return await this.findOneLean('studentGigs', query, {}, {});
+        }
+        catch (err) {
+            return Promise.reject(err);
+        }
+    }
+    async cronMakeGiigExpire() {
+        try {
+            const pipeline = [{
+                    $match: {
+                        status: config.CONSTANT.GIG_STATUS.ACTIVE
+                    }
+                }];
+            const gigs = await this.aggregate('gigs', pipeline, {});
+            gigs.forEach(element => {
+            });
         }
         catch (err) {
             return Promise.reject(err);
