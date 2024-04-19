@@ -359,7 +359,6 @@ export class GigDao extends BaseDao {
     async getScheduledGigsForClient(params) {
         try {
             const aggPipe: any = [];
-            const nextDay = await appUtils.nextDate();
             const match: any = { status: { $ne : config.CONSTANT.GIG_STATUS.COMPLETED} };
 
             if (params.id) {
@@ -395,15 +394,42 @@ export class GigDao extends BaseDao {
             });
 
             aggPipe.push({
-                $addFields:{
-                    endTime:
-                           {
-                             $cond: { if:{ $eq: [ "$isEndDate", true ]}, then: "$endDateTime", else: new Date(nextDay) }
-                           },
-                    gigId: "$_id"
+                $lookup: {
+                    from: "studentgigs",
+                    let: { gigId: "$_id" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$gigId", "$$gigId"] },
+                                        { "$eq": ["$status", config.CONSTANT.GIG_STATUS.SCHEDULED ]}
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    as: "appliedGigs"
                 }
             });
 
+            aggPipe.push({
+                $addFields: {
+                    scheduledUser: { $cond: { if: { $isArray: "$appliedGigs" }, then: { $size: "$appliedGigs" }, else: 0 } }
+                }
+            });
+
+            aggPipe.push({
+                $match: {
+                    scheduledUser: { $gt: 0 }
+                }
+            })
+
+            aggPipe.push({
+                $project: {
+                    appliedGigs: 0
+                }
+            });
 
             aggPipe.push({
                 $lookup: {
@@ -437,7 +463,7 @@ export class GigDao extends BaseDao {
             aggPipe.push({
                 $lookup: {
                     from: "studentgigs",
-                    let: { gigId: "$gigId" },
+                    let: { gigId: "$_id" },
                     pipeline: [
                         {
                             "$match": {
@@ -487,37 +513,6 @@ export class GigDao extends BaseDao {
                 }
             });
            
-            aggPipe.push({
-                $lookup: {
-                    from: "studentgigs",
-                    let: { gigId: "$gigId" },
-                    pipeline: [
-                        {
-                            "$match": {
-                                "$expr": {
-                                    "$and": [
-                                        { "$eq": ["$gigId", "$$gigId"] }
-                                    ]
-                                }
-                            }
-                        }
-                    ],
-                    as: "appliedGigs"
-                }
-            });
-
-            aggPipe.push({
-                $addFields: {
-                    appliedUsers: { $cond: { if: { $isArray: "$appliedGigs" }, then: { $size: "$appliedGigs" }, else: 0 } },
-                    _id: "$gigId"
-                }
-            });
-
-            aggPipe.push({
-                $project: {
-                    appliedGigs: 0
-                }
-            });
             
             aggPipe.push({
                 $sort: {
