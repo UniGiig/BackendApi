@@ -266,9 +266,7 @@ export class GigDao extends BaseDao {
     async clientGigRequests(params) {
         try {
             const aggPipe: any = [];
-            const todaysDate = await appUtils.todaysDate();
-            const nextDay = await appUtils.nextDate();
-            const match: any = { status: { $ne : config.CONSTANT.GIG_STATUS.COMPLETED} };
+            const match: any = { status: { $nin : [config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.EXPIRED, config.CONSTANT.GIG_STATUS.CANCELLED]} };
 
             if (params.id) {
                 match._id = {
@@ -301,21 +299,11 @@ export class GigDao extends BaseDao {
             aggPipe.push({
                 $match: match
             });
-
-            aggPipe.push({
-                $addFields:{
-                    endTime:
-                           {
-                             $cond: { if:{ $eq: [ "$isEndDate", true ]}, then: "$endDateTime", else: new Date(nextDay) }
-                           },
-                    gigId: "$_id"
-                }
-            });
            
             aggPipe.push({
                 $lookup: {
                     from: "studentgigs",
-                    let: { gigId: "$gigId" },
+                    let: { gigId: "$_id" },
                     pipeline: [
                         {
                             "$match": {
@@ -333,8 +321,7 @@ export class GigDao extends BaseDao {
 
             aggPipe.push({
                 $addFields: {
-                    appliedUsers: { $cond: { if: { $isArray: "$appliedGigs" }, then: { $size: "$appliedGigs" }, else: 0 } },
-                    _id: "$gigId"
+                    appliedUsers: { $cond: { if: { $isArray: "$appliedGigs" }, then: { $size: "$appliedGigs" }, else: 0 } }
                 }
             });
 
