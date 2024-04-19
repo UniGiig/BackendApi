@@ -51,9 +51,11 @@ const gigHistorySchema = new Schema({
 
 	title: { type: String, required: true},
 	description: { type: String, required: false, default: ''},
+	reason: { type: String, default: "" },
+	
 	category: { type: String, required: true},
 
-	address: { type: String, required: true},
+	address: { type: String, default: ""},
 	
 	price: { type: Number, required: true},
 	isPriceNegotiable: { type: Boolean, required: true, default: false},
@@ -67,6 +69,8 @@ const gigHistorySchema = new Schema({
 	endDateTime: { type: Date, required: true },
 	isDateTimeFlexible: { type: Boolean, required: true, default: true },
 
+	recurringType: { type: String, enum: Object.values(config.CONSTANT.RECURRING_TYPE), default: '' },
+	
 	action: { type: String, default: "" },
 	status: { type: String, enum: Object.values(config.CONSTANT.GIG_STATUS), default: config.CONSTANT.GIG_STATUS.PENDING }
 }, {

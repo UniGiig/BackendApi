@@ -323,7 +323,6 @@ class GigDao extends base_1.BaseDao {
     async getScheduledGigsForClient(params) {
         try {
             const aggPipe = [];
-            const todaysDate = await appUtils.todaysDate();
             const nextDay = await appUtils.nextDate();
             const match = { status: { $ne: config.CONSTANT.GIG_STATUS.COMPLETED } };
             if (params.id) {
@@ -483,14 +482,12 @@ class GigDao extends base_1.BaseDao {
     async clientPastGigs(params) {
         try {
             const aggPipe = [];
-            const todaysDate = await appUtils.todaysDate();
-            const nextDay = await appUtils.nextDate();
             const match = { status: { $in: [config.CONSTANT.GIG_STATUS.UNLIST,
                         config.CONSTANT.GIG_STATUS.PAST,
                         config.CONSTANT.GIG_STATUS.COMPLETED,
                         config.CONSTANT.GIG_STATUS.EXPIRED
                     ] } };
-            const matchTwo = {};
+            // const matchTwo: any = { };
             if (params.id) {
                 match._id = {
                     _id: new mongoose_1.default.Types.ObjectId(params.id)
@@ -518,18 +515,6 @@ class GigDao extends base_1.BaseDao {
             }
             aggPipe.push({
                 $match: match
-            });
-            aggPipe.push({
-                $addFields: {
-                    endTime: {
-                        $cond: { if: { $eq: ["$isEndDate", true] }, then: "$endDateTime", else: new Date(nextDay) }
-                    },
-                    gigId: "$_id"
-                }
-            });
-            matchTwo.endDateTime = { $lt: new Date(todaysDate) };
-            aggPipe.push({
-                $match: matchTwo
             });
             aggPipe.push({
                 $lookup: {
@@ -1114,13 +1099,105 @@ class GigDao extends base_1.BaseDao {
     }
     async cronMakeGiigExpire() {
         try {
+            const todaysDate = await appUtils.todaysDate();
             const pipeline = [{
                     $match: {
-                        status: config.CONSTANT.GIG_STATUS.ACTIVE
+                        recurringType: config.CONSTANT.RECURRING_TYPE.ONETIME,
+                        status: config.CONSTANT.GIG_STATUS.ACTIVE,
+                        isDateTimeFlexible: false,
+                        endDateTime: { $lt: new Date(todaysDate) }
                     }
                 }];
+            pipeline.push({
+                $lookup: {
+                    from: "studentgigs",
+                    let: { gigId: "$_id" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$gigId", "$$gigId"] }
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    as: "appliedGigs"
+                }
+            });
+            pipeline.push({
+                $addFields: {
+                    appliedUsers: { $cond: { if: { $isArray: "$appliedGigs" }, then: { $size: "$appliedGigs" }, else: 0 } }
+                }
+            });
+            pipeline.push({
+                $project: {
+                    appliedGigs: 0
+                }
+            });
+            pipeline.push({
+                $match: {
+                    appliedUsers: { $lte: 0 }
+                }
+            });
             const gigs = await this.aggregate('gigs', pipeline, {});
             gigs.forEach(element => {
+                console.log("Element of gigs", element.title);
+                this.updateOne('gigs', { _id: element._id }, { status: config.CONSTANT.GIG_STATUS.EXPIRED }, {});
+            });
+        }
+        catch (err) {
+            return Promise.reject(err);
+        }
+    }
+    async cronMakeGigExpireForRecurring() {
+        try {
+            const nextDate = await appUtils.previousThirtyDate();
+            const pipeline = [{
+                    $match: {
+                        recurringType: { $in: [config.CONSTANT.RECURRING_TYPE.DAILY, config.CONSTANT.RECURRING_TYPE.WEEKLY, config.CONSTANT.RECURRING_TYPE.MONTHLY] },
+                        status: config.CONSTANT.GIG_STATUS.ACTIVE,
+                        createdAt: { $lt: new Date(nextDate) }
+                    }
+                }];
+            pipeline.push({
+                $lookup: {
+                    from: "studentgigs",
+                    let: { gigId: "$_id" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$gigId", "$$gigId"] }
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    as: "appliedGigs"
+                }
+            });
+            pipeline.push({
+                $addFields: {
+                    appliedUsers: { $cond: { if: { $isArray: "$appliedGigs" }, then: { $size: "$appliedGigs" }, else: 0 } }
+                }
+            });
+            pipeline.push({
+                $project: {
+                    appliedGigs: 0
+                }
+            });
+            pipeline.push({
+                $match: {
+                    appliedUsers: { $lte: 0 }
+                }
+            });
+            const gigs = await this.aggregate('gigs', pipeline, {});
+            gigs.forEach(element => {
+                console.log("Element of gigs", element.title);
+                this.updateOne('gigs', { _id: element._id }, { status: config.CONSTANT.GIG_STATUS.EXPIRED }, {});
             });
         }
         catch (err) {

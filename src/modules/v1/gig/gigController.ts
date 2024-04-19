@@ -297,6 +297,18 @@ export class GigController {
             return Promise.reject(error)
         }
     }
+
+    async cancelGigCron() {
+        try {
+
+            await gigDao.cronMakeGigExpireForRecurring();
+            await gigDao.cronMakeGiigExpire();
+
+            return config.MESSAGES.SUCCESS.RESPONSE({});
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
 }
 
 export const gigController = new GigController();

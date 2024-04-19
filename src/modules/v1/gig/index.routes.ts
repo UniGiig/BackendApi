@@ -193,5 +193,15 @@ export class GigRoute extends BaseRoute {
                     handleError(res, error)
                 }
             })
+
+        this.router.get("/expire-gig-cron",
+            async (req, res) => {
+                try {
+                    const result = await gigController.cancelGigCron()
+                    sendResp(res, result)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
     }
 }

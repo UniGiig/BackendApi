@@ -447,6 +447,11 @@ const nextDate = async () => {
 	return g;
 };
 
+const previousThirtyDate = async () => {
+	const d = new Date().setHours(0, 0, 0, 0);
+	const g = new Date(d).setDate(new Date().getDate() - 30);
+	return g;
+};
 
 const previousDate = async () => {
 	const d = new Date().setHours(23, 59, 59, 59);
@@ -598,5 +603,6 @@ export {
 	dateOfBeforeOneWeek,
 	formatDateForCSV,
 	basePath,
-	todaysDate
+	todaysDate,
+	previousThirtyDate
 };

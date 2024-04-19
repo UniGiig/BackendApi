@@ -257,6 +257,16 @@ class GigController {
             return Promise.reject(error);
         }
     }
+    async cancelGigCron() {
+        try {
+            await gigDao_1.gigDao.cronMakeGigExpireForRecurring();
+            await gigDao_1.gigDao.cronMakeGiigExpire();
+            return config.MESSAGES.SUCCESS.RESPONSE({});
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
 }
 exports.GigController = GigController;
 exports.gigController = new GigController();
