@@ -20,6 +20,15 @@ export class GigController {
         }
     }
 
+    async getClientHomeGigs(params) {
+        try {
+            const gigs = await gigDao.getClientHomeGigs(params);
+            return config.MESSAGES.SUCCESS.RESPONSE(gigs);
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
     async getGigDetail(params) {
         try {
             const gigDetail = await gigDao.getGigById(params);

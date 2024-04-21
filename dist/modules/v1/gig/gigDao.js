@@ -238,6 +238,77 @@ class GigDao extends base_1.BaseDao {
             throw err;
         }
     }
+    async getClientHomeGigs(params) {
+        try {
+            const aggPipe = [];
+            const match = { status: { $nin: [config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.EXPIRED, config.CONSTANT.GIG_STATUS.CANCELLED] } };
+            if (params.id) {
+                match._id = {
+                    _id: new mongoose_1.default.Types.ObjectId(params.id)
+                };
+            }
+            if (params.search) {
+                match["$or"] = [
+                    { "title": { "$regex": params.search, "$options": "mi" } }
+                ];
+            }
+            if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
+                match.userId = new mongoose_1.default.Types.ObjectId(params.userData._id);
+            }
+            if (params === null || params === void 0 ? void 0 : params.isVirtual) {
+                match.isVirtual = true;
+                match.isInPerson = false;
+            }
+            if (params === null || params === void 0 ? void 0 : params.isInPerson) {
+                match.isVirtual = false;
+                match.isInPerson = true;
+            }
+            if ((params === null || params === void 0 ? void 0 : params.isVirtual) && (params === null || params === void 0 ? void 0 : params.isInPerson)) {
+                match.isVirtual = true;
+                match.isInPerson = true;
+            }
+            aggPipe.push({
+                $match: match
+            });
+            aggPipe.push({
+                $lookup: {
+                    from: "studentgigs",
+                    let: { gigId: "$_id" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$gigId", "$$gigId"] }
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    as: "appliedGigs"
+                }
+            });
+            aggPipe.push({
+                $addFields: {
+                    appliedUsers: { $cond: { if: { $isArray: "$appliedGigs" }, then: { $size: "$appliedGigs" }, else: 0 } }
+                }
+            });
+            aggPipe.push({
+                $project: {
+                    appliedGigs: 0
+                }
+            });
+            aggPipe.push({
+                $sort: {
+                    createdAt: -1
+                }
+            });
+            return await this.paginate("gigs", aggPipe, params.limit, params.pageNo);
+        }
+        catch (err) {
+            throw err;
+        }
+    }
     async clientGigRequests(params) {
         try {
             const aggPipe = [];
@@ -1084,7 +1155,7 @@ class GigDao extends base_1.BaseDao {
     }
     async cronMakeGiigExpire() {
         try {
-            const todaysDate = await appUtils.todaysDate();
+            const todaysDate = await appUtils.timeWithNext24Hours();
             const pipeline = [{
                     $match: {
                         recurringType: config.CONSTANT.RECURRING_TYPE.ONETIME,

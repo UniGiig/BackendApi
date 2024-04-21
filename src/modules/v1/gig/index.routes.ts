@@ -38,6 +38,19 @@ export class GigRoute extends BaseRoute {
                 }
             })
 
+        // Get all the gigs - used on client home page
+        this.router.get("/client/home",
+            gigValidator.validateGetGig,
+            auth.UserAuth,
+            async (req, res) => {
+                try {
+                    const docs = await gigController.getClientHomeGigs({ ...req.query, ...req.body });
+                    sendResp(res, docs)
+                } catch (error) {
+                    handleError(res, error)
+                }
+            })
+
         // Get the gig details    
         this.router.get("/detail/:Id",
             gigValidator.validateGetGig,

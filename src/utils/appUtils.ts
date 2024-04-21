@@ -463,6 +463,10 @@ const todaysDate = async () => {
 	return moment().subtract(1, "days").endOf('day').toISOString();
 };
 
+const timeWithNext24Hours = async () => {
+	return new Date(moment().subtract(24, "hour").toISOString());
+}
+
 const dateOfPreviousWeek = async () => {
 	return new Date((moment().subtract(8, "days")).hours(23).minutes(59).seconds(59).milliseconds(59).toISOString()).getTime();
 };
@@ -604,5 +608,6 @@ export {
 	formatDateForCSV,
 	basePath,
 	todaysDate,
-	previousThirtyDate
+	previousThirtyDate,
+	timeWithNext24Hours
 };
