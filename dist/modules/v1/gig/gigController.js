@@ -23,8 +23,15 @@ class GigController {
     }
     async getClientHomeGigs(params) {
         try {
-            const gigs = await gigDao_1.gigDao.getClientHomeGigs(params);
-            return config.MESSAGES.SUCCESS.RESPONSE(gigs);
+            const activeGigs = gigDao_1.gigDao.getClientActiveGigs(params);
+            const scheduledGigs = gigDao_1.gigDao.getClientScheduledGigs(params);
+            const unlistGigs = gigDao_1.gigDao.getClientUnlistGigs(params);
+            const gigsData = await Promise.all([activeGigs, scheduledGigs, unlistGigs]);
+            return config.MESSAGES.SUCCESS.RESPONSE({
+                activeGigs: gigsData[0],
+                scheduledGigs: gigsData[1],
+                unlistGigs: gigsData[2]
+            });
         }
         catch (error) {
             return Promise.reject(error);

@@ -263,10 +263,170 @@ export class GigDao extends BaseDao {
         }
     }
     
-    async getClientHomeGigs(params) {
+    async getClientActiveGigs(params) {
         try {
             const aggPipe: any = [];
-            const match: any = { status: { $nin : [config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.EXPIRED, config.CONSTANT.GIG_STATUS.CANCELLED]} };
+            const match: any = { status: config.CONSTANT.GIG_STATUS.ACTIVE };
+
+            if (params.id) {
+                match._id = {
+                    _id: new mongoose.Types.ObjectId(params.id)
+                }
+            }
+
+            if (params.search) {
+                match["$or"] = [
+                    { "title": { "$regex": params.search, "$options": "mi" } }
+                ];
+            }
+
+            if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
+                match.userId = new mongoose.Types.ObjectId(params.userData._id);
+            }
+
+            if (params?.isVirtual) {
+                match.isVirtual = true;
+                match.isInPerson = false;
+            }
+            if (params?.isInPerson) {
+                match.isVirtual = false;
+                match.isInPerson = true;
+            }
+            if (params?.isVirtual && params?.isInPerson) {
+                match.isVirtual = true;
+                match.isInPerson = true;
+            }
+            aggPipe.push({
+                $match: match
+            });
+           
+            aggPipe.push({
+                $lookup: {
+                    from: "studentgigs",
+                    let: { gigId: "$_id" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$gigId", "$$gigId"] }
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    as: "appliedGigs"
+                }
+            });
+
+            aggPipe.push({
+                $addFields: {
+                    appliedUsers: { $cond: { if: { $isArray: "$appliedGigs" }, then: { $size: "$appliedGigs" }, else: 0 } }
+                }
+            });
+
+            aggPipe.push({
+                $project: {
+                    appliedGigs: 0
+                }
+            });
+            
+            aggPipe.push({
+                $sort: {
+                    createdAt: -1
+                }
+            });
+
+            return await this.paginate("gigs", aggPipe, params.limit, params.pageNo)
+        } catch (err) {
+            throw err;
+        }
+    }
+
+    async getClientUnlistGigs(params) {
+        try {
+            const aggPipe: any = [];
+            const match: any = { status: config.CONSTANT.GIG_STATUS.UNLIST };
+
+            if (params.id) {
+                match._id = {
+                    _id: new mongoose.Types.ObjectId(params.id)
+                }
+            }
+
+            if (params.search) {
+                match["$or"] = [
+                    { "title": { "$regex": params.search, "$options": "mi" } }
+                ];
+            }
+
+            if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
+                match.userId = new mongoose.Types.ObjectId(params.userData._id);
+            }
+
+            if (params?.isVirtual) {
+                match.isVirtual = true;
+                match.isInPerson = false;
+            }
+            if (params?.isInPerson) {
+                match.isVirtual = false;
+                match.isInPerson = true;
+            }
+            if (params?.isVirtual && params?.isInPerson) {
+                match.isVirtual = true;
+                match.isInPerson = true;
+            }
+            aggPipe.push({
+                $match: match
+            });
+           
+            aggPipe.push({
+                $lookup: {
+                    from: "studentgigs",
+                    let: { gigId: "$_id" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$gigId", "$$gigId"] }
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    as: "appliedGigs"
+                }
+            });
+
+            aggPipe.push({
+                $addFields: {
+                    appliedUsers: { $cond: { if: { $isArray: "$appliedGigs" }, then: { $size: "$appliedGigs" }, else: 0 } }
+                }
+            });
+
+            aggPipe.push({
+                $project: {
+                    appliedGigs: 0
+                }
+            });
+            
+            aggPipe.push({
+                $sort: {
+                    createdAt: -1
+                }
+            });
+
+            return await this.paginate("gigs", aggPipe, params.limit, params.pageNo)
+        } catch (err) {
+            throw err;
+        }
+    }
+
+    async getClientScheduledGigs(params) {
+        try {
+            const aggPipe: any = [];
+            const match: any = { status: config.CONSTANT.GIG_STATUS.SCHEDULED };
 
             if (params.id) {
                 match._id = {
