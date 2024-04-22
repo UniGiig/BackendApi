@@ -44,6 +44,18 @@ class GigDao extends base_1.BaseDao {
             throw err;
         }
     }
+    async closeGig(params) {
+        try {
+            const query = {};
+            query._id = params.Id;
+            const update = {};
+            update.status = config.CONSTANT.GIG_STATUS.CLOSED;
+            return await this.findOneAndUpdate("gigs", query, update, { new: true });
+        }
+        catch (err) {
+            throw err;
+        }
+    }
     async updateGigAsCoimplete(params) {
         try {
             const query = {};
@@ -380,6 +392,22 @@ class GigDao extends base_1.BaseDao {
             throw err;
         }
     }
+    async getApplicantsList(params) {
+        try {
+            const aggPipe = [];
+            const match = {
+                _id: params.Id,
+                status: { $in: [config.CONSTANT.GIG_STATUS.APPLIED, config.CONSTANT.GIG_STATUS.HIRED, config.CONSTANT.GIG_STATUS.SCHEDULED] }
+            };
+            aggPipe.push({
+                $match: match
+            });
+            return await this.aggregate("studentgigs", aggPipe, {});
+        }
+        catch (err) {
+            throw err;
+        }
+    }
     async getClientScheduledGigs(params) {
         try {
             const aggPipe = [];
@@ -454,7 +482,7 @@ class GigDao extends base_1.BaseDao {
     async clientGigRequests(params) {
         try {
             const aggPipe = [];
-            const match = { status: { $nin: [config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.EXPIRED, config.CONSTANT.GIG_STATUS.CANCELLED] } };
+            const match = { status: { $nin: [config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.EXPIRED, config.CONSTANT.GIG_STATUS.CLOSED, config.CONSTANT.GIG_STATUS.CANCELLED] } };
             if (params.id) {
                 match._id = {
                     _id: new mongoose_1.default.Types.ObjectId(params.id)
@@ -530,7 +558,7 @@ class GigDao extends base_1.BaseDao {
     async getScheduledGigsForClient(params) {
         try {
             const aggPipe = [];
-            const match = { status: { $ne: config.CONSTANT.GIG_STATUS.COMPLETED } };
+            const match = { status: { $nin: [config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.CLOSED, config.CONSTANT.GIG_STATUS.EXPIRED] } };
             if (params.id) {
                 match._id = {
                     _id: new mongoose_1.default.Types.ObjectId(params.id)

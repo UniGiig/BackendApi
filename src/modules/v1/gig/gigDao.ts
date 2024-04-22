@@ -54,6 +54,20 @@ export class GigDao extends BaseDao {
         }
     }
 
+    async closeGig(params) {
+        try {
+            const query: any = {};
+            query._id = params.Id;
+
+            const update: any = {};
+            update.status = config.CONSTANT.GIG_STATUS.CLOSED;
+
+            return await this.findOneAndUpdate("gigs", query, update, { new: true });
+        } catch (err) {
+            throw err
+        }
+    }
+
     async updateGigAsCoimplete(params) {
         try {
             const query: any = {};
@@ -423,6 +437,25 @@ export class GigDao extends BaseDao {
         }
     }
 
+
+    async getApplicantsList(params) {
+        try {
+            const aggPipe: any = [];
+            const match: any = { 
+                _id: params.Id,
+                status: { $in: [config.CONSTANT.GIG_STATUS.APPLIED, config.CONSTANT.GIG_STATUS.HIRED, config.CONSTANT.GIG_STATUS.SCHEDULED]}
+             };
+
+            aggPipe.push({
+                $match: match
+            });
+
+            return await this.aggregate("studentgigs", aggPipe, {})
+        } catch (err) {
+            throw err;
+        }
+    }
+
     async getClientScheduledGigs(params) {
         try {
             const aggPipe: any = [];
@@ -506,7 +539,7 @@ export class GigDao extends BaseDao {
     async clientGigRequests(params) {
         try {
             const aggPipe: any = [];
-            const match: any = { status: { $nin : [config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.EXPIRED, config.CONSTANT.GIG_STATUS.CANCELLED]} };
+            const match: any = { status: { $nin : [config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.EXPIRED, config.CONSTANT.GIG_STATUS.CLOSED,  config.CONSTANT.GIG_STATUS.CANCELLED]} };
 
             if (params.id) {
                 match._id = {
@@ -592,7 +625,7 @@ export class GigDao extends BaseDao {
     async getScheduledGigsForClient(params) {
         try {
             const aggPipe: any = [];
-            const match: any = { status: { $ne : config.CONSTANT.GIG_STATUS.COMPLETED} };
+            const match: any = { status: { $nin : [config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.CLOSED, config.CONSTANT.GIG_STATUS.EXPIRED]} };
 
             if (params.id) {
                 match._id = {

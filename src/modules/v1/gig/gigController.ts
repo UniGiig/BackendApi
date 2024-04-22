@@ -185,17 +185,20 @@ export class GigController {
 
     async unlistGigs(params) {
         try {
-            const todaysDate = await appUtils.todaysDate();
             const gigDetails = await gigDao.getGigById(params);
-
-            console.log(todaysDate);
 
             if (!gigDetails) {
                 return MESSAGES.ERROR.INVAILID_GIG_ID;
             }
 
-            const gigs = await gigDao.unlistGig(params);
-
+            const applicantDetails = await gigDao.getApplicantsList(params);
+            let gigs = {};
+            if (applicantDetails.length > 0) {
+                gigs = await gigDao.unlistGig(params);
+            } else {
+                gigs = await gigDao.closeGig(params);
+            }
+            
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         } catch (error) {
             return Promise.reject(error)

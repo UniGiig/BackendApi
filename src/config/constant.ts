@@ -53,6 +53,7 @@ export const CONSTANT = {
         APPLIED: "applied",
         HIRED:"hired",
         UNLIST: "unlist",
+        CLOSED: "closed",
         COMPLETED: "completed",
         EXPIRED: "expired"
     },
