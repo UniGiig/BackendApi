@@ -383,7 +383,7 @@ class GigDao extends base_1.BaseDao {
     async getClientScheduledGigs(params) {
         try {
             const aggPipe = [];
-            const match = { status: config.CONSTANT.GIG_STATUS.SCHEDULED };
+            const match = { status: { $in: [config.CONSTANT.GIG_STATUS.SCHEDULED, config.CONSTANT.GIG_STATUS.UNLIST] } };
             if (params.id) {
                 match._id = {
                     _id: new mongoose_1.default.Types.ObjectId(params.id)
@@ -509,6 +509,11 @@ class GigDao extends base_1.BaseDao {
             aggPipe.push({
                 $project: {
                     appliedGigs: 0
+                }
+            });
+            aggPipe.push({
+                $match: {
+                    appliedUsers: { $gt: 0 }
                 }
             });
             aggPipe.push({

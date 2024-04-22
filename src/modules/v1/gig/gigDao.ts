@@ -426,7 +426,7 @@ export class GigDao extends BaseDao {
     async getClientScheduledGigs(params) {
         try {
             const aggPipe: any = [];
-            const match: any = { status: config.CONSTANT.GIG_STATUS.SCHEDULED };
+            const match: any = { status: {$in: [config.CONSTANT.GIG_STATUS.SCHEDULED, config.CONSTANT.GIG_STATUS.UNLIST]} };
 
             if (params.id) {
                 match._id = {
@@ -571,6 +571,12 @@ export class GigDao extends BaseDao {
                 }
             });
             
+            aggPipe.push({
+                $match: {
+                    appliedUsers: { $gt: 0 }
+                }
+            });
+
             aggPipe.push({
                 $sort: {
                     createdAt: -1

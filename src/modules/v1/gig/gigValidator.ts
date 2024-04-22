@@ -58,6 +58,7 @@ export const validateRescheduleGig = celebrate({
         dateTime: Joi.string().required(),
         endDateTime: Joi.string().required(),
         isDateTimeFlexible: Joi.boolean().required(),
+        recurringType: Joi.string().required()
     }
 })
 
