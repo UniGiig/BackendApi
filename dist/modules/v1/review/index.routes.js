@@ -29,7 +29,7 @@ class ReviewRoute extends routes_1.BaseRoute {
                 return (0, response_1.handleError)(res, error);
             }
         });
-        this.router.post("/submit", reviewValidator.validateSubmitReview, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.activeUserType(models_1.UserType.client), async (req, res) => {
+        this.router.post("/submit", reviewValidator.validateSubmitReview, AuthToken_1.auth.UserAuth, async (req, res) => {
             try {
                 const result = await reviewController_1.reviewController.submitReview(req.body);
                 return (0, response_1.sendResp)(res, result);

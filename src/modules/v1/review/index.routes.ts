@@ -42,7 +42,6 @@ export class ReviewRoute extends BaseRoute {
         this.router.post("/submit",
             reviewValidator.validateSubmitReview,
             auth.UserAuth,
-            userAccess.activeUserType(UserType.client),
             async (req, res) => {
                 try {
                     const result = await reviewController.submitReview(req.body);
