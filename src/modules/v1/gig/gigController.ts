@@ -13,8 +13,10 @@ export class GigController {
     async getGigs(params) {
         try {
             console.log("params =>", params);
-            const gigs = await gigDao.studentGigsList(params);
-            return config.MESSAGES.SUCCESS.RESPONSE(gigs);
+            const activeGigs = await gigDao.studentGigsList(params);
+            const scheduledGigs = await gigDao.getStudentScheduledGigsList(params);
+
+            return config.MESSAGES.SUCCESS.RESPONSE({ activeGigs, scheduledGigs });
         } catch (error) {
             return Promise.reject(error)
         }
@@ -103,7 +105,7 @@ export class GigController {
             if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
                 gigs = await gigDao.getScheduledGigsForClient(params);
             } else {
-                gigs = await gigDao.getStudentPastGigsList(params);
+                gigs = await gigDao.getStudentScheduledGigsList(params);
             }
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         } catch (error) {

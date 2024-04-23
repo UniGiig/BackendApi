@@ -22,7 +22,7 @@ class GigDao extends base_1.BaseDao {
     }
     async rescheduleGig(params) {
         return await this.updateOne("gigs", {
-            _id: params._id
+            _id: params.gigId
         }, {
             dateTime: params.dateTime,
             endDateTime: params.endDateTime,
@@ -1094,12 +1094,10 @@ class GigDao extends base_1.BaseDao {
             const aggPipe = [];
             const todaysDate = await appUtils.todaysDate();
             const match = {};
-            if ((params === null || params === void 0 ? void 0 : params.gigType) == config.CONSTANT.GIG_LIST_TYPE.SCHEDULED) {
-                aggPipe.push({ $match: { userId: new mongoose_1.default.Types.ObjectId(params.userData._id), status: config.CONSTANT.GIG_LIST_TYPE.SCHEDULED } });
-            }
-            else {
-                aggPipe.push({ $match: { userId: new mongoose_1.default.Types.ObjectId(params.userData._id) } });
-            }
+            aggPipe.push({ $match: {
+                    userId: new mongoose_1.default.Types.ObjectId(params.userData._id),
+                    status: { $nin: [config.CONSTANT.GIG_STATUS.APPLIED, config.CONSTANT.GIG_STATUS.SCHEDULED, config.CONSTANT.GIG_STATUS.COMPLETED] }
+                } });
             aggPipe.push({ $project: { applyStatus: "$status", studentUserId: "$userId", gigId: 1 } });
             aggPipe.push({
                 $lookup: {
@@ -1126,12 +1124,7 @@ class GigDao extends base_1.BaseDao {
                 }
             });
             aggPipe.push({ $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$gigs"] } } });
-            if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
-                match.endDateTime = { $lt: new Date(todaysDate) };
-            }
-            else if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.SCHEDULED) {
-                match.endDateTime = { $gte: new Date(todaysDate) };
-            }
+            match.status = { $in: [config.CONSTANT.GIG_STATUS.EXPIRED, config.CONSTANT.GIG_STATUS.CLOSED, config.CONSTANT.GIG_STATUS.COMPLETED] };
             aggPipe.push({
                 $match: match
             });
@@ -1181,6 +1174,139 @@ class GigDao extends base_1.BaseDao {
                                 "$expr": {
                                     "$and": [
                                         { "$eq": ["$gigId", "$$gigId"] }
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            $lookup: {
+                                from: "users",
+                                let: { userId: "$userId" },
+                                pipeline: [
+                                    {
+                                        "$match": {
+                                            "$expr": {
+                                                "$and": [
+                                                    { "$eq": ["$_id", "$$userId"] }
+                                                ]
+                                            }
+                                        }
+                                    }
+                                ],
+                                as: "user"
+                            }
+                        },
+                        {
+                            $unwind: {
+                                path: "$user",
+                                preserveNullAndEmptyArrays: true
+                            }
+                        },
+                        { $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$user"] } } },
+                        { $project: this.projectUser }
+                    ],
+                    as: "students"
+                }
+            });
+            aggPipe.push({
+                $unwind: {
+                    path: "$students",
+                    preserveNullAndEmptyArrays: true
+                }
+            });
+            aggPipe.push({
+                $sort: {
+                    createdAt: -1
+                }
+            });
+            aggPipe.push({ $project: { gigs: 0 } });
+            return await this.paginate("studentGigs", aggPipe, params.limit, params.pageNo);
+        }
+        catch (err) {
+            throw err;
+        }
+    }
+    async getStudentScheduledGigsList(params) {
+        try {
+            const aggPipe = [];
+            const match = {};
+            aggPipe.push({ $match: { userId: new mongoose_1.default.Types.ObjectId(params.userData._id), status: config.CONSTANT.GIG_LIST_TYPE.SCHEDULED } });
+            aggPipe.push({ $project: { applyStatus: "$status", studentUserId: "$userId", gigId: 1 } });
+            aggPipe.push({
+                $lookup: {
+                    from: "gigs",
+                    let: { gigId: "$gigId" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$_id", "$$gigId"] }
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    as: "gigs"
+                }
+            });
+            aggPipe.push({
+                $unwind: {
+                    path: "$gigs",
+                    preserveNullAndEmptyArrays: true
+                }
+            });
+            aggPipe.push({ $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$gigs"] } } });
+            aggPipe.push({
+                $match: match
+            });
+            aggPipe.push({
+                $lookup: {
+                    from: "users",
+                    let: { userId: "$userId" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$_id", "$$userId"] }
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            $project: this.projectUser
+                        }
+                    ],
+                    as: "client"
+                }
+            });
+            aggPipe.push({
+                $unwind: {
+                    path: "$client",
+                    preserveNullAndEmptyArrays: true
+                }
+            });
+            if (params.search) {
+                aggPipe.push({
+                    $match: {
+                        "$or": [
+                            { "title": { "$regex": params.search, "$options": "mi" } }
+                        ]
+                    }
+                });
+            }
+            aggPipe.push({
+                $lookup: {
+                    from: "studentgigs",
+                    let: { gigId: "$_id" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$gigId", "$$gigId"] },
+                                        { "$eq": ["$status", config.CONSTANT.GIG_STATUS.SCHEDULED] },
                                     ]
                                 }
                             }

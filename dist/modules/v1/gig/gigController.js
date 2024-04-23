@@ -13,8 +13,9 @@ class GigController {
     async getGigs(params) {
         try {
             console.log("params =>", params);
-            const gigs = await gigDao_1.gigDao.studentGigsList(params);
-            return config.MESSAGES.SUCCESS.RESPONSE(gigs);
+            const activeGigs = await gigDao_1.gigDao.studentGigsList(params);
+            const scheduledGigs = await gigDao_1.gigDao.getStudentScheduledGigsList(params);
+            return config.MESSAGES.SUCCESS.RESPONSE({ activeGigs, scheduledGigs });
         }
         catch (error) {
             return Promise.reject(error);
@@ -93,7 +94,7 @@ class GigController {
                 gigs = await gigDao_1.gigDao.getScheduledGigsForClient(params);
             }
             else {
-                gigs = await gigDao_1.gigDao.getStudentPastGigsList(params);
+                gigs = await gigDao_1.gigDao.getStudentScheduledGigsList(params);
             }
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         }
