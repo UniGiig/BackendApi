@@ -3,6 +3,7 @@ import { UserData } from "./Shared";
 export declare namespace GigRequest {
     interface PostGig extends UserData {
         _id?: string;
+        gigId?: string;
         title: string;
         description?: string;
         category: string;

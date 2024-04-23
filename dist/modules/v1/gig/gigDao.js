@@ -20,6 +20,14 @@ class GigDao extends base_1.BaseDao {
         }
         return await this.save("gigs", Object.assign(Object.assign({}, params), { userId: params.userData._id }));
     }
+    async rescheduleGig(params) {
+        return await this.updateOne("gigs", {
+            _id: params._id
+        }, {
+            dateTime: params.dateTime,
+            endDateTime: params.endDateTime,
+        }, {});
+    }
     async cancelGig(params) {
         try {
             const query = {};
@@ -797,11 +805,15 @@ class GigDao extends base_1.BaseDao {
     async clientPastGigs(params) {
         try {
             const aggPipe = [];
-            const match = { status: { $in: [config.CONSTANT.GIG_STATUS.UNLIST,
+            const match = {
+                status: {
+                    $in: [config.CONSTANT.GIG_STATUS.UNLIST,
                         config.CONSTANT.GIG_STATUS.PAST,
                         config.CONSTANT.GIG_STATUS.COMPLETED,
                         config.CONSTANT.GIG_STATUS.EXPIRED
-                    ] } };
+                    ]
+                }
+            };
             // const matchTwo: any = { };
             if (params.id) {
                 match._id = {

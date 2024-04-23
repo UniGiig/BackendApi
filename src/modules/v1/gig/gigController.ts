@@ -87,7 +87,7 @@ export class GigController {
             const reschedule = { ...gigDetail, ...params, gigId, action: config.CONSTANT.GIG_ACTIONS.RESCHEDULE };
             gigHistoryDao.addGigHistory(reschedule);
 
-            const gigUpdate = await gigDao.addGig(params);
+            const gigUpdate = await gigDao.rescheduleGig(params);
 
             return config.MESSAGES.SUCCESS.RESPONSE(gigUpdate);
         } catch (error) {
@@ -198,7 +198,7 @@ export class GigController {
             } else {
                 gigs = await gigDao.closeGig(params);
             }
-            
+
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         } catch (error) {
             return Promise.reject(error)

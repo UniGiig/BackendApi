@@ -77,7 +77,7 @@ class GigController {
             delete gigDetail._id;
             const reschedule = Object.assign(Object.assign(Object.assign({}, gigDetail), params), { gigId, action: config.CONSTANT.GIG_ACTIONS.RESCHEDULE });
             gigHistoryDao_1.gigHistoryDao.addGigHistory(reschedule);
-            const gigUpdate = await gigDao_1.gigDao.addGig(params);
+            const gigUpdate = await gigDao_1.gigDao.rescheduleGig(params);
             return config.MESSAGES.SUCCESS.RESPONSE(gigUpdate);
         }
         catch (error) {
