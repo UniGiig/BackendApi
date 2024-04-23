@@ -502,7 +502,8 @@ export class GigDao extends BaseDao {
                             "$match": {
                                 "$expr": {
                                     "$and": [
-                                        { "$eq": ["$gigId", "$$gigId"] }
+                                        { "$eq": ["$gigId", "$$gigId"] },
+                                        { "$eq": ["$status", config.CONSTANT.GIG_STATUS.SCHEDULED ]}
                                     ]
                                 }
                             }
@@ -514,16 +515,104 @@ export class GigDao extends BaseDao {
 
             aggPipe.push({
                 $addFields: {
-                    appliedUsers: { $cond: { if: { $isArray: "$appliedGigs" }, then: { $size: "$appliedGigs" }, else: 0 } }
+                    scheduledUser: { $cond: { if: { $isArray: "$appliedGigs" }, then: { $size: "$appliedGigs" }, else: 0 } }
                 }
             });
+
+            aggPipe.push({
+                $match: {
+                    scheduledUser: { $gt: 0 }
+                }
+            })
 
             aggPipe.push({
                 $project: {
                     appliedGigs: 0
                 }
             });
-            
+
+            aggPipe.push({
+                $lookup: {
+                    from: "users",
+                    let: { userId: "$userId" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$_id", "$$userId"] }]
+                                }
+                            }
+                        },
+                        {
+                            $project: this.projectUser
+                        }
+                    ],
+                    as: "client"
+                }
+            });
+
+            aggPipe.push({
+                $unwind: {
+                    path: "$client",
+                    preserveNullAndEmptyArrays: true
+                }
+            });
+
+
+            aggPipe.push({
+                $lookup: {
+                    from: "studentgigs",
+                    let: { gigId: "$_id" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$gigId", "$$gigId"] },
+                                        { "$eq": ["$status", config.CONSTANT.GIG_STATUS.SCHEDULED ] }
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            $lookup: {
+                                from: "users",
+                                let: { userId: "$userId" },
+                                pipeline: [
+                                    {
+                                        "$match": {
+                                            "$expr": {
+                                                "$and": [
+                                                    { "$eq": ["$_id", "$$userId"] }
+                                                ]
+                                            }
+                                        }
+                                    }
+                                ],
+                                as: "user"
+                            }
+                        },
+                        {
+                            $unwind: {
+                                path: "$user",
+                                preserveNullAndEmptyArrays: true
+                            }
+                        },
+                        { $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$user"] } } },
+                        { $project: this.projectUser }
+                    ],
+                    as: "students"
+                }
+            });
+
+            aggPipe.push({
+                $unwind: {
+                    path: "$students",
+                    preserveNullAndEmptyArrays: true
+                }
+            });
+         
             aggPipe.push({
                 $sort: {
                     createdAt: -1
