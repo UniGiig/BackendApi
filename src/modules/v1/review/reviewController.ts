@@ -17,8 +17,8 @@ export class ReviewController {
         try {
             const previousReview = await reviewDao.getExistingReview(params);
             if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
-                params.clientRating = params.rating;
-	            params.clientReview = params.review;
+                params.rating = params.rating;
+	            params.review = params.review;
             } else {
                 params.userRating = params.rating;
 	            params.userReview = params.review;
@@ -30,7 +30,7 @@ export class ReviewController {
                 if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
                     await reviewDao.applyRatingToStudent({
                         studentId: params.studentId,
-                        rating: params.clientRating
+                        rating: params.rating
                     });
                 }
             } else {
@@ -39,7 +39,7 @@ export class ReviewController {
                 if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
                     await reviewDao.applyRatingToStudent({
                         studentId: params.studentId,
-                        rating: params.clientRating
+                        rating: params.rating
                     });
                 }
             }
