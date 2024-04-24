@@ -896,7 +896,7 @@ export class GigDao extends BaseDao {
 
             aggPipe.push({
                 $sort: {
-                    createdAt: -1
+                    updatedAt: -1
                 }
             });
 
@@ -1496,7 +1496,7 @@ export class GigDao extends BaseDao {
 
             aggPipe.push({
                 $sort: {
-                    createdAt: -1
+                    updatedAt: -1
                 }
             });
 

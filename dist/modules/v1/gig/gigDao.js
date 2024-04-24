@@ -809,7 +809,7 @@ class GigDao extends base_1.BaseDao {
             });
             aggPipe.push({
                 $sort: {
-                    createdAt: -1
+                    updatedAt: -1
                 }
             });
             return await this.paginate("gigs", aggPipe, params.limit, params.pageNo);
@@ -1365,7 +1365,7 @@ class GigDao extends base_1.BaseDao {
             });
             aggPipe.push({
                 $sort: {
-                    createdAt: -1
+                    updatedAt: -1
                 }
             });
             aggPipe.push({ $project: { gigs: 0 } });
