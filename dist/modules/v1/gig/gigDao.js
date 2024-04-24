@@ -34,7 +34,7 @@ class GigDao extends base_1.BaseDao {
             query._id = params.Id;
             const update = {};
             update.status = config.CONSTANT.GIG_STATUS.CANCELLED;
-            return await this.findOneAndUpdate("gigs", query, update, { new: true });
+            return await this.findOneAndUpdate("studentgigs", query, update, { new: true });
         }
         catch (err) {
             throw err;
@@ -97,6 +97,16 @@ class GigDao extends base_1.BaseDao {
                 query.status = { $ne: config.CONSTANT.GIG_STATUS.DELETED };
             }
             return await this.findOneLean("gigs", query, {}, {});
+        }
+        catch (err) {
+            throw err;
+        }
+    }
+    async getStudentGigById(params, isActive = false) {
+        try {
+            const query = {};
+            query._id = params.Id;
+            return await this.findOneLean("studentgigs", query, {}, {});
         }
         catch (err) {
             throw err;

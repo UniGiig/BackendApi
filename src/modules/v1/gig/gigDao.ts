@@ -43,7 +43,7 @@ export class GigDao extends BaseDao {
             const update: any = {};
             update.status = config.CONSTANT.GIG_STATUS.CANCELLED;
 
-            return await this.findOneAndUpdate("gigs", query, update, { new: true });
+            return await this.findOneAndUpdate("studentgigs", query, update, { new: true });
         } catch (err) {
             throw err
         }
@@ -113,6 +113,16 @@ export class GigDao extends BaseDao {
             }
 
             return await this.findOneLean("gigs", query, {}, {});
+        } catch (err) {
+            throw err
+        }
+    }
+
+    async getStudentGigById(params, isActive = false) {
+        try {
+            const query: any = {};
+            query._id = params.Id;
+            return await this.findOneLean("studentgigs", query, {}, {});
         } catch (err) {
             throw err
         }

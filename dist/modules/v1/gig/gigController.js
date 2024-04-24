@@ -136,7 +136,7 @@ class GigController {
     }
     async cancelGigs(params) {
         try {
-            const gigDetails = await gigDao_1.gigDao.getGigById(params);
+            const gigDetails = await gigDao_1.gigDao.getStudentGigById(params);
             if (!gigDetails) {
                 return gigConstant_1.MESSAGES.ERROR.INVAILID_GIG_ID;
             }

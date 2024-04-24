@@ -7,6 +7,10 @@ export declare namespace ReviewRequest {
         userId?: string;
         rating: number;
         review?: string;
+        clientRating: number;
+        clientReview?: string;
+        userRating: number;
+        userReview?: string;
         gigId: string;
     }
 }

@@ -150,7 +150,7 @@ export class GigController {
     async cancelGigs(params) {
         try {
 
-            const gigDetails = await gigDao.getGigById(params);
+            const gigDetails = await gigDao.getStudentGigById(params);
 
             if (!gigDetails) {
                 return MESSAGES.ERROR.INVAILID_GIG_ID;
