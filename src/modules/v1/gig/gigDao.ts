@@ -469,7 +469,7 @@ export class GigDao extends BaseDao {
                 $match: match
             });
 
-            return await this.aggregate("studentgigs", aggPipe, {})
+            return await this.aggregate("studentGigs", aggPipe, {})
         } catch (err) {
             throw err;
         }
