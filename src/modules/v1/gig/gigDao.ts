@@ -877,7 +877,7 @@ export class GigDao extends BaseDao {
                             }
                         },
                         {
-                            $project: { applicationId: "$_id" }
+                            $addFields: { applicationId: "$_id" }
                         },
                         { $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$user"] } } },
                         { $project: this.projectUser }
