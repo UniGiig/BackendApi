@@ -854,7 +854,6 @@ class GigDao extends base_1.BaseDao {
                     ]
                 }
             };
-            // const matchTwo: any = { };
             if (params.id) {
                 match._id = {
                     _id: new mongoose_1.default.Types.ObjectId(params.id)
@@ -886,7 +885,7 @@ class GigDao extends base_1.BaseDao {
             aggPipe.push({
                 $lookup: {
                     from: "studentgigs",
-                    let: { gigId: "$gigId" },
+                    let: { gigId: "$_id" },
                     pipeline: [
                         {
                             "$match": {
@@ -903,40 +902,12 @@ class GigDao extends base_1.BaseDao {
             });
             aggPipe.push({
                 $addFields: {
-                    appliedUsers: { $cond: { if: { $isArray: "$appliedGigs" }, then: { $size: "$appliedGigs" }, else: 0 } },
-                    _id: "$gigId"
+                    appliedUsers: { $cond: { if: { $isArray: "$appliedGigs" }, then: { $size: "$appliedGigs" }, else: 0 } }
                 }
             });
             aggPipe.push({
                 $project: {
                     appliedGigs: 0
-                }
-            });
-            aggPipe.push({
-                $lookup: {
-                    from: "users",
-                    let: { userId: "$userId" },
-                    pipeline: [
-                        {
-                            "$match": {
-                                "$expr": {
-                                    "$and": [
-                                        { "$eq": ["$_id", "$$userId"] }
-                                    ]
-                                }
-                            }
-                        },
-                        {
-                            $project: this.projectUser
-                        }
-                    ],
-                    as: "client"
-                }
-            });
-            aggPipe.push({
-                $unwind: {
-                    path: "$client",
-                    preserveNullAndEmptyArrays: true
                 }
             });
             aggPipe.push({
