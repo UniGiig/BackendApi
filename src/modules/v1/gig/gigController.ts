@@ -157,6 +157,7 @@ export class GigController {
             }
 
             const gigs = await gigDao.cancelGig(params);
+            await gigDao.updateGigAsActive(gigs);
 
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         } catch (error) {

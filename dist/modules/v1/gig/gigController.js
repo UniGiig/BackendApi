@@ -141,6 +141,7 @@ class GigController {
                 return gigConstant_1.MESSAGES.ERROR.INVAILID_GIG_ID;
             }
             const gigs = await gigDao_1.gigDao.cancelGig(params);
+            await gigDao_1.gigDao.updateGigAsActive(gigs);
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         }
         catch (error) {

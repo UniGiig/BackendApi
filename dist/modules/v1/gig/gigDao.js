@@ -40,6 +40,16 @@ class GigDao extends base_1.BaseDao {
             throw err;
         }
     }
+    async updateGigAsActive(params) {
+        try {
+            const query = {};
+            query._id = params.gigId;
+            return await this.findOneAndUpdate("gigs", query, { status: config.CONSTANT.GIG_STATUS.ACTIVE }, { new: true });
+        }
+        catch (err) {
+            throw err;
+        }
+    }
     async unlistGig(params) {
         try {
             const query = {};
