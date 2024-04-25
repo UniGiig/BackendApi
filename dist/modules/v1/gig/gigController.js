@@ -156,7 +156,11 @@ class GigController {
             if ((gigDetails === null || gigDetails === void 0 ? void 0 : gigDetails.status) == config.CONSTANT.GIG_STATUS.COMPLETED) {
                 return gigConstant_1.MESSAGES.ERROR.GIG_ALREADY_COMPLETED;
             }
-            const gigs = await gigDao_1.gigDao.updateGigAsCoimplete(params);
+            const gigs = await gigDao_1.gigDao.updateGigAsComplete(params);
+            const scheduledGigs = await gigDao_1.gigDao.findScheduledGigsForStudent(params);
+            scheduledGigs.forEach(element => {
+                gigDao_1.gigDao.updateStudentSchduledGigsAsCompleted({ Id: element._id });
+            });
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         }
         catch (error) {

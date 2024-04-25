@@ -87,7 +87,8 @@ exports.validateCancelGig = (0, celebrate_1.celebrate)({
 });
 exports.markCompleteGig = (0, celebrate_1.celebrate)({
     body: {
-        Id: celebrate_1.Joi.string()
+        Id: celebrate_1.Joi.string(),
+        studentId: celebrate_1.Joi.string()
     }
 });
 exports.validateUnlistGig = (0, celebrate_1.celebrate)({

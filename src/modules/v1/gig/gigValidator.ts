@@ -109,7 +109,8 @@ export const validateCancelGig = celebrate({
 
 export const markCompleteGig = celebrate({
     body: {
-        Id: Joi.string()
+        Id: Joi.string(),
+        studentId: Joi.string()
     }
 })
 

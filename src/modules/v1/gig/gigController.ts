@@ -177,8 +177,14 @@ export class GigController {
                 return MESSAGES.ERROR.GIG_ALREADY_COMPLETED;
             }
 
-            const gigs = await gigDao.updateGigAsCoimplete(params);
+            const gigs = await gigDao.updateGigAsComplete(params);
 
+            const scheduledGigs = await gigDao.findScheduledGigsForStudent(params);
+
+            scheduledGigs.forEach(element => {
+                gigDao.updateStudentSchduledGigsAsCompleted({Id: element._id});
+            });
+            
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         } catch (error) {
             return Promise.reject(error)

@@ -64,13 +64,37 @@ class GigDao extends base_1.BaseDao {
             throw err;
         }
     }
-    async updateGigAsCoimplete(params) {
+    async updateGigAsComplete(params) {
         try {
             const query = {};
             query._id = params.Id;
             const update = {};
             update.status = config.CONSTANT.GIG_STATUS.COMPLETED;
             return await this.findOneAndUpdate("gigs", query, update, { new: true });
+        }
+        catch (err) {
+            throw err;
+        }
+    }
+    async findScheduledGigsForStudent(params) {
+        try {
+            const query = {};
+            query.gigId = params.Id;
+            const update = {};
+            update.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
+            return await this.findLean("studentGigs", query, {}, {});
+        }
+        catch (err) {
+            throw err;
+        }
+    }
+    async updateStudentSchduledGigsAsCompleted(params) {
+        try {
+            const query = {};
+            query._id = params.Id;
+            const update = {};
+            update.status = config.CONSTANT.GIG_STATUS.COMPLETED;
+            return await this.findOneAndUpdate("studentGigs", query, update, { new: true });
         }
         catch (err) {
             throw err;
@@ -1108,11 +1132,10 @@ class GigDao extends base_1.BaseDao {
     async getStudentPastGigsList(params) {
         try {
             const aggPipe = [];
-            const todaysDate = await appUtils.todaysDate();
             const match = {};
             aggPipe.push({ $match: {
                     userId: new mongoose_1.default.Types.ObjectId(params.userData._id),
-                    status: { $nin: [config.CONSTANT.GIG_STATUS.APPLIED, config.CONSTANT.GIG_STATUS.SCHEDULED, config.CONSTANT.GIG_STATUS.COMPLETED] }
+                    status: { $nin: [config.CONSTANT.GIG_STATUS.APPLIED, config.CONSTANT.GIG_STATUS.SCHEDULED] }
                 } });
             aggPipe.push({ $project: { applyStatus: "$status", studentUserId: "$userId", gigId: 1 } });
             aggPipe.push({
