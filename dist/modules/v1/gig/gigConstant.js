@@ -30,7 +30,7 @@ exports.MESSAGES = {
         INVAILID_GIG_ID: {
             // It isn't price, but they still mismatched user data, so it's the same status code.
             statusCode: config_1.CONSTANT.HTTP_STATUS_CODE.ACCESS_FORBIDDEN,
-            message: "Sorry, The gig is not exist",
+            message: "Sorry, this gig is already scheduled.",
             type: "INVAILID_GIG_ID"
         },
         GIG_NOT_APPLIED: {

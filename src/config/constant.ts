@@ -155,7 +155,9 @@ export const CONSTANT = {
     NOTIFICATIONS: {
         GIG_CREATED: "gigCreated",
         GIG_APPLIED: "gigApplied",
-        STUDENT_HIRED: "studentHired"
+        STUDENT_HIRED: "studentHired",
+        GIG_COMPLETED: "gigCompleted",
+        GIG_RATED: "gigRated"
     },
     GIG_ACTIONS: {
         UPDATE: "update",

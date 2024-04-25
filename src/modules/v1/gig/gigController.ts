@@ -183,6 +183,21 @@ export class GigController {
 
             scheduledGigs.forEach(element => {
                 gigDao.updateStudentSchduledGigsAsCompleted({Id: element._id});
+
+                const userNotification = {
+                    senderId: gigDetails.userId,
+                    receiverId: element.userId,
+                    title: "You have completed the gig successfully",
+                    message: `UniGiig: Congratulations for completing ‘${gigDetails.title}’ gig successfully!`,
+                    type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
+                    userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
+                    notificationType: config.CONSTANT.NOTIFICATIONS.GIG_COMPLETED,
+                    otherData: { ...params, ...gigDetails }
+                };
+    
+                // Notification to the user who is hired for Gig
+                notificationDao.addNotification(userNotification);
+                push.sendUserRequestPush(userNotification);
             });
             
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);

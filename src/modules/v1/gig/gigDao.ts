@@ -146,6 +146,17 @@ export class GigDao extends BaseDao {
         }
     }
 
+    async getGigDetailsById(params) {
+        try {
+            const query: any = {};
+            query._id = params.Id;
+
+            return await this.findOneLean("gigs", query, {}, {});
+        } catch (err) {
+            throw err
+        }
+    }
+
     async getStudentGigById(params, isActive = false) {
         try {
             const query: any = {};

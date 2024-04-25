@@ -2,8 +2,11 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.reviewController = exports.ReviewController = void 0;
 const reviewDao_1 = require("./reviewDao");
+const gigDao_1 = require("../gig/gigDao");
 const reviewConstant_1 = require("./reviewConstant");
 const config = require("./../../../config");
+const notification_1 = require("../notification");
+const push = require("../../../utils/notificationManager");
 class ReviewController {
     async getAllReviews(params) {
         try {
@@ -17,6 +20,7 @@ class ReviewController {
     async submitReview(params) {
         try {
             const previousReview = await reviewDao_1.reviewDao.getExistingReview(params);
+            const gigDetails = await gigDao_1.gigDao.getGigDetailsById({ Id: params.gigId });
             if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
                 params.rating = params.rating;
                 params.review = params.review;
@@ -35,6 +39,19 @@ class ReviewController {
                 }
             }
             else {
+                const userNotification = {
+                    senderId: gigDetails.userId,
+                    receiverId: params.studentId,
+                    title: "Gig Rating",
+                    message: `UniGiig: ${params.userData.firstName} has rated you for ‘${gigDetails.title}’ gig.`,
+                    type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
+                    userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
+                    notificationType: config.CONSTANT.NOTIFICATIONS.GIG_RATED,
+                    otherData: Object.assign(Object.assign({}, params), gigDetails)
+                };
+                // Notification to the user who is hired for Gig
+                notification_1.notificationDao.addNotification(userNotification);
+                push.sendUserRequestPush(userNotification);
                 await reviewDao_1.reviewDao.saveRating(params);
                 if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
                     await reviewDao_1.reviewDao.applyRatingToStudent({

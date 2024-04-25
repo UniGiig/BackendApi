@@ -1,7 +1,10 @@
 import { ReviewRequest } from "../../../interface/ReviewRequest";
 import { reviewDao } from "./reviewDao";
+import { gigDao } from "../gig/gigDao";
 import { MESSAGES } from "./reviewConstant";
 import * as config from "./../../../config";
+import { notificationDao } from "../notification";
+import * as push from "../../../utils/notificationManager";
 export class ReviewController {
     async getAllReviews(params) {
         try {
@@ -16,6 +19,9 @@ export class ReviewController {
     async submitReview(params: ReviewRequest.SubmitReview) {
         try {
             const previousReview = await reviewDao.getExistingReview(params);
+
+            const gigDetails = await gigDao.getGigDetailsById({ Id: params.gigId });
+
             if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
                 params.rating = params.rating;
 	            params.review = params.review;
@@ -34,6 +40,22 @@ export class ReviewController {
                     });
                 }
             } else {
+
+                const userNotification = {
+                    senderId: gigDetails.userId,
+                    receiverId: params.studentId,
+                    title: "Gig Rating",
+                    message: `UniGiig: ${params.userData.firstName} has rated you for ‘${gigDetails.title}’ gig.`,
+                    type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
+                    userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
+                    notificationType: config.CONSTANT.NOTIFICATIONS.GIG_RATED,
+                    otherData: { ...params, ...gigDetails }
+                };
+    
+                // Notification to the user who is hired for Gig
+                notificationDao.addNotification(userNotification);
+                push.sendUserRequestPush(userNotification);
+
 
                 await reviewDao.saveRating(params);
                 if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
