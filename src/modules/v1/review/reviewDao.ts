@@ -26,6 +26,31 @@ export class ReviewDao extends BaseDao {
 
             aggPipe.push({ $match: match });
 
+            aggPipe.push({
+                $lookup: {
+                    from: "gigs",
+                    let: { gigId: "$gigId" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$_id", "$$gigId"] }]
+                                }
+                            }
+                        }
+                    ],
+                    as: "gigs"
+                }
+            });
+
+            aggPipe.push({
+                $unwind: {
+                    path: "$gigs",
+                    preserveNullAndEmptyArrays: true
+                }
+            });
+
             return await this.paginate("reviewGigs", aggPipe, params.limit, params.pageNo);
         } catch(error) {
             throw error;
