@@ -619,7 +619,7 @@ export class GigDao extends BaseDao {
                             }
                         },
                         {
-                            $project: { applicationId: "$_id" }
+                            $addFields: { applicationId: "$_id" }
                         },
                         { $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$user"] } } },
                         { $project: { applicationId: 1, ... this.projectUser } }
@@ -880,7 +880,7 @@ export class GigDao extends BaseDao {
                             $addFields: { applicationId: "$_id" }
                         },
                         { $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$user"] } } },
-                        { $project: this.projectUser }
+                        { $project: { applicationId: 1, ...this.projectUser }}
                     ],
                     as: "students"
                 }

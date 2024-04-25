@@ -559,7 +559,7 @@ class GigDao extends base_1.BaseDao {
                             }
                         },
                         {
-                            $project: { applicationId: "$_id" }
+                            $addFields: { applicationId: "$_id" }
                         },
                         { $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$user"] } } },
                         { $project: Object.assign({ applicationId: 1 }, this.projectUser) }
@@ -793,10 +793,10 @@ class GigDao extends base_1.BaseDao {
                             }
                         },
                         {
-                            $project: { applicationId: "$_id" }
+                            $addFields: { applicationId: "$_id" }
                         },
                         { $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$user"] } } },
-                        { $project: this.projectUser }
+                        { $project: Object.assign({ applicationId: 1 }, this.projectUser) }
                     ],
                     as: "students"
                 }
