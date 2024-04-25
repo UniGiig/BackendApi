@@ -28,7 +28,7 @@ const reviewGigSchema = new Schema({
 	gigId: { type: mongoose.Schema.Types.ObjectId, trim: true, index: true, default: "" },
 
 	studentRating: { type: String, trim: true, default: "" },
-	sstudentReview: { type: String, default: "" },
+	studentReview: { type: String, default: "" },
 
 	rating: { type: String, trim: true, default: "" },
 	review: { type: String, default: "" },
