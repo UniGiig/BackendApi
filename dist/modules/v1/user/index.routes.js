@@ -132,9 +132,7 @@ class UserRoute extends routes_1.BaseRoute {
                 (0, response_1.handleError)(res, error);
             }
         });
-        this.router.post('/profileInfo', userValidator.validateUserDetail, AuthToken_1.auth.UserAuth, 
-        //userAccess.allowList(CONSTANT.STATUS.ACTIVE),
-        async (req, res) => {
+        this.router.post('/profileInfo', userValidator.validateUserDetail, AuthToken_1.auth.UserAuth, async (req, res) => {
             try {
                 const reqData = Object.assign(Object.assign({}, req.body), { userId: req.query.userId });
                 const result = await userController_1.userController.userData(reqData);
