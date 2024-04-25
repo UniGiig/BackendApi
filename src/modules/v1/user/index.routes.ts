@@ -168,7 +168,6 @@ export class UserRoute extends BaseRoute {
         this.router.post('/profileInfo',
             userValidator.validateUserDetail,
             auth.UserAuth,
-            //userAccess.allowList(CONSTANT.STATUS.ACTIVE),
             async (req, res) => {
                 try {
                     const reqData = {

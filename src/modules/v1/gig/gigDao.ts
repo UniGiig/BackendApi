@@ -489,7 +489,7 @@ export class GigDao extends BaseDao {
         try {
             const aggPipe: any = [];
             const match: any = {
-                _id: params.Id,
+                gigId: new mongoose.Types.ObjectId(params.Id),
                 status: { $in: [config.CONSTANT.GIG_STATUS.APPLIED, config.CONSTANT.GIG_STATUS.HIRED, config.CONSTANT.GIG_STATUS.SCHEDULED] }
             };
 
