@@ -45,6 +45,12 @@ exports.MESSAGES = {
             message: "Sorry, The gig is already scheduled",
             type: "GIG_ALREADY_SCHEDULED"
         },
+        GIG_ALREADY_CANCELED: {
+            // It isn't price, but they still mismatched user data, so it's the same status code.
+            statusCode: config_1.CONSTANT.HTTP_STATUS_CODE.ACCESS_FORBIDDEN,
+            message: "Sorry, The gig is already cancelled",
+            type: "GIG_ALREADY_CANCELED"
+        },
         GIG_ALREADY_COMPLETED: {
             // It isn't price, but they still mismatched user data, so it's the same status code.
             statusCode: config_1.CONSTANT.HTTP_STATUS_CODE.ACCESS_FORBIDDEN,

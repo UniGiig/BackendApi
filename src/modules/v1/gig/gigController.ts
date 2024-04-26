@@ -308,6 +308,10 @@ export class GigController {
                 return Promise.reject(MESSAGES.ERROR.GIG_ALREADY_SCHEDULED);
             }
 
+            if (studentGig?.status == config.CONSTANT.GIG_STATUS.CANCELLED) {
+                return Promise.reject(MESSAGES.ERROR.GIG_ALREADY_CANCELED);
+            }
+
             if (!studentGig) {
                 return Promise.reject(MESSAGES.ERROR.GIG_NOT_APPLIED);
             }

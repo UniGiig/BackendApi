@@ -266,6 +266,9 @@ class GigController {
             if ((studentGig === null || studentGig === void 0 ? void 0 : studentGig.status) == config.CONSTANT.GIG_STATUS.SCHEDULED) {
                 return Promise.reject(gigConstant_1.MESSAGES.ERROR.GIG_ALREADY_SCHEDULED);
             }
+            if ((studentGig === null || studentGig === void 0 ? void 0 : studentGig.status) == config.CONSTANT.GIG_STATUS.CANCELLED) {
+                return Promise.reject(gigConstant_1.MESSAGES.ERROR.GIG_ALREADY_CANCELED);
+            }
             if (!studentGig) {
                 return Promise.reject(gigConstant_1.MESSAGES.ERROR.GIG_NOT_APPLIED);
             }
