@@ -17,11 +17,9 @@ jobs:
       uses: actions/setup-node@v4
       with:
         node-version: '18'
-    - name: Install npm
-      run: sudo apt install npm  # Install npm if not available
-      
+
     - name: Install pm2
-      run: sudo npm install -g pm2  # Install pm2 globally
+      run: npm install -g pm2  # Install pm2 globally
       
     - name: Install dependencies
       run: npm install
@@ -35,4 +33,4 @@ jobs:
         script: |
           cd ../../var/www/html/backend
           git pull https://${{ secrets.GIT_USER }}:${{ secrets.GIT_PASS }}@github.com/UniGiig/BackendApi.git
-          pm2 restart 0
+          ~/.npm-global/bin/pm2 restart 0
