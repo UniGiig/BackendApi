@@ -32,5 +32,4 @@ jobs:
         script: |
           cd ../../var/www/html/backend
           git pull https://${{ secrets.GIT_USER }}:${{ secrets.GIT_PASS }}@github.com/UniGiig/BackendApi.git
-          npm install
           pm2 restart 0
