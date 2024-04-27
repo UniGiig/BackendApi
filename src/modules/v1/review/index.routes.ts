@@ -29,7 +29,6 @@ export class ReviewRoute extends BaseRoute {
         this.router.get("/",
             reviewValidator.validateGetReviews,
             auth.UserAuth,
-            userAccess.activeUserType(UserType.client),
             async (req, res) => {
                 try {
                     const result = await reviewController.getAllReviews({ ...req.query, ...req.body });

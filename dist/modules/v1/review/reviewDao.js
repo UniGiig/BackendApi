@@ -4,6 +4,10 @@ exports.reviewDao = exports.ReviewDao = void 0;
 const mongoose_1 = require("mongoose");
 const base_1 = require("../base");
 class ReviewDao extends base_1.BaseDao {
+    constructor() {
+        super(...arguments);
+        this.projectUser = { firstName: 1, lastName: 1, email: 1, isVirtual: 1, isInPerson: 1, address: 1, mobileNo: 1, profilePicture: 1, aboutYourSelf: 1, pushNotificationKey: 1, isPushNotification: 1 };
+    }
     async findReview(params) {
         return await this.findOne('reviewGigs', params, {}, {}, {});
     }
@@ -39,6 +43,33 @@ class ReviewDao extends base_1.BaseDao {
             aggPipe.push({
                 $unwind: {
                     path: "$gigs",
+                    preserveNullAndEmptyArrays: true
+                }
+            });
+            aggPipe.push({
+                $lookup: {
+                    from: "users",
+                    let: { userId: "$clientId" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$_id", "$$userId"] }
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            $project: this.projectUser
+                        }
+                    ],
+                    as: "client"
+                }
+            });
+            aggPipe.push({
+                $unwind: {
+                    path: "$client",
                     preserveNullAndEmptyArrays: true
                 }
             });

@@ -297,8 +297,34 @@ class GigDao extends base_1.BaseDao {
                 }
             });
             aggPipe.push({
+                $lookup: {
+                    from: "studentgigs",
+                    let: { gigId: "$_id", userId: params.userData.userId },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$gigId", "$$gigId"] },
+                                        { "$eq": ["$userId", "$$userId"] },
+                                        { "$eq": ["$status", config.CONSTANT.GIG_STATUS.APPLIED] },
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    as: "userAppliedGigs"
+                }
+            });
+            aggPipe.push({
+                $addFields: {
+                    isUserApplied: { $cond: { if: { $isArray: "$appliedGigs" }, then: { $size: "$appliedGigs" }, else: 0 } }
+                }
+            });
+            aggPipe.push({
                 $project: {
-                    appliedGigs: 0
+                    appliedGigs: 0,
+                    userAppliedGigs: 0
                 }
             });
             aggPipe.push({
@@ -573,7 +599,7 @@ class GigDao extends base_1.BaseDao {
                                 "$expr": {
                                     "$and": [
                                         { "$eq": ["$gigId", "$$gigId"] },
-                                        { "$eq": ["$status", config.CONSTANT.GIG_STATUS.SCHEDULED] }
+                                        { "$eq": ["$status", config.CONSTANT.GIG_STATUS.SCHEDULED] },
                                     ]
                                 }
                             }

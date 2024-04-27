@@ -6,8 +6,6 @@ const routes_1 = require("../../../routes/routes");
 const reviewValidator = require("./reviewValidator");
 const response_1 = require("../../../utils/response");
 const reviewController_1 = require("./reviewController");
-const userAccess_1 = require("../../../middleware/userAccess");
-const models_1 = require("../models");
 class ReviewRoute extends routes_1.BaseRoute {
     constructor() {
         super();
@@ -20,7 +18,7 @@ class ReviewRoute extends routes_1.BaseRoute {
         return ReviewRoute.instance.router;
     }
     init() {
-        this.router.get("/", reviewValidator.validateGetReviews, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.activeUserType(models_1.UserType.client), async (req, res) => {
+        this.router.get("/", reviewValidator.validateGetReviews, AuthToken_1.auth.UserAuth, async (req, res) => {
             try {
                 const result = await reviewController_1.reviewController.getAllReviews(Object.assign(Object.assign({}, req.query), req.body));
                 return (0, response_1.sendResp)(res, result);
