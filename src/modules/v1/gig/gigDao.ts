@@ -796,11 +796,12 @@ export class GigDao extends BaseDao {
                 }
             });
 
-            aggPipe.push({
-                $match: {
-                    appliedUsers: { $gt: 0 }
-                }
-            });
+            // Comented for temporary fix
+            // aggPipe.push({
+            //     $match: {
+            //         appliedUsers: { $gt: 0 }
+            //     }
+            // });
 
             aggPipe.push({
                 $sort: {
@@ -989,6 +990,7 @@ export class GigDao extends BaseDao {
 
     async clientPastGigs(params) {
         try {
+
             const aggPipe: any = [];
             const match: any = {
                 status: {
@@ -1053,6 +1055,46 @@ export class GigDao extends BaseDao {
             aggPipe.push({
                 $addFields: {
                     appliedUsers: { $cond: { if: { $isArray: "$appliedGigs" }, then: { $size: "$appliedGigs" }, else: 0 } }
+                }
+            });
+
+            aggPipe.push({
+                $lookup: {
+                    from: "studentgigs",
+                    let: { gigId: "$_id" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$gigId", "$$gigId"] },
+                                        { "$eq": ["$status", config.CONSTANT.GIG_STATUS.SCHEDULED] }
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    as: "hiredStudent"
+                }
+            });
+
+            aggPipe.push({
+                $lookup: {
+                    from: "studentgigs",
+                    let: { gigId: "$_id" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$gigId", "$$gigId"] },
+                                        { "$eq": ["$status", config.CONSTANT.GIG_STATUS.SCHEDULED] }
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    as: "hiredStudent"
                 }
             });
 

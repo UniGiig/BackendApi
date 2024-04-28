@@ -714,11 +714,12 @@ class GigDao extends base_1.BaseDao {
                     appliedGigs: 0
                 }
             });
-            aggPipe.push({
-                $match: {
-                    appliedUsers: { $gt: 0 }
-                }
-            });
+            // Comented for temporary fix
+            // aggPipe.push({
+            //     $match: {
+            //         appliedUsers: { $gt: 0 }
+            //     }
+            // });
             aggPipe.push({
                 $sort: {
                     createdAt: -1
@@ -949,6 +950,44 @@ class GigDao extends base_1.BaseDao {
             aggPipe.push({
                 $addFields: {
                     appliedUsers: { $cond: { if: { $isArray: "$appliedGigs" }, then: { $size: "$appliedGigs" }, else: 0 } }
+                }
+            });
+            aggPipe.push({
+                $lookup: {
+                    from: "studentgigs",
+                    let: { gigId: "$_id" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$gigId", "$$gigId"] },
+                                        { "$eq": ["$status", config.CONSTANT.GIG_STATUS.SCHEDULED] }
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    as: "hiredStudent"
+                }
+            });
+            aggPipe.push({
+                $lookup: {
+                    from: "studentgigs",
+                    let: { gigId: "$_id" },
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$gigId", "$$gigId"] },
+                                        { "$eq": ["$status", config.CONSTANT.GIG_STATUS.SCHEDULED] }
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    as: "hiredStudent"
                 }
             });
             aggPipe.push({
