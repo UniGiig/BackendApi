@@ -159,6 +159,8 @@ exports.CONSTANT = {
         GIG_APPLIED: "gigApplied",
         STUDENT_HIRED: "studentHired",
         GIG_COMPLETED: "gigCompleted",
+        GIG_CENCELLED: "gigCancelled",
+        GIG_RESCEHDULED: "gigRescheduled",
         GIG_RATED: "gigRated"
     },
     GIG_ACTIONS: {

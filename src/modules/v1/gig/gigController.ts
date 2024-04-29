@@ -91,6 +91,25 @@ export class GigController {
 
             const gigUpdate = await gigDao.rescheduleGig(params);
 
+            const studentGigDetails = await gigDao.getStudentGigById({ Id: params.gigId });
+
+            if (studentGigDetails.status === config.CONSTANT.GIG_STATUS.SCHEDULED) {
+                const userNotification = {
+                    senderId: params.userData.userId,
+                    receiverId: studentGigDetails.userId,
+                    title: "Gig Rescheduled",
+                    message: `Your '${gigDetail.title}' gig is rescheduled to a different time.`,
+                    type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
+                    userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
+                    notificationType: config.CONSTANT.NOTIFICATIONS.GIG_RESCEHDULED,
+                    otherData: { ...params, ...gigDetail }
+                };
+            
+                // Notification to the user who is hired for Gig
+                notificationDao.addNotification(userNotification);
+                push.sendUserRequestPush(userNotification);
+            }
+
             return config.MESSAGES.SUCCESS.RESPONSE(gigUpdate);
         } catch (error) {
             return Promise.reject(error)
@@ -156,8 +175,44 @@ export class GigController {
                 return MESSAGES.ERROR.INVAILID_GIG_ID;
             }
 
+            if (gigDetails?.status === config.CONSTANT.GIG_STATUS.CANCELLED) {
+                return MESSAGES.ERROR.GIG_ALREADY_CANCELED;
+            }
+
             const gigs = await gigDao.cancelGig(params);
             await gigDao.updateGigAsActive(gigs);
+
+            let userNotification = {};
+            const gitDetails = await gigDao.getGigDetailsById({ Id: gigs.gigId });
+
+            if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
+                userNotification = {
+                    senderId: params.userData.userId,
+                    receiverId: gigs.userId,
+                    title: "Gig Cancelled",
+                    message: `Unfortunately,${params.userData.firstName} has canceled your scheduled ‘${gitDetails.title}' gig.`,
+                    type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
+                    userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
+                    notificationType: config.CONSTANT.NOTIFICATIONS.GIG_COMPLETED,
+                    otherData: { ...params, ...gigDetails }
+                };
+            } else {
+                userNotification = {
+                    senderId: params.userData.userId,
+                    receiverId: gitDetails.userId,
+                    title: "Gig Cancelled",
+                    message: `Unfortunately,${params.userData.firstName} has canceled your scheduled ‘${gitDetails.title}' gig.`,
+                    type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
+                    userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
+                    notificationType: config.CONSTANT.NOTIFICATIONS.GIG_COMPLETED,
+                    otherData: { ...params, ...gigDetails }
+                };
+            }
+            
+
+            // Notification to the user who is hired for Gig
+            notificationDao.addNotification(userNotification);
+            push.sendUserRequestPush(userNotification);
 
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         } catch (error) {
