@@ -171,7 +171,7 @@ class GigController {
                     message: `Unfortunately,${params.userData.firstName} has canceled your scheduled ‘${gitDetails.title}' gig.`,
                     type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                     userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
-                    notificationType: config.CONSTANT.NOTIFICATIONS.GIG_COMPLETED,
+                    notificationType: config.CONSTANT.NOTIFICATIONS.GIG_CENCELLED,
                     otherData: Object.assign(Object.assign({}, params), gigDetails)
                 };
             }
@@ -183,7 +183,7 @@ class GigController {
                     message: `Unfortunately,${params.userData.firstName} has canceled your scheduled ‘${gitDetails.title}' gig.`,
                     type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                     userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
-                    notificationType: config.CONSTANT.NOTIFICATIONS.GIG_COMPLETED,
+                    notificationType: config.CONSTANT.NOTIFICATIONS.GIG_CENCELLED,
                     otherData: Object.assign(Object.assign({}, params), gigDetails)
                 };
             }
