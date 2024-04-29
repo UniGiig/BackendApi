@@ -972,22 +972,40 @@ class GigDao extends base_1.BaseDao {
                 }
             });
             aggPipe.push({
+                $unwind: {
+                    path: "$hiredStudent",
+                    preserveNullAndEmptyArrays: true
+                }
+            });
+            aggPipe.push({
                 $lookup: {
-                    from: "studentgigs",
-                    let: { gigId: "$_id" },
+                    from: "reviewgigs",
+                    let: { gigId: "$_id", clientId: "$clientId" },
                     pipeline: [
                         {
                             "$match": {
                                 "$expr": {
                                     "$and": [
                                         { "$eq": ["$gigId", "$$gigId"] },
-                                        { "$eq": ["$status", config.CONSTANT.GIG_STATUS.SCHEDULED] }
+                                        { "$eq": ["$clientId", "$$clientId"] }
                                     ]
                                 }
                             }
                         }
                     ],
-                    as: "hiredStudent"
+                    as: "review"
+                }
+            });
+            aggPipe.push({
+                $unwind: {
+                    path: "$review",
+                    preserveNullAndEmptyArrays: true
+                }
+            });
+            aggPipe.push({
+                $addFields: {
+                    review: { $ifNull: ["$review", {}] },
+                    hiredStudent: { $ifNull: ["$hiredStudent", {}] },
                 }
             });
             aggPipe.push({
