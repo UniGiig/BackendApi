@@ -164,7 +164,9 @@ export class UserController {
             }
 
             if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
-                return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
+                if (config.SERVER.OTP_VERIFICATION !== "skip") {
+                    return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
+                }
             }
 
             // if (user.otp !== params.otp) {

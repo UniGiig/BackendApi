@@ -3,6 +3,7 @@ import { Algorithm } from "@types/jsonwebtoken";
 // I only created this to avoid type errors
 export declare interface Server {
     APP_NAME: string;
+    OTP_VERIFICATION: string;
     APP_URL: string | null;
     FCM_SERVER_KEY: string;
     APPLE_DATA: {

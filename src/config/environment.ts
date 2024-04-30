@@ -76,6 +76,7 @@ export const BASE_URL = process.env["baseURL"];
 
 export const SERVER: Server = {
     APP_NAME: process.env["APP_NAME"],
+    OTP_VERIFICATION: process.env["OTP_VERIFICATION"],
     APPLE_DATA: {
         APPLE_URL: "https://api.sandbox.push.apple.com",
         KEY_FILE: process.env["APPLE_FILE"],
