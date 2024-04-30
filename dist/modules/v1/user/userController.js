@@ -140,10 +140,8 @@ class UserController {
             if ((user === null || user === void 0 ? void 0 : user.mobileNo) !== params.mobileNo) {
                 return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
-            if (config.SERVER.ENVIRONMENT === "development" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
-                if (config.SERVER.OTP_VERIFICATION !== "skip") {
-                    return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
-                }
+            if (config.SERVER.ENVIRONMENT === "development" || config.SERVER.OTP_VERIFICATION === "skip" ? params.otp !== config.SERVER.DEFAULT_OTP && user.otp !== params.otp : user.otp !== params.otp) {
+                return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
             }
             // if (user.otp !== params.otp) {
             //     return Promise.reject(userConstant.MESSAGES.ERROR.INVALID_OTP);
