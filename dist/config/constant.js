@@ -152,7 +152,8 @@ exports.CONSTANT = {
         STUDENT_GIGS: "studentGigs",
         REVIEW_GIGS: "reviewGigs",
         NOTIFICATION: "notifications",
-        CONTACT: "contact"
+        CONTACT: "contact",
+        VERSION: "versions"
     },
     NOTIFICATIONS: {
         GIG_CREATED: "gigCreated",

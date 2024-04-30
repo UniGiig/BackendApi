@@ -11,6 +11,7 @@ const review_1 = require("../../modules/v1/review");
 const category_1 = require("../../modules/v1/category");
 const notification_1 = require("../../modules/v1/notification");
 const contact_1 = require("../../modules/v1/contact");
+const version_1 = require("../../modules/v1/version");
 class ApiRoutes extends routes_1.BaseRoute {
     constructor() {
         super();
@@ -32,6 +33,7 @@ class ApiRoutes extends routes_1.BaseRoute {
         this.router.use(category_1.CategoryRoute.path, category_1.CategoryRoute.router);
         this.router.use(notification_1.NotificationRoute.path, notification_1.NotificationRoute.router);
         this.router.use(contact_1.ContactRoute.path, contact_1.ContactRoute.router);
+        this.router.use(version_1.VersionRoute.path, version_1.VersionRoute.router);
         this.router.use(function (err, req, res, next) {
             try {
                 return (0, response_1.handleError)(res, err);

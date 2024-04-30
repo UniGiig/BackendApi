@@ -11,4 +11,5 @@ export declare type ModelNames =
 			"notifications" |
 			"contacts" |
 			"studentgigs" |
+			"versions" |
 			"reviewGigs";

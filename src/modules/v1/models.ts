@@ -11,3 +11,4 @@ export * from "./studentGig/studentGigModel";
 export * from "./review/reviewModel";
 export * from "./notification/notificationModel";
 export * from "./contact/contactModel";
+export * from "./version/versionModel";
