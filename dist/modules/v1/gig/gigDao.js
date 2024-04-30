@@ -962,7 +962,7 @@ class GigDao extends base_1.BaseDao {
                                 "$expr": {
                                     "$and": [
                                         { "$eq": ["$gigId", "$$gigId"] },
-                                        { "$eq": ["$status", config.CONSTANT.GIG_STATUS.SCHEDULED] }
+                                        { "$in": ["$status", [config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.SCHEDULED]] }
                                     ]
                                 }
                             }
@@ -980,7 +980,7 @@ class GigDao extends base_1.BaseDao {
             aggPipe.push({
                 $lookup: {
                     from: "reviewgigs",
-                    let: { gigId: "$_id", clientId: "$clientId" },
+                    let: { gigId: "$_id", clientId: "$userId" },
                     pipeline: [
                         {
                             "$match": {
