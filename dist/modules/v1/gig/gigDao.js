@@ -966,7 +966,36 @@ class GigDao extends base_1.BaseDao {
                                     ]
                                 }
                             }
-                        }
+                        },
+                        {
+                            $lookup: {
+                                from: "users",
+                                let: { userId: "$userId" },
+                                pipeline: [
+                                    {
+                                        "$match": {
+                                            "$expr": {
+                                                "$and": [
+                                                    { "$eq": ["$_id", "$$userId"] }
+                                                ]
+                                            }
+                                        }
+                                    }
+                                ],
+                                as: "user"
+                            }
+                        },
+                        {
+                            $unwind: {
+                                path: "$user",
+                                preserveNullAndEmptyArrays: true
+                            }
+                        },
+                        {
+                            $addFields: { applicationId: "$_id" }
+                        },
+                        { $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$user"] } } },
+                        { $project: Object.assign({ applicationId: 1 }, this.projectUser) }
                     ],
                     as: "hiredStudent"
                 }
