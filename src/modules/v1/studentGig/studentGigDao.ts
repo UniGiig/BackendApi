@@ -3,6 +3,7 @@ import { AuthParams, UserData } from "../../../interface";
 import { StudentGigRequest } from "../../../interface/StudentGigRequest";
 import { BaseDao } from "../base";
 import { MESSAGES } from "./studentGigConstant";
+import * as config from "../../../config";
 
 export class StudentGigDao extends BaseDao {
     async getApplicants(params, userData: AuthParams) {
@@ -40,6 +41,8 @@ export class StudentGigDao extends BaseDao {
             const query: any = {};
             query.gigId = params.gigId;
             query.userId = params.userData._id;
+
+            query.status = { $ne: config.CONSTANT.GIG_STATUS.CANCELLED };
 
             return await this.findOneLean('studentGigs', query, {}, {}, )
 

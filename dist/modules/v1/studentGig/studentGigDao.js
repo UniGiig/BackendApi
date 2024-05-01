@@ -4,6 +4,7 @@ exports.studentGigDao = exports.StudentGigDao = void 0;
 const config_1 = require("../../../config");
 const base_1 = require("../base");
 const studentGigConstant_1 = require("./studentGigConstant");
+const config = require("../../../config");
 class StudentGigDao extends base_1.BaseDao {
     async getApplicants(params, userData) {
         return await this.find('studentGigs', { gigId: params.gigId }, {}, {}, {}, {}, {
@@ -36,6 +37,7 @@ class StudentGigDao extends base_1.BaseDao {
             const query = {};
             query.gigId = params.gigId;
             query.userId = params.userData._id;
+            query.status = { $ne: config.CONSTANT.GIG_STATUS.CANCELLED };
             return await this.findOneLean('studentGigs', query, {}, {});
         }
         catch (err) {
