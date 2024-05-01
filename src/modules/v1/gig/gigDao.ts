@@ -353,7 +353,7 @@ export class GigDao extends BaseDao {
 
             aggPipe.push({
                 $addFields: {
-                    isUserApplied: { $cond: { if: { $isArray: "$appliedGigs" }, then: { $size: "$appliedGigs" }, else: 0 } }
+                    isUserApplied: { $cond: { if: { $isArray: "$userAppliedGigs" }, then: { $size: "$userAppliedGigs" }, else: 0 } }
                 }
             });
 
