@@ -333,7 +333,7 @@ export class GigDao extends BaseDao {
             aggPipe.push({
                 $lookup: {
                     from: "studentgigs",
-                    let: { gigId: "$_id", userId: params.userData.userId },
+                    let: { gigId: "$_id", userId: params.userData._id },
                     pipeline: [
                         {
                             "$match": {

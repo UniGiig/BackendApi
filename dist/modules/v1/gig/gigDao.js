@@ -299,7 +299,7 @@ class GigDao extends base_1.BaseDao {
             aggPipe.push({
                 $lookup: {
                     from: "studentgigs",
-                    let: { gigId: "$_id", userId: params.userData.userId },
+                    let: { gigId: "$_id", userId: params.userData._id },
                     pipeline: [
                         {
                             "$match": {
