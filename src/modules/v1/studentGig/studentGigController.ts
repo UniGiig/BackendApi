@@ -80,7 +80,7 @@ export class SavedGigController {
 				type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
 				userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
 				notificationType: config.CONSTANT.NOTIFICATIONS.GIG_APPLIED,
-				otherData: { ...params, ...gigDetails }
+				otherData: { ...params, ...gigDetails, ...{ gigId: params.gigId }  }
 			};
 
             // Notification to the owner of the Gig
@@ -100,7 +100,7 @@ export class SavedGigController {
 				type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
 				userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
 				notificationType: config.CONSTANT.NOTIFICATIONS.GIG_APPLIED,
-				otherData: { ...params, ...gigDetails }
+				otherData: { ...params, ...gigDetails, ...{ gigId: params.gigId }  }
 			};
 
             // Notification to the user who is applying for Gig

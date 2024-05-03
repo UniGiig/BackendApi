@@ -102,7 +102,7 @@ export class GigController {
                     type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                     userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                     notificationType: config.CONSTANT.NOTIFICATIONS.GIG_RESCEHDULED,
-                    otherData: { ...params, ...gigDetail }
+                    otherData: { ...params, ...gigDetail, ...{ gigId: params.gigId } }
                 };
             
                 // Notification to the user who is hired for Gig
@@ -194,7 +194,7 @@ export class GigController {
                     type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                     userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                     notificationType: config.CONSTANT.NOTIFICATIONS.GIG_CENCELLED,
-                    otherData: { ...params, ...gigDetails }
+                    otherData: { ...params, ...gigDetails, ...{ gigId: gigs.gigId } }
                 };
             } else {
                 userNotification = {
@@ -205,7 +205,7 @@ export class GigController {
                     type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                     userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                     notificationType: config.CONSTANT.NOTIFICATIONS.GIG_CENCELLED,
-                    otherData: { ...params, ...gigDetails }
+                    otherData: { ...params, ...gigDetails, ...{ gigId: gigs.gigId } }
                 };
             }
             
@@ -248,7 +248,7 @@ export class GigController {
                     type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                     userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                     notificationType: config.CONSTANT.NOTIFICATIONS.GIG_COMPLETED,
-                    otherData: { ...params, ...gigDetails }
+                    otherData: { ...params, ...gigDetails, ...{ gigId: params.Id } }
                 };
     
                 // Notification to the user who is hired for Gig
@@ -296,6 +296,8 @@ export class GigController {
 
     async postGig(params: GigRequest.PostGig) {
         try {
+            const gig = await gigDao.addGig(params);
+
             params.userId = params.userData._id;
 
             notificationDao.addNotification({
@@ -305,13 +307,14 @@ export class GigController {
 				type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
 				userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
 				notificationType: config.CONSTANT.NOTIFICATIONS.GIG_CREATED,
-				otherData: params
+				otherData: { ... params, gigId: gig._id }
 			});
 
+            params.gigId = gig._id;
             // Send async push notification to all the users
             this.sendGigPostNotificationToAllUser(params);
 
-            await gigDao.addGig(params)
+            
             return MESSAGES.SUCCESS.POST_GIG
         } catch (error) {
             return Promise.reject(error)
@@ -379,7 +382,7 @@ export class GigController {
 				type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
 				userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
 				notificationType: config.CONSTANT.NOTIFICATIONS.STUDENT_HIRED,
-				otherData: { ...params, ...gigDetails }
+				otherData: { ...params, ...gigDetails, ...{gigId: params.gigId } }
 			};
 
             // Notification to the user who is hired for Gig

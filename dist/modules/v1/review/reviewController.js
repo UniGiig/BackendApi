@@ -47,7 +47,7 @@ class ReviewController {
                     type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                     userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                     notificationType: config.CONSTANT.NOTIFICATIONS.GIG_RATED,
-                    otherData: Object.assign(Object.assign({}, params), gigDetails)
+                    otherData: Object.assign(Object.assign(Object.assign({}, params), gigDetails), { gigId: params.gigId })
                 };
                 // Notification to the user who is hired for Gig
                 notification_1.notificationDao.addNotification(userNotification);

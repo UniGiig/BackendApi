@@ -89,7 +89,7 @@ class GigController {
                     type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                     userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                     notificationType: config.CONSTANT.NOTIFICATIONS.GIG_RESCEHDULED,
-                    otherData: Object.assign(Object.assign({}, params), gigDetail)
+                    otherData: Object.assign(Object.assign(Object.assign({}, params), gigDetail), { gigId: params.gigId })
                 };
                 // Notification to the user who is hired for Gig
                 notification_1.notificationDao.addNotification(userNotification);
@@ -172,7 +172,7 @@ class GigController {
                     type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                     userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                     notificationType: config.CONSTANT.NOTIFICATIONS.GIG_CENCELLED,
-                    otherData: Object.assign(Object.assign({}, params), gigDetails)
+                    otherData: Object.assign(Object.assign(Object.assign({}, params), gigDetails), { gigId: gigs.gigId })
                 };
             }
             else {
@@ -184,7 +184,7 @@ class GigController {
                     type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                     userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                     notificationType: config.CONSTANT.NOTIFICATIONS.GIG_CENCELLED,
-                    otherData: Object.assign(Object.assign({}, params), gigDetails)
+                    otherData: Object.assign(Object.assign(Object.assign({}, params), gigDetails), { gigId: gigs.gigId })
                 };
             }
             // Notification to the user who is hired for Gig
@@ -217,7 +217,7 @@ class GigController {
                     type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                     userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                     notificationType: config.CONSTANT.NOTIFICATIONS.GIG_COMPLETED,
-                    otherData: Object.assign(Object.assign({}, params), gigDetails)
+                    otherData: Object.assign(Object.assign(Object.assign({}, params), gigDetails), { gigId: params.Id })
                 };
                 // Notification to the user who is hired for Gig
                 notification_1.notificationDao.addNotification(userNotification);
@@ -260,6 +260,7 @@ class GigController {
     }
     async postGig(params) {
         try {
+            const gig = await gigDao_1.gigDao.addGig(params);
             params.userId = params.userData._id;
             notification_1.notificationDao.addNotification({
                 receiverId: params.userData._id,
@@ -268,11 +269,11 @@ class GigController {
                 type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                 userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                 notificationType: config.CONSTANT.NOTIFICATIONS.GIG_CREATED,
-                otherData: params
+                otherData: Object.assign(Object.assign({}, params), { gigId: gig._id })
             });
+            params.gigId = gig._id;
             // Send async push notification to all the users
             this.sendGigPostNotificationToAllUser(params);
-            await gigDao_1.gigDao.addGig(params);
             return gigConstant_1.MESSAGES.SUCCESS.POST_GIG;
         }
         catch (error) {
@@ -328,7 +329,7 @@ class GigController {
                 type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                 userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                 notificationType: config.CONSTANT.NOTIFICATIONS.STUDENT_HIRED,
-                otherData: Object.assign(Object.assign({}, params), gigDetails)
+                otherData: Object.assign(Object.assign(Object.assign({}, params), gigDetails), { gigId: params.gigId })
             };
             // Notification to the user who is hired for Gig
             notification_1.notificationDao.addNotification(userNotification);
