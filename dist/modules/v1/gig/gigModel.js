@@ -44,6 +44,7 @@ const gigSchema = new Schema({
     endDateTime: { type: Date, required: true },
     isDateTimeFlexible: { type: Boolean, required: true, default: true },
     isEndDate: { type: Boolean, default: false },
+    duration: { type: String, default: "" },
     appliedUsers: { type: Number, default: 0 },
     viewedUsers: { type: Number, default: 0 },
     status: { type: String, enum: Object.values(config.CONSTANT.GIG_STATUS), default: config.CONSTANT.GIG_STATUS.ACTIVE },

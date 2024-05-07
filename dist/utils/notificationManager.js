@@ -67,6 +67,7 @@ let sendOneToOneNotification = async function (params, tokenData) {
 };
 exports.sendOneToOneNotification = sendOneToOneNotification;
 const sendUserRequestPush = async (params) => {
+    var _a;
     if (params.userIds) {
         delete params.userIds;
     }
@@ -86,7 +87,8 @@ const sendUserRequestPush = async (params) => {
             "type": config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
             "userType": config.CONSTANT.ACCOUNT_LEVEL.USER,
             "otherData": params,
-            "notificationType": params.notificationType
+            "notificationType": params.notificationType,
+            "gigId": ((_a = params.otherData) === null || _a === void 0 ? void 0 : _a.gigId) || ""
         };
         // let step2 = await notificationDao.addNotification(noticiationData);
         if (noticiationData.otherData) {

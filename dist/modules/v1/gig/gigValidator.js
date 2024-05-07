@@ -25,7 +25,8 @@ exports.validatePostGigRequired = (0, celebrate_1.celebrate)({
         dateTime: celebrate_1.Joi.string().required(),
         endDateTime: celebrate_1.Joi.string().required(),
         isDateTimeFlexible: celebrate_1.Joi.boolean().required(),
-        recurringType: celebrate_1.Joi.string().required()
+        recurringType: celebrate_1.Joi.string().required(),
+        duration: celebrate_1.Joi.string().optional()
     }
 });
 exports.validateRescheduleGig = (0, celebrate_1.celebrate)({
@@ -76,7 +77,8 @@ exports.validateUpdateGig = (0, celebrate_1.celebrate)({
         dateTime: celebrate_1.Joi.string().required(),
         endDateTime: celebrate_1.Joi.string().required(),
         isDateTimeFlexible: celebrate_1.Joi.boolean().required(),
-        recurringType: celebrate_1.Joi.string().required()
+        recurringType: celebrate_1.Joi.string().required(),
+        duration: celebrate_1.Joi.string().optional()
     }
 });
 exports.validateCancelGig = (0, celebrate_1.celebrate)({

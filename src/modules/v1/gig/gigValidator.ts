@@ -29,7 +29,9 @@ export const validatePostGigRequired = celebrate({
         dateTime: Joi.string().required(),
         endDateTime: Joi.string().required(),
         isDateTimeFlexible: Joi.boolean().required(),
-        recurringType: Joi.string().required()
+        recurringType: Joi.string().required(),
+        
+        duration: Joi.string().optional()
     }
 })
 
@@ -96,7 +98,9 @@ export const validateUpdateGig = celebrate({
         dateTime: Joi.string().required(),
         endDateTime: Joi.string().required(),
         isDateTimeFlexible: Joi.boolean().required(),
-        recurringType: Joi.string().required()
+        recurringType: Joi.string().required(),
+
+        duration: Joi.string().optional()
     }
 })
 
