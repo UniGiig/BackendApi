@@ -17,7 +17,7 @@ class Database {
         this.host = MONGODB_HOST;
 
         if (this.username && this.password) {
-            this.uri = `mongodb://${MONGODB_USER}:${MONGODB_PASSWORD}@${MONGODB_HOST}:${this.port}/${this.database}`;
+            this.uri = `mongodb://${MONGODB_USER}:${MONGODB_PASSWORD}@${MONGODB_HOST}:${this.port}/?authSource=${this.database}`;
         } else {
             this.uri = `mongodb://${MONGODB_HOST}:${this.port}/${this.database}`;
         }
@@ -26,6 +26,7 @@ class Database {
 
 
     init = async () => {
+        console.log("URI", this.uri);
 
         if (this.host && this.port && this.database && this.username && this.password) {
             mongoose

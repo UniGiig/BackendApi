@@ -79,8 +79,8 @@ class GigController {
             const reschedule = Object.assign(Object.assign(Object.assign({}, gigDetail), params), { gigId, action: config.CONSTANT.GIG_ACTIONS.RESCHEDULE });
             gigHistoryDao_1.gigHistoryDao.addGigHistory(reschedule);
             const gigUpdate = await gigDao_1.gigDao.rescheduleGig(params);
-            const studentGigDetails = await gigDao_1.gigDao.getStudentGigById({ Id: params.gigId });
-            if (studentGigDetails.status === config.CONSTANT.GIG_STATUS.SCHEDULED) {
+            const studentGigDetails = await gigDao_1.gigDao.getStudentScheduledGigById({ Id: params.gigId });
+            if ((studentGigDetails === null || studentGigDetails === void 0 ? void 0 : studentGigDetails.status) === config.CONSTANT.GIG_STATUS.SCHEDULED) {
                 const userNotification = {
                     senderId: params.userData.userId,
                     receiverId: studentGigDetails.userId,

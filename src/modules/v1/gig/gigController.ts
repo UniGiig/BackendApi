@@ -91,9 +91,9 @@ export class GigController {
 
             const gigUpdate = await gigDao.rescheduleGig(params);
 
-            const studentGigDetails = await gigDao.getStudentGigById({ Id: params.gigId });
+            const studentGigDetails = await gigDao.getStudentScheduledGigById({ Id: params.gigId });
 
-            if (studentGigDetails.status === config.CONSTANT.GIG_STATUS.SCHEDULED) {
+            if (studentGigDetails?.status === config.CONSTANT.GIG_STATUS.SCHEDULED) {
                 const userNotification = {
                     senderId: params.userData.userId,
                     receiverId: studentGigDetails.userId,

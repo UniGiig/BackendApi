@@ -156,6 +156,17 @@ class GigDao extends base_1.BaseDao {
             throw err;
         }
     }
+    async getStudentScheduledGigById(params, isActive = false) {
+        try {
+            const query = {};
+            query.gigId = params.Id;
+            query.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
+            return await this.findOneLean("studentGigs", query, {}, {});
+        }
+        catch (err) {
+            throw err;
+        }
+    }
     async getGigs(params) {
         let gigs;
         if (params.id) {

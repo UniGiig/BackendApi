@@ -6,6 +6,7 @@ const environment_1 = require("./environment");
 class Database {
     constructor() {
         this.init = async () => {
+            console.log("URI", this.uri);
             if (this.host && this.port && this.database && this.username && this.password) {
                 mongoose
                     .connect(this.uri, {
@@ -54,7 +55,7 @@ class Database {
         this.port = environment_1.MONGODB_PORT;
         this.host = environment_1.MONGODB_HOST;
         if (this.username && this.password) {
-            this.uri = `mongodb://${environment_1.MONGODB_USER}:${environment_1.MONGODB_PASSWORD}@${environment_1.MONGODB_HOST}:${this.port}/${this.database}`;
+            this.uri = `mongodb://${environment_1.MONGODB_USER}:${environment_1.MONGODB_PASSWORD}@${environment_1.MONGODB_HOST}:${this.port}/?authSource=${this.database}`;
         }
         else {
             this.uri = `mongodb://${environment_1.MONGODB_HOST}:${this.port}/${this.database}`;
