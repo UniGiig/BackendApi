@@ -1,20 +1,21 @@
 "use strict";
 
-const FCM = require("fcm-node");
 
 import * as config from "../../config";
+// const fcmServerKey = config.SERVER.FCM_SERVER_KEY; // put your server key here
+// const fcm = new FCM(fcmServerKey);
+import { firestoreDb } from "../FirestoreManager"; 
 
-const fcmServerKey = config.SERVER.FCM_SERVER_KEY; // put your server key here
-const fcm = new FCM(fcmServerKey);
+const admin = firestoreDb.fcm();
 
 export let sendPush = async function (deviceId, deviceType, payload) {
 	console.log("======================>", deviceId);
 	console.log("======================>", deviceType);
 	console.log("========== Getting Push Payload ============>", payload );
-	let message = {};
+	let message: any = {};
 	if (deviceType === config.CONSTANT.DEVICE_TYPE.ANDROID) {
 		message = {
-			"to": deviceId,
+			"token": deviceId,
 			"data": payload.data,
 			"notification": payload.notification
 		};
@@ -22,7 +23,7 @@ export let sendPush = async function (deviceId, deviceType, payload) {
 	if (deviceType === config.CONSTANT.DEVICE_TYPE.IOS) {
 		console.log("IOS Push Notification", payload.data, payload.notification);
 		message = {
-			"to": deviceId,
+			"token": deviceId,
 			"data": payload.data,
 			"notification": payload.notification
 		};
@@ -30,22 +31,21 @@ export let sendPush = async function (deviceId, deviceType, payload) {
 	if (deviceType === config.CONSTANT.DEVICE_TYPE.WEB) {
 
 		message = {
-			"to": deviceId,
+			"token": deviceId,
 			"data": payload,
 		};
 	}
 	return new Promise(async (resolve, reject) => {
 		try {
-			fcm.send(message, function (error, response) {
-				console.log(error, response);
-				if (error) {
-					console.log(error);
-					console.log("*******************FCM SEND PUSH NOTIFICATION ERROR*******************", error, response);
-					// reject(error);
-				} else {
-					resolve(response);
-				}
-			});
+			admin.messaging().send(message).then((response) => {
+				resolve(response);
+				// Response is a message ID string.
+				console.log('Successfully sent message:', response);
+			  })
+			  .catch((error) => {
+				reject(error);
+				console.log('Error sending message:', error);
+			  });
 		} catch (error) {
 			console.log("fcm =>", error);
 			reject(error);
@@ -56,15 +56,15 @@ export let sendPush = async function (deviceId, deviceType, payload) {
 export const sendPushNotification = (message) => {
 	return new Promise(async (resolve, reject) => {
 		try {
-			fcm.send(message, function (error, response) {
-				console.log(error, response);
-				if (error) {
-					console.log(error);
-					// reject(error);
-				} else {
-					resolve(response);
-				}
-			});
+			admin.messaging().send(message).then((response) => {
+				resolve(response);
+				// Response is a message ID string.
+				console.log('Successfully sent message:', response);
+			  })
+			  .catch((error) => {
+				reject(error);
+				console.log('Error sending message:', error);
+			  });
 		} catch (error) {
 			reject(error);
 		}
@@ -75,11 +75,11 @@ export let sendRichPush = async function (deviceId, deviceType, payload, noticia
 	console.log("======================>", deviceId);
 	console.log("======================>", deviceType);
 	console.log("======================>", payload);
-	let message = {};
+	let message: any = {};
 	if (deviceType === config.CONSTANT.DEVICE_TYPE.ANDROID) {
 		payload.data.type = 2;
 		message = {
-			"to": deviceId,
+			"token": deviceId,
 			"data": payload.data,
 			"notification": payload.notification,
 			"aps": {
@@ -94,7 +94,7 @@ export let sendRichPush = async function (deviceId, deviceType, payload, noticia
 	}
 	if (deviceType === config.CONSTANT.DEVICE_TYPE.IOS) {
 		message = {
-			"to": deviceId,
+			"token": deviceId,
 			"data": { data: pushData, type: noticiationData.notificationType },
 			"notification": payload.notification,
 			"aps": {
@@ -111,7 +111,7 @@ export let sendRichPush = async function (deviceId, deviceType, payload, noticia
 	if (deviceType === config.CONSTANT.DEVICE_TYPE.WEB) {
 
 		message = {
-			"to": deviceId,
+			"token": deviceId,
 			"data": { data: payload.data.data, type: noticiationData.notificationType },
 			"notification": payload.notification,
 			"aps": {
@@ -126,15 +126,15 @@ export let sendRichPush = async function (deviceId, deviceType, payload, noticia
 	}
 	return new Promise(async (resolve, reject) => {
 		try {
-			fcm.send(message, function (error, response) {
-				console.log(error, response);
-				if (error) {
-					console.log(error);
-					// reject(error);
-				} else {
-					resolve(response);
-				}
-			});
+			admin.messaging().send(message).then((response) => {
+				resolve(response);
+				// Response is a message ID string.
+				console.log('Successfully sent message:', response);
+			  })
+			  .catch((error) => {
+				reject(error);
+				console.log('Error sending message:', error);
+			  });
 		} catch (error) {
 			reject(error);
 		}

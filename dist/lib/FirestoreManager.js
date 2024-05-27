@@ -12,6 +12,7 @@ class FirestoreDb {
                 admin.initializeApp({
                     credential: admin.credential.cert(serviceAccount)
                 });
+                this.connection = admin;
                 this.db = admin.firestore();
                 console.log("Firestore Connected");
                 return this.db;
@@ -20,6 +21,9 @@ class FirestoreDb {
                 console.log("Firestore Error", err);
                 return err;
             }
+        };
+        this.fcm = () => {
+            return this.connection;
         };
         this.listenObserver = async () => {
             try {

@@ -6,6 +6,7 @@ export declare interface Server {
     OTP_VERIFICATION: string;
     APP_URL: string | null;
     FCM_SERVER_KEY: string;
+    FCM_DATABASE_URL: string;
     APPLE_DATA: {
         APPLE_URL: string,
         KEY_FILE: string,
