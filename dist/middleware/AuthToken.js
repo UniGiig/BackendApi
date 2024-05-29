@@ -138,6 +138,7 @@ class AuthToken {
     }
     async BasicAuth(req, res, next) {
         try {
+            // console.log("calling basic auth")
             const rawToken = req.headers["authorization"] || req.headers["x-access-token"];
             if (!rawToken) {
                 return (0, response_1.sendResp)(res, message_constant_1.MESSAGES.ERROR.SESSION_TOKEN_NOT_PROVIDED);
@@ -150,6 +151,8 @@ class AuthToken {
                 return (0, response_1.sendResp)(res, message_constant_1.MESSAGES.ERROR.INVALID_SESSION_TOKEN);
             }
             const [username, password] = atob(accessToken).split(":");
+            console.log("username: ", username, "server.basic_auth.name: ", config_1.SERVER.BASIC_AUTH.NAME);
+            console.log("password: ", password, "server.basic_auth.PASS: ", config_1.SERVER.BASIC_AUTH.PASS);
             if (!username || !password || username !== config_1.SERVER.BASIC_AUTH.NAME || password !== config_1.SERVER.BASIC_AUTH.PASS) {
                 throw customException.invalidTokenException();
             }

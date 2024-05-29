@@ -1,5 +1,5 @@
 import { BaseRoute } from '../routes';
-import { handleError } from '../../utils/response';
+import { sendResp, handleError } from '../../utils/response';
 
 import { AdminUserRoute } from "../../modules/v1/adminUser/index.routes";
 import { UserRoute } from "../../modules/v1/user/index.routes";
@@ -10,6 +10,8 @@ import { CategoryRoute } from '../../modules/v1/category';
 import { NotificationRoute } from '../../modules/v1/notification';
 import { ContactRoute } from '../../modules/v1/contact';
 import { VersionRoute } from '../../modules/v1/version';
+import { RecommendationRoute } from '../../modules/v1/recommendation';
+
 
 export class ApiRoutes extends BaseRoute {
     public static path = '/api/v1';
@@ -30,6 +32,17 @@ export class ApiRoutes extends BaseRoute {
 
     private init() {
 
+        // testing.
+        // this.router.get("/",
+        // async (req, res) => {
+        //     try {
+        //         let result = {message: 'this works'};
+        //         return sendResp(res, result)
+        //     } catch (error) {
+        //         return handleError(res, error)
+        //     }
+        // })
+
         this.router.use(AdminUserRoute.path, AdminUserRoute.router);
         this.router.use(UserRoute.path, UserRoute.router);
         this.router.use(GigRoute.path, GigRoute.router)
@@ -39,6 +52,8 @@ export class ApiRoutes extends BaseRoute {
         this.router.use(NotificationRoute.path, NotificationRoute.router);
         this.router.use(ContactRoute.path, ContactRoute.router);
         this.router.use(VersionRoute.path, VersionRoute.router);
+        this.router.use(RecommendationRoute.path, RecommendationRoute.router);
+
 
         this.router.use(function (err: any, req: any, res: any, next: any) {
             try {

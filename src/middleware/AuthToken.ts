@@ -148,6 +148,7 @@ export class AuthToken {
     
     async BasicAuth(req: Request, res: Response, next: NextFunction) {
         try {
+            // console.log("calling basic auth")
             const rawToken = req.headers["authorization"] || req.headers["x-access-token"];
      
             if (!rawToken) {
@@ -164,6 +165,8 @@ export class AuthToken {
             }
 
             const [ username, password ] = atob(accessToken).split(":");
+            console.log("username: ", username, "server.basic_auth.name: ", SERVER.BASIC_AUTH.NAME); 
+            console.log("password: ", password, "server.basic_auth.PASS: ", SERVER.BASIC_AUTH.PASS); 
             if (!username || !password || username !== SERVER.BASIC_AUTH.NAME || password !== SERVER.BASIC_AUTH.PASS) {
                 throw customException.invalidTokenException();
             } 

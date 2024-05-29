@@ -12,6 +12,7 @@ const category_1 = require("../../modules/v1/category");
 const notification_1 = require("../../modules/v1/notification");
 const contact_1 = require("../../modules/v1/contact");
 const version_1 = require("../../modules/v1/version");
+const recommendation_1 = require("../../modules/v1/recommendation");
 class ApiRoutes extends routes_1.BaseRoute {
     constructor() {
         super();
@@ -25,6 +26,16 @@ class ApiRoutes extends routes_1.BaseRoute {
         return ApiRoutes.instance.router;
     }
     init() {
+        // testing.
+        // this.router.get("/",
+        // async (req, res) => {
+        //     try {
+        //         let result = {message: 'this works'};
+        //         return sendResp(res, result)
+        //     } catch (error) {
+        //         return handleError(res, error)
+        //     }
+        // })
         this.router.use(index_routes_1.AdminUserRoute.path, index_routes_1.AdminUserRoute.router);
         this.router.use(index_routes_2.UserRoute.path, index_routes_2.UserRoute.router);
         this.router.use(index_routes_3.GigRoute.path, index_routes_3.GigRoute.router);
@@ -34,6 +45,7 @@ class ApiRoutes extends routes_1.BaseRoute {
         this.router.use(notification_1.NotificationRoute.path, notification_1.NotificationRoute.router);
         this.router.use(contact_1.ContactRoute.path, contact_1.ContactRoute.router);
         this.router.use(version_1.VersionRoute.path, version_1.VersionRoute.router);
+        this.router.use(recommendation_1.RecommendationRoute.path, recommendation_1.RecommendationRoute.router);
         this.router.use(function (err, req, res, next) {
             try {
                 return (0, response_1.handleError)(res, err);
