@@ -1,4 +1,5 @@
 import { Joi, celebrate } from "celebrate";
+import { CONSTANT } from "../../../config"
 
 export const validateGetApplicants = celebrate({
     query: {
@@ -28,5 +29,20 @@ export const validateGet = celebrate({
         search: Joi.string(),
         pageNo: Joi.number().min(1),
         limit: Joi.number().min(1)
+    }
+})
+
+// update chat status validator
+// NOTE: Find better way to validate a list of values
+export const validateUpdateChatStatus = celebrate({
+    body: {
+        gigId: Joi.string().required(),
+        userId: Joi.string().required(),
+        chatStatus: Joi.string().valid(
+            CONSTANT.GIG_CHAT_STATUS.NO_COMMUNICATION,
+            CONSTANT.GIG_CHAT_STATUS.CLIENT_MESSAGED,
+            CONSTANT.GIG_CHAT_STATUS.STUDENT_MESSAGED,
+            CONSTANT.GIG_CHAT_STATUS.ONGOING_COMMUNICATION
+        ).required()
     }
 })

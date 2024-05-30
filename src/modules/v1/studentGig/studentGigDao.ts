@@ -3,6 +3,7 @@ import { AuthParams, UserData } from "../../../interface";
 import { StudentGigRequest } from "../../../interface/StudentGigRequest";
 import { BaseDao } from "../base";
 import { MESSAGES } from "./studentGigConstant";
+import { IStudentGig } from "./studentGigModel";
 import * as config from "../../../config";
 
 export class StudentGigDao extends BaseDao {
@@ -154,6 +155,11 @@ export class StudentGigDao extends BaseDao {
             }
         })
         return gigs
+    }
+
+    async updateMyStudentGigs(params, update: Partial<IStudentGig>){
+        const { userId, gigId } = params
+        return await this.findOneAndUpdate('studentGigs', { userId: userId, gigId: gigId }, update, {})
     }
 }
 

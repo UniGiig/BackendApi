@@ -57,6 +57,13 @@ export const CONSTANT = {
         COMPLETED: "completed",
         EXPIRED: "expired"
     },
+    // Chat Status Valid Values
+    GIG_CHAT_STATUS: {
+        NO_COMMUNICATION:"noCommunication",
+        CLIENT_MESSAGED:"clientMessagedStudentDidNotReply",
+        STUDENT_MESSAGED:"studentMessagedClientDidNotReply",
+        ONGOING_COMMUNICATION:"ongoingCommunication"
+    },
     RECURRING_TYPE: {
         ONETIME: 'onetime',
         DAILY: 'daily',

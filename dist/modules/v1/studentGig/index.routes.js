@@ -72,6 +72,19 @@ class StudentGigRoute extends routes_1.BaseRoute {
                 (0, response_1.handleError)(res, error);
             }
         });
+        // route to update chat status of a student applied gig
+        // TODO: Verify its possible to update chat status from client login as well
+        this.router.put('/chat-status', studentGigValidator.validateUpdateChatStatus, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.activeUserType(models_1.UserType.student), async (req, res) => {
+            try {
+                const { gigId, userId, chatStatus } = req.body;
+                const result = await studentGigController_1.studentGigController.updateChatStatus({ gigId, userId, chatStatus });
+                // console.log("Result:",result)
+                return (0, response_1.sendResp)(res, result);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
     }
 }
 exports.StudentGigRoute = StudentGigRoute;

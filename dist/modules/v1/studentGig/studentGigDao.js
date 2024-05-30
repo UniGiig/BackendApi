@@ -138,6 +138,10 @@ class StudentGigDao extends base_1.BaseDao {
         });
         return gigs;
     }
+    async updateMyStudentGigs(params, update) {
+        const { userId, gigId } = params;
+        return await this.findOneAndUpdate('studentGigs', { userId: userId, gigId: gigId }, update, {});
+    }
 }
 exports.StudentGigDao = StudentGigDao;
 exports.studentGigDao = new StudentGigDao();

@@ -117,6 +117,16 @@ class SavedGigController {
             return Promise.reject(error);
         }
     }
+    // Update chat status of a student applied gig; uses studentId and gigId to retrieve and update
+    async updateChatStatus(params) {
+        const { gigId, userId, chatStatus } = params;
+        try {
+            return await studentGigDao_1.studentGigDao.updateMyStudentGigs({ userId: userId, gigId: gigId }, { chatStatus: chatStatus });
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
 }
 exports.SavedGigController = SavedGigController;
 exports.studentGigController = new SavedGigController();

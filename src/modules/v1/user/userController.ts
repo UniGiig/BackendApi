@@ -34,12 +34,12 @@ export class UserController {
                 params.userId = user._id;
             }
 
-            //if (config.SERVER.ENVIRONMENT !== "development") {
+            if (config.SERVER.ENVIRONMENT !== "development") {
                 mailManager.sendStudentSignup({
                     email: params.email,
                     otp
                 });
-            //}
+            }
 
             const jwt = tokenManger.generateUserToken({
                 type: config.CONSTANT.TOKEN_TYPE.USER_SIGNUP,
