@@ -48,7 +48,7 @@ let sendPush = async function (deviceId, deviceType, payload) {
             message.data = Object.assign(Object.assign(Object.assign({}, message.data), message.data.otherData), { receiverId: message.data.body.receiverId[0].toString(), gigId: message.data.body.gigId.toString(), userId: message.data.otherData.userId.toString() });
             // message.data.body = message.data.body;
             delete message.data.otherData;
-            //delete message.data.body;
+            delete message.data.body;
             delete message.notification.sound;
             delete message.notification.priority;
             message.android = {
