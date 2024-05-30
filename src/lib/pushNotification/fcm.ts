@@ -4,14 +4,18 @@
 import * as config from "../../config";
 // const fcmServerKey = config.SERVER.FCM_SERVER_KEY; // put your server key here
 // const fcm = new FCM(fcmServerKey);
-import { firestoreDb } from "../FirestoreManager"; 
+const admin = require('firebase-admin');
+const serviceAccount = require('../../../unigiig-firestore-config.json');
 
-const admin = firestoreDb.fcm();
+admin.initializeApp({
+	credential: admin.credential.cert(serviceAccount),
+	databaseURL: 'https://unigiig-39d93.firebaseio.com'
+});
 
 export let sendPush = async function (deviceId, deviceType, payload) {
-	console.log("======================>", deviceId);
-	console.log("======================>", deviceType);
-	console.log("========== Getting Push Payload ============>", payload );
+	//console.log("======================>", deviceId);
+	//console.log("======================>", deviceType);
+	//console.log("========== Getting Push Payload ============>", payload );
 	let message: any = {};
 	if (deviceType === config.CONSTANT.DEVICE_TYPE.ANDROID) {
 		message = {
@@ -21,7 +25,7 @@ export let sendPush = async function (deviceId, deviceType, payload) {
 		};
 	}
 	if (deviceType === config.CONSTANT.DEVICE_TYPE.IOS) {
-		console.log("IOS Push Notification", payload.data, payload.notification);
+		//console.log("IOS Push Notification", payload.data, payload.notification);
 		message = {
 			"token": deviceId,
 			"data": payload.data,
@@ -37,15 +41,69 @@ export let sendPush = async function (deviceId, deviceType, payload) {
 	}
 	return new Promise(async (resolve, reject) => {
 		try {
+			message.data = message.data.data;
+
+			delete message.data.otherData.created;
+			delete message.data.otherData.body;
+
+			// message.data.otherData.userId = message.data.otherData.userId.toString();
+			// message.data.otherData.receiverId = message.data.otherData.receiverId.toString();
+
+			// message.data.body.gigId = message.data.body.gigId.toString();
+			// message.data.body.receiverId = message.data.body.receiverId[0].toString();
+
+			message.data = { ...message.data, 
+				...message.data.otherData,
+				receiverId : message.data.body.receiverId[0].toString(),
+				gigId: message.data.body.gigId.toString(),
+				userId: message.data.otherData.userId.toString()
+			};
+			// message.data.body = message.data.body;
+
+			delete message.data.otherData;
+			delete message.data.body;
+
+			delete message.notification.sound;
+			delete message.notification.priority;
+
+			message.android = {
+				ttl: 7200 * 1000,  // Time to live in milliseconds
+				priority: 'high',
+				notification: {
+					icon: 'stock_ticker_update',
+					color: '#f45342'
+				}
+			};
+
+			message.apns = {
+				headers: {
+					'apns-priority': '10'
+				},
+				payload: {
+					aps: {
+						alert: {
+							title: 'Notification Title',
+							body: 'Notification Body'
+						},
+						badge: 1,
+						sound: 'default'
+					}
+				}
+			};
+
+			console.log("Messaging", message);
+
 			admin.messaging().send(message).then((response) => {
-				resolve(response);
 				// Response is a message ID string.
 				console.log('Successfully sent message:', response);
-			  })
-			  .catch((error) => {
-				reject(error);
-				console.log('Error sending message:', error);
-			  });
+
+				resolve(response);
+			})
+				.catch((error) => {
+					console.log('Error sending message:', error);
+
+					//reject(error);
+				});
 		} catch (error) {
 			console.log("fcm =>", error);
 			reject(error);
@@ -57,14 +115,16 @@ export const sendPushNotification = (message) => {
 	return new Promise(async (resolve, reject) => {
 		try {
 			admin.messaging().send(message).then((response) => {
-				resolve(response);
 				// Response is a message ID string.
 				console.log('Successfully sent message:', response);
-			  })
-			  .catch((error) => {
-				reject(error);
-				console.log('Error sending message:', error);
-			  });
+
+				resolve(response);
+			})
+				.catch((error) => {
+					console.log('Error sending message:', error);
+
+					//reject(error);
+				});
 		} catch (error) {
 			reject(error);
 		}
@@ -88,7 +148,7 @@ export let sendRichPush = async function (deviceId, deviceType, payload, noticia
 					"title": noticiationData.title,
 					"body": noticiationData.message
 				},
-				"mutable-content": 1
+				"mutable-content": "1"
 			}
 		};
 	}
@@ -103,7 +163,7 @@ export let sendRichPush = async function (deviceId, deviceType, payload, noticia
 					"title": noticiationData.title,
 					"body": noticiationData.message
 				},
-				"mutable-content": 1
+				"mutable-content": "1"
 			}
 		};
 	}
@@ -120,21 +180,23 @@ export let sendRichPush = async function (deviceId, deviceType, payload, noticia
 					"title": noticiationData.title,
 					"body": noticiationData.message
 				},
-				"mutable-content": 1
+				"mutable-content": "1"
 			}
 		};
 	}
 	return new Promise(async (resolve, reject) => {
 		try {
 			admin.messaging().send(message).then((response) => {
-				resolve(response);
 				// Response is a message ID string.
 				console.log('Successfully sent message:', response);
-			  })
-			  .catch((error) => {
-				reject(error);
-				console.log('Error sending message:', error);
-			  });
+
+				resolve(response);
+			})
+				.catch((error) => {
+					console.log('Error sending message:', error);
+
+					//reject(error);
+				});
 		} catch (error) {
 			reject(error);
 		}

@@ -518,7 +518,7 @@ const createIOSPushPayload = function (data) {
     // data.image = data.image ? data.image : "https://s3.amazonaws.com/appinventiv-development/ustandby/15644684745409Ri3K.png";
     data.contentType = data.image ? "image" : "text"; // video, audio, gif, text
     data.category = "action"; // to show buttons
-    data.mutableContent = 1;
+    data.mutableContent = "1";
     data.threadId = "RichPush";
     set = this.setInsertObject(data, set, fieldsToFill);
     if (set.otherData.otherData) {

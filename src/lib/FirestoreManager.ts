@@ -7,7 +7,7 @@ import * as config from "../config";
 export class FirestoreDb {
 
 	db: any;
-	connection: any;
+	public connection: any;
 	constructor() { }
 
 	connectDb = () => {

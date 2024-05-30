@@ -30,8 +30,8 @@ class App {
     this.initConfig();
     
     // new Elasticsearch().createConnection();
-    firestoreDb.connectDb();
-    firestoreDb.listenObserver();
+    // firestoreDb.connectDb();
+    // firestoreDb.listenObserver();
   }
 
   public app: express.Application;

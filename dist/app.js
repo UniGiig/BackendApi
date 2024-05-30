@@ -10,7 +10,6 @@ const cookieParser = require("cookie-parser");
 const expressSession = require("express-session");
 const config_1 = require("./config");
 const index_route_1 = require("./routes/v1/index.route");
-const FirestoreManager_1 = require("./lib/FirestoreManager");
 //import { SocketMain } from "./socket/main";
 const path = require("path");
 //var docs = require("express-mongoose-docs");
@@ -30,8 +29,8 @@ class App {
         //initGlobals({ io: socketMain.io });
         this.initConfig();
         // new Elasticsearch().createConnection();
-        FirestoreManager_1.firestoreDb.connectDb();
-        FirestoreManager_1.firestoreDb.listenObserver();
+        // firestoreDb.connectDb();
+        // firestoreDb.listenObserver();
     }
     initDependency() {
         i18n.configure({

@@ -4,12 +4,16 @@ exports.sendRichPush = exports.sendPushNotification = exports.sendPush = void 0;
 const config = require("../../config");
 // const fcmServerKey = config.SERVER.FCM_SERVER_KEY; // put your server key here
 // const fcm = new FCM(fcmServerKey);
-const FirestoreManager_1 = require("../FirestoreManager");
-const admin = FirestoreManager_1.firestoreDb.fcm();
+const admin = require('firebase-admin');
+const serviceAccount = require('../../../unigiig-firestore-config.json');
+admin.initializeApp({
+    credential: admin.credential.cert(serviceAccount),
+    databaseURL: 'https://unigiig-39d93.firebaseio.com'
+});
 let sendPush = async function (deviceId, deviceType, payload) {
-    console.log("======================>", deviceId);
-    console.log("======================>", deviceType);
-    console.log("========== Getting Push Payload ============>", payload);
+    //console.log("======================>", deviceId);
+    //console.log("======================>", deviceType);
+    //console.log("========== Getting Push Payload ============>", payload );
     let message = {};
     if (deviceType === config.CONSTANT.DEVICE_TYPE.ANDROID) {
         message = {
@@ -19,7 +23,7 @@ let sendPush = async function (deviceId, deviceType, payload) {
         };
     }
     if (deviceType === config.CONSTANT.DEVICE_TYPE.IOS) {
-        console.log("IOS Push Notification", payload.data, payload.notification);
+        //console.log("IOS Push Notification", payload.data, payload.notification);
         message = {
             "token": deviceId,
             "data": payload.data,
@@ -34,14 +38,51 @@ let sendPush = async function (deviceId, deviceType, payload) {
     }
     return new Promise(async (resolve, reject) => {
         try {
+            message.data = message.data.data;
+            delete message.data.otherData.created;
+            delete message.data.otherData.body;
+            // message.data.otherData.userId = message.data.otherData.userId.toString();
+            // message.data.otherData.receiverId = message.data.otherData.receiverId.toString();
+            // message.data.body.gigId = message.data.body.gigId.toString();
+            // message.data.body.receiverId = message.data.body.receiverId[0].toString();
+            message.data = Object.assign(Object.assign(Object.assign({}, message.data), message.data.otherData), { receiverId: message.data.body.receiverId[0].toString(), gigId: message.data.body.gigId.toString(), userId: message.data.otherData.userId.toString() });
+            // message.data.body = message.data.body;
+            delete message.data.otherData;
+            //delete message.data.body;
+            delete message.notification.sound;
+            delete message.notification.priority;
+            message.android = {
+                ttl: 7200 * 1000,
+                priority: 'high',
+                notification: {
+                    icon: 'stock_ticker_update',
+                    color: '#f45342'
+                }
+            };
+            message.apns = {
+                headers: {
+                    'apns-priority': '10'
+                },
+                payload: {
+                    aps: {
+                        alert: {
+                            title: 'Notification Title',
+                            body: 'Notification Body'
+                        },
+                        badge: 1,
+                        sound: 'default'
+                    }
+                }
+            };
+            console.log("Messaging", message);
             admin.messaging().send(message).then((response) => {
-                resolve(response);
                 // Response is a message ID string.
                 console.log('Successfully sent message:', response);
+                resolve(response);
             })
                 .catch((error) => {
-                reject(error);
                 console.log('Error sending message:', error);
+                //reject(error);
             });
         }
         catch (error) {
@@ -55,13 +96,13 @@ const sendPushNotification = (message) => {
     return new Promise(async (resolve, reject) => {
         try {
             admin.messaging().send(message).then((response) => {
-                resolve(response);
                 // Response is a message ID string.
                 console.log('Successfully sent message:', response);
+                resolve(response);
             })
                 .catch((error) => {
-                reject(error);
                 console.log('Error sending message:', error);
+                //reject(error);
             });
         }
         catch (error) {
@@ -87,7 +128,7 @@ let sendRichPush = async function (deviceId, deviceType, payload, noticiationDat
                     "title": noticiationData.title,
                     "body": noticiationData.message
                 },
-                "mutable-content": 1
+                "mutable-content": "1"
             }
         };
     }
@@ -102,7 +143,7 @@ let sendRichPush = async function (deviceId, deviceType, payload, noticiationDat
                     "title": noticiationData.title,
                     "body": noticiationData.message
                 },
-                "mutable-content": 1
+                "mutable-content": "1"
             }
         };
     }
@@ -117,20 +158,20 @@ let sendRichPush = async function (deviceId, deviceType, payload, noticiationDat
                     "title": noticiationData.title,
                     "body": noticiationData.message
                 },
-                "mutable-content": 1
+                "mutable-content": "1"
             }
         };
     }
     return new Promise(async (resolve, reject) => {
         try {
             admin.messaging().send(message).then((response) => {
-                resolve(response);
                 // Response is a message ID string.
                 console.log('Successfully sent message:', response);
+                resolve(response);
             })
                 .catch((error) => {
-                reject(error);
                 console.log('Error sending message:', error);
+                //reject(error);
             });
         }
         catch (error) {
