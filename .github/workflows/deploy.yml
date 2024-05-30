@@ -32,4 +32,4 @@ jobs:
           git pull https://${{ secrets.GIT_USER }}:${{ secrets.GIT_PASS }}@github.com/UniGiig/BackendApi.git
     - name: Install pm2
       run: |
-        sudo su && npm install -g pm2 && pm2 reload Unigiig
+        npm install -g pm2 && pm2 reload Unigiig
