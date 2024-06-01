@@ -1114,7 +1114,7 @@ export class GigDao extends BaseDao {
                             $addFields: { applicationId: "$_id", hiringStatus: "$status" }
                         },
                         { $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$user"] } } },
-                        { $project: { applicationId: 1, ...this.projectUser }}
+                        { $project: { applicationId: 1, hiringStatus: 1, ...this.projectUser }}
                     ],
                     as: "hiredStudent"
                 }

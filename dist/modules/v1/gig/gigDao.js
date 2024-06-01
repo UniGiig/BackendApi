@@ -1004,7 +1004,7 @@ class GigDao extends base_1.BaseDao {
                             $addFields: { applicationId: "$_id", hiringStatus: "$status" }
                         },
                         { $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$user"] } } },
-                        { $project: Object.assign({ applicationId: 1 }, this.projectUser) }
+                        { $project: Object.assign({ applicationId: 1, hiringStatus: 1 }, this.projectUser) }
                     ],
                     as: "hiredStudent"
                 }
