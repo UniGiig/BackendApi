@@ -19,7 +19,7 @@ jobs:
           node-version: '18'
     
       - name: Install dependencies
-        run: npm install
+        run: npm -g install
     
       - name: Deploy to AWS EC2
         uses: appleboy/ssh-action@master
