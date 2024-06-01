@@ -905,6 +905,7 @@ class GigDao extends base_1.BaseDao {
                     $in: [config.CONSTANT.GIG_STATUS.UNLIST,
                         config.CONSTANT.GIG_STATUS.PAST,
                         config.CONSTANT.GIG_STATUS.COMPLETED,
+                        config.CONSTANT.GIG_STATUS.ACTIVE,
                         config.CONSTANT.GIG_STATUS.EXPIRED
                     ]
                 }
@@ -970,7 +971,7 @@ class GigDao extends base_1.BaseDao {
                                 "$expr": {
                                     "$and": [
                                         { "$eq": ["$gigId", "$$gigId"] },
-                                        { "$in": ["$status", [config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.SCHEDULED]] }
+                                        { "$in": ["$status", [config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.CANCELLED, config.CONSTANT.GIG_STATUS.SCHEDULED]] }
                                     ]
                                 }
                             }
@@ -1000,7 +1001,7 @@ class GigDao extends base_1.BaseDao {
                             }
                         },
                         {
-                            $addFields: { applicationId: "$_id" }
+                            $addFields: { applicationId: "$_id", hiringStatus: "$status" }
                         },
                         { $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$user"] } } },
                         { $project: Object.assign({ applicationId: 1 }, this.projectUser) }
@@ -1011,7 +1012,7 @@ class GigDao extends base_1.BaseDao {
             aggPipe.push({
                 $unwind: {
                     path: "$hiredStudent",
-                    preserveNullAndEmptyArrays: true
+                    preserveNullAndEmptyArrays: false
                 }
             });
             aggPipe.push({
