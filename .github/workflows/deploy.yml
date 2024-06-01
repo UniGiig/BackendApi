@@ -10,36 +10,27 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v2
+    - name: Checkout code
+      uses: actions/checkout@v2
       
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '18'
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+    - name: Install pm2
+      run: npm install -g pm2
+      
+    - name: Install dependencies
+      run: npm install
     
-      - name: Install dependencies
-        run: npm -g install
-    
-      - name: Deploy to AWS EC2
-        uses: appleboy/ssh-action@master
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ubuntu  # Change this if you're using a different OS
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script: |
-            # Install Node.js if not installed
-            if ! command -v node &> /dev/null; then
-              curl -sL https://deb.nodesource.com/setup_18.x | sudo -E bash -
-              sudo apt-get install -y nodejs
-              export PATH=$PATH:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
-            fi
-            # Ensure Node.js and npm are available
-            echo "Node.js version: $(node -v)"
-            echo "npm version: $(npm -v)"
-            
-            cd /var/www/html/backend
-            git pull https://${{ secrets.GIT_USER }}:${{ secrets.GIT_PASS }}@github.com/UniGiig/BackendApi.git
-            npm install
-            npm install -g pm2
-            pm2 reload Unigiig
+    - name: Deploy to AWS EC2
+      uses: appleboy/ssh-action@master
+      with:
+        host: ${{ secrets.EC2_HOST }}
+        username: ${{ secrets.EC2_USERNAME }}
+        key: ${{ secrets.SSH_PRIVATE_KEY }}
+        script: |
+          cd ../../var/www/html/backend
+          git pull https://${{ secrets.GIT_USER }}:${{ secrets.GIT_PASS }}@github.com/UniGiig/BackendApi.git
+          npm install
+          pm2 restart Unigiig
