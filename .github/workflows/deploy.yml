@@ -41,5 +41,5 @@ jobs:
           git pull https://${{ secrets.GIT_USER }}:${{ secrets.GIT_PASS }}@github.com/UniGiig/BackendApi.git
           npm install
 
-          npm i -g pm2
+          sudo npm i -g pm2
           pm2 restart Unigiig
