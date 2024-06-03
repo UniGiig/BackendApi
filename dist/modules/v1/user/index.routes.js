@@ -22,8 +22,19 @@ class UserRoute extends routes_1.BaseRoute {
         return UserRoute.instance.router;
     }
     init() {
+        // sample get request I will eventualy remove; for testing...
+        // this.router.get("/",
+        // async (req, res) => {
+        //     try {
+        //         let result = {message: "get for /user works path"}
+        //         return sendResp(res, result)
+        //     } catch (error) {
+        //         return handleError(res, error)
+        //     }
+        // })
         this.router.post("/student/signup", userValidator.studentSignup, AuthToken_1.auth.BasicAuth, async (req, res) => {
             try {
+                console.log('at note for this running... ');
                 let result = await userController_1.userController.studentSignup(req.body);
                 return (0, response_1.sendResp)(res, result);
             }
@@ -78,6 +89,7 @@ class UserRoute extends routes_1.BaseRoute {
         });
         this.router.post("/student/login", userValidator.studentSignup, AuthToken_1.auth.BasicAuth, async (req, res) => {
             try {
+                console.log("trying student login: ");
                 let result = await userController_1.userController.studentLogin(req.body);
                 return (0, response_1.sendResp)(res, result);
             }
