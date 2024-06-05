@@ -259,14 +259,14 @@ export class GigDao extends BaseDao {
                 $match: match
             });
 
-            aggPipe.push({
-                $addFields: {
-                    endTime:
-                    {
-                        $cond: { if: { $eq: ["$isEndDate", true] }, then: "$endDateTime", else: new Date(nextDay) }
-                    }
-                }
-            });
+            // aggPipe.push({
+            //     $addFields: {
+            //         endTime:
+            //         {
+            //             $cond: { if: { $eq: ["$isEndDate", true] }, then: "$endDateTime", else: new Date(nextDay) }
+            //         }
+            //     }
+            // });
 
             // if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
             //     matchTwo.status = { $eq: config.CONSTANT.GIG_STATUS.SCHEDULED };
@@ -282,9 +282,9 @@ export class GigDao extends BaseDao {
             //     matchTwo.endTime = { $gte: new Date(todaysDate) };
             // }
 
-            aggPipe.push({
-                $match: matchTwo
-            });
+            // aggPipe.push({
+            //     $match: matchTwo
+            // });
 
             aggPipe.push({
                 $lookup: {

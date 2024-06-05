@@ -66,15 +66,15 @@ let sendPush = async function (deviceId, deviceType, payload) {
                 payload: {
                     aps: {
                         alert: {
-                            title: 'Notification Title',
-                            body: 'Notification Body'
+                            title: message.notification.title,
+                            body: message.notification.body
                         },
                         badge: 1,
                         sound: 'default'
                     }
                 }
             };
-            console.log("Messaging", message);
+            console.log("Messaging", message, message.apns.payload.aps);
             admin.messaging().send(message).then((response) => {
                 // Response is a message ID string.
                 console.log('Successfully sent message:', response);

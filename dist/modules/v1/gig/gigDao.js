@@ -230,13 +230,14 @@ class GigDao extends base_1.BaseDao {
             aggPipe.push({
                 $match: match
             });
-            aggPipe.push({
-                $addFields: {
-                    endTime: {
-                        $cond: { if: { $eq: ["$isEndDate", true] }, then: "$endDateTime", else: new Date(nextDay) }
-                    }
-                }
-            });
+            // aggPipe.push({
+            //     $addFields: {
+            //         endTime:
+            //         {
+            //             $cond: { if: { $eq: ["$isEndDate", true] }, then: "$endDateTime", else: new Date(nextDay) }
+            //         }
+            //     }
+            // });
             // if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
             //     matchTwo.status = { $eq: config.CONSTANT.GIG_STATUS.SCHEDULED };
             //     matchTwo.endDateTime = { $lt: new Date(todaysDate) };
@@ -250,9 +251,9 @@ class GigDao extends base_1.BaseDao {
             // } else if (!params.gigType && params.userData.userType === config.CONSTANT.USER_TYPES.student) {
             //     matchTwo.endTime = { $gte: new Date(todaysDate) };
             // }
-            aggPipe.push({
-                $match: matchTwo
-            });
+            // aggPipe.push({
+            //     $match: matchTwo
+            // });
             aggPipe.push({
                 $lookup: {
                     from: "users",
