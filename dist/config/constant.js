@@ -53,6 +53,7 @@ exports.CONSTANT = {
         INACTIVE: "inactive",
         DELETED: "deleted",
         APPLIED: "applied",
+        INTERESTED: "interested",
         HIRED: "hired",
         UNLIST: "unlist",
         CLOSED: "closed",

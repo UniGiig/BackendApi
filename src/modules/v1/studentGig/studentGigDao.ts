@@ -5,6 +5,7 @@ import { BaseDao } from "../base";
 import { MESSAGES } from "./studentGigConstant";
 import { IStudentGig } from "./studentGigModel";
 import * as config from "../../../config";
+import { ModuleResolutionKind } from "typescript";
 
 export class StudentGigDao extends BaseDao {
     async getApplicants(params, userData: AuthParams) {
@@ -51,15 +52,56 @@ export class StudentGigDao extends BaseDao {
             throw err;
         }
     }
-    async applyToGig(params: StudentGigRequest.ApplyGig) {
+
+    async showInterestInGig(params: StudentGigRequest.showInterestInGig ) {
         try {
             const data = {
                 gigId: params.gigId,
-                userId: params.userData,
-                whyHireMe: params?.whyHireMe
+                userId: params.userData._id,
             }
-            console.log("gig save data =>", data);
-            await this.save('studentGigs', data)
+
+            const result = await this.findOneLean('studentGigs', data, {}, {}, )
+
+            if(!result){
+                console.log("gig save data =>", data);
+                return await this.save('studentGigs', data)
+            }
+            else return MESSAGES.ERROR.STUDENT_ALREADY_INTERESTED
+            
+        } catch (error) {
+            return Promise.reject(error)
+        }
+    }
+
+    async applyToGig(params: StudentGigRequest.ApplyGig) {
+        try {
+
+            let updates = {
+                whyHireMe: params?.whyHireMe,
+                status: config.CONSTANT.GIG_STATUS.APPLIED
+            }
+
+            const result = await this.findOneAndUpdate(
+                'studentGigs',
+                { gigId: params.gigId, userData:{ _id: params.userId }},
+                updates,
+                {}
+            )
+
+            // If StudentGig doesn't exist, then create new entry
+            if(!result){
+
+                let data = {
+                    gigId: params.gigId,
+                    userId: params.userData,
+                    whyHireMe: params?.whyHireMe,
+                    status: config.CONSTANT.GIG_STATUS.APPLIED
+                }
+                
+                console.log("gig save data =>", data);
+                await this.save('studentGigs', data)
+            }
+            
             await this.findOneAndUpdate('users', { _id: params.userData._id }, {$inc: {'jobsApplied': 1}}, {})
             await this.findOneAndUpdate('gigs', { _id: params.gigId }, {$inc : {'appliedUsers' : 1}}, {})
         } catch (error) {

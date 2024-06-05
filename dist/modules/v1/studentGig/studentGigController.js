@@ -53,6 +53,18 @@ class SavedGigController {
             return Promise.reject(error);
         }
     }
+    async showInterestInGig(params) {
+        try {
+            const gigDetails = await gig_1.gigDao.getGigById({ Id: params.gigId });
+            if (!gigDetails) {
+                return Promise.reject(studentGigConstant_1.MESSAGES.ERROR.GIG_IS_NOT_EXIST);
+            }
+            return await studentGigDao_1.studentGigDao.showInterestInGig(params);
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
     async applyToGig(params) {
         try {
             const gigDetails = await gig_1.gigDao.getGigById({ Id: params.gigId });
@@ -60,7 +72,7 @@ class SavedGigController {
                 return Promise.reject(studentGigConstant_1.MESSAGES.ERROR.GIG_IS_NOT_EXIST);
             }
             const applicationDetails = await studentGigDao_1.studentGigDao.findStudentGig(params);
-            if (applicationDetails) {
+            if (applicationDetails.status === config.CONSTANT.GIG_STATUS.APPLIED) {
                 return Promise.reject(studentGigConstant_1.MESSAGES.ERROR.STUDENT_ALREADY_APPLIED);
             }
             params.userId = params.userData._id;

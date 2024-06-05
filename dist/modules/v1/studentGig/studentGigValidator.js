@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.validateUpdateChatStatus = exports.validateGet = exports.validateApply = exports.validateGetApplicant = exports.validateGetApplicants = void 0;
+exports.validateUpdateChatStatus = exports.validateGet = exports.validateShowInterest = exports.validateApply = exports.validateGetApplicant = exports.validateGetApplicants = void 0;
 const celebrate_1 = require("celebrate");
 const config_1 = require("../../../config");
 exports.validateGetApplicants = (0, celebrate_1.celebrate)({
@@ -20,7 +20,13 @@ exports.validateGetApplicant = (0, celebrate_1.celebrate)({
 exports.validateApply = (0, celebrate_1.celebrate)({
     body: {
         gigId: celebrate_1.Joi.string().required(),
-        whyHireMe: celebrate_1.Joi.string().required()
+        whyHireMe: celebrate_1.Joi.string().required(),
+        chatStatus: celebrate_1.Joi.string().valid(config_1.CONSTANT.GIG_CHAT_STATUS.NO_COMMUNICATION, config_1.CONSTANT.GIG_CHAT_STATUS.CLIENT_MESSAGED, config_1.CONSTANT.GIG_CHAT_STATUS.STUDENT_MESSAGED, config_1.CONSTANT.GIG_CHAT_STATUS.ONGOING_COMMUNICATION).optional()
+    }
+});
+exports.validateShowInterest = (0, celebrate_1.celebrate)({
+    body: {
+        gigId: celebrate_1.Joi.string().required(),
     }
 });
 exports.validateGet = (0, celebrate_1.celebrate)({
