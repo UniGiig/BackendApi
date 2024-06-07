@@ -152,7 +152,9 @@ class GigController {
     }
     async cancelGigs(params) {
         try {
+            console.log("Params", params);
             const gigDetails = await gigDao_1.gigDao.getStudentGigById(params);
+            console.log("gigDetails", gigDetails);
             if (!gigDetails) {
                 return gigConstant_1.MESSAGES.ERROR.INVAILID_GIG_ID;
             }
@@ -165,8 +167,9 @@ class GigController {
             const gitDetails = await gigDao_1.gigDao.getGigDetailsById({ Id: gigs.gigId });
             if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
                 userNotification = {
-                    senderId: params.userData.userId,
-                    receiverId: gigs.userId,
+                    userId: gigs.userId.toString(),
+                    senderId: params.userData._id.toString(),
+                    receiverId: gigs.userId.toString(),
                     title: "Gig Cancelled",
                     message: `Unfortunately,${params.userData.firstName} has canceled your scheduled ‘${gitDetails.title}' gig.`,
                     type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
@@ -177,8 +180,9 @@ class GigController {
             }
             else {
                 userNotification = {
-                    senderId: params.userData.userId,
-                    receiverId: gitDetails.userId,
+                    userId: gitDetails.userId.toString(),
+                    senderId: params.userData._id.toString(),
+                    receiverId: gitDetails.userId.toString(),
                     title: "Gig Cancelled",
                     message: `Unfortunately,${params.userData.firstName} has canceled your scheduled ‘${gitDetails.title}' gig.`,
                     type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
