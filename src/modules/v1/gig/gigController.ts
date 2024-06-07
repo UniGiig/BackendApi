@@ -95,8 +95,9 @@ export class GigController {
 
             if (studentGigDetails?.status === config.CONSTANT.GIG_STATUS.SCHEDULED) {
                 const userNotification = {
-                    senderId: params.userData.userId,
-                    receiverId: studentGigDetails.userId,
+                    userId: studentGigDetails.userId.toString(),
+                    senderId: params.userData._id.toString(),
+                    receiverId: studentGigDetails.userId.toString(),
                     title: "Gig Rescheduled",
                     message: `Your '${gigDetail.title}' gig is rescheduled to a different time.`,
                     type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
