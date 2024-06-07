@@ -40,8 +40,9 @@ class ReviewController {
             }
             else {
                 const userNotification = {
-                    senderId: gigDetails.userId,
-                    receiverId: params.studentId,
+                    userId: params.studentId.toString(),
+                    senderId: gigDetails.userId.toString(),
+                    receiverId: params.studentId.toString(),
                     title: "Gig Rating",
                     message: `UniGiig: ${params.userData.firstName} has rated you for ‘${gigDetails.title}’ gig.`,
                     type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
