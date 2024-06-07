@@ -12,7 +12,7 @@ export class GigController {
 
     async getGigs(params) {
         try {
-            console.log("params =>", params);
+            // console.log("params =>", params);
             const activeGigs = await gigDao.studentGigsList(params);
             const scheduledGigs = await gigDao.getStudentScheduledGigsList(params);
 
@@ -54,9 +54,9 @@ export class GigController {
     async updateGig(id, params) {
         try {
             params = {...params, Id: id};
-            console.log("params =>", params);
+            // console.log("params =>", params);
             const gigDetail = await gigDao.getGigById(params);
-            console.log("gig details =>", gigDetail);
+            // console.log("gig details =>", gigDetail);
             if (gigDetail?.userId.toString() !== params.userData._id) {
                 return Promise.reject(MESSAGES.ERROR.INVAILID_GIG_ID);
             }
@@ -66,7 +66,7 @@ export class GigController {
             delete gigDetail._id;
 
             const updateGig = { ...gigDetail, ...params, gigId, action: config.CONSTANT.GIG_ACTIONS.UPDATE };
-            console.log("update gig params =>", updateGig);
+            // console.log("update gig params =>", updateGig);
             gigHistoryDao.addGigHistory(updateGig);
 
             const gigUpdate = await gigDao.updateGig(params);
@@ -121,7 +121,7 @@ export class GigController {
         try {
             params.gigType = config.CONSTANT.GIG_LIST_TYPE.SCHEDULED;
             let gigs = <any> [];
-            console.log("params =>", params);
+            // console.log("params =>", params);
             if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
                 gigs = await gigDao.getScheduledGigsForClient(params);
             } else {
@@ -170,11 +170,7 @@ export class GigController {
     async cancelGigs(params) {
         try {
 
-            console.log("Params",params)
-
             const gigDetails = await gigDao.getStudentGigById(params);
-
-            console.log("gigDetails",gigDetails)
 
             if (!gigDetails) {
                 return MESSAGES.ERROR.INVAILID_GIG_ID;

@@ -105,7 +105,7 @@ export const sendUserRequestPush = async (params) => {
 			delete noticiationData.otherData;
 		}
 		// console.log("................" , noticiationData);
-		console.log("...........step1 Notification Push ......" , step1[0] , step1);
+		// console.log("...........step1 Notification Push ......" , step1[0] , step1);
 		if ( step1[0].userId._id && step1[0].userId.isPushNotification ) {
 			params.body = noticiationData;
 			params.otherData = params;

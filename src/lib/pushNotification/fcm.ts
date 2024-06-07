@@ -13,9 +13,9 @@ admin.initializeApp({
 });
 
 export let sendPush = async function (deviceId, deviceType, payload) {
-	//console.log("======================>", deviceId);
-	//console.log("======================>", deviceType);
-	//console.log("========== Getting Push Payload ============>", payload );
+	console.log("======================>", deviceId);
+	console.log("======================>", deviceType);
+	console.log("========== Getting Push Payload ============>", payload );
 	let message: any = {};
 	if (deviceType === config.CONSTANT.DEVICE_TYPE.ANDROID) {
 		message = {
@@ -91,7 +91,7 @@ export let sendPush = async function (deviceId, deviceType, payload) {
 				}
 			};
 
-			console.log("Messaging", message, message.apns.payload.aps);
+			// console.log("Messaging", message, message.apns.payload.aps);
 
 			admin.messaging().send(message).then((response) => {
 				// Response is a message ID string.
