@@ -241,8 +241,9 @@ export class GigController {
                 gigDao.updateStudentSchduledGigsAsCompleted({Id: element._id});
 
                 const userNotification = {
-                    senderId: gigDetails.userId,
-                    receiverId: element.userId,
+                    userId:element.userId.toString(),
+                    senderId: gigDetails.userId.toString(),
+                    receiverId: element.userId.toString(),
                     title: "You have completed the gig successfully",
                     message: `UniGiig: Congratulations for completing ‘${gigDetails.title}’ gig successfully!`,
                     type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,

@@ -210,8 +210,9 @@ class GigController {
             scheduledGigs.forEach(element => {
                 gigDao_1.gigDao.updateStudentSchduledGigsAsCompleted({ Id: element._id });
                 const userNotification = {
-                    senderId: gigDetails.userId,
-                    receiverId: element.userId,
+                    userId: element.userId.toString(),
+                    senderId: gigDetails.userId.toString(),
+                    receiverId: element.userId.toString(),
                     title: "You have completed the gig successfully",
                     message: `UniGiig: Congratulations for completing ‘${gigDetails.title}’ gig successfully!`,
                     type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
@@ -307,10 +308,8 @@ class GigController {
     }
     async hireApplicant(params) {
         try {
-            console.log("Params", params);
             const gigDetails = await gigDao_1.gigDao.getGigById({ Id: params.gigId }, true);
             const studentGig = await gigDao_1.gigDao.getStudentAppliedGig(params);
-            console.log("Gig details", gigDetails);
             if (!gigDetails) {
                 return Promise.reject(gigConstant_1.MESSAGES.ERROR.INVAILID_GIG_ID);
             }
