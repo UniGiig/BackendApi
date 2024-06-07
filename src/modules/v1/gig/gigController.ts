@@ -353,7 +353,7 @@ export class GigController {
 
     async hireApplicant(params: GigRequest.HireApplicant) {
         try {
-
+     
             const gigDetails = await gigDao.getGigById({ Id: params.gigId}, true);
             const studentGig = await gigDao.getStudentAppliedGig(params);
 
@@ -375,8 +375,9 @@ export class GigController {
             }
 
             const userNotification = {
-                senderId: gigDetails.userId,
-				receiverId: studentGig.userId,
+                userId: studentGig.userId.toString(),
+                senderId: gigDetails.userId.toString(),
+				receiverId: studentGig.userId.toString(),
 				title: "You are hired for a gig",
 				message: `Congratulations, you are hired for the gig '${gigDetails.title}'`,
 				type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
