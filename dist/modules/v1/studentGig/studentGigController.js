@@ -55,6 +55,7 @@ class SavedGigController {
     }
     async applyToGig(params) {
         try {
+            console.log("Params", params);
             const gigDetails = await gig_1.gigDao.getGigById({ Id: params.gigId });
             if (!gigDetails) {
                 return Promise.reject(studentGigConstant_1.MESSAGES.ERROR.GIG_IS_NOT_EXIST);
@@ -65,8 +66,9 @@ class SavedGigController {
             }
             params.userId = params.userData._id;
             const ownerNotification = {
-                senderId: params.userId,
-                receiverId: gigDetails.userId,
+                userId: gigDetails.userId.toString(),
+                senderId: params.userId.toString(),
+                receiverId: gigDetails.userId.toString(),
                 title: "New Gig Application",
                 message: `${params.userData.firstName} ${params.userData.lastName} has applied to your '${gigDetails.title}' gig`,
                 type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
@@ -74,6 +76,8 @@ class SavedGigController {
                 notificationType: config.CONSTANT.NOTIFICATIONS.GIG_APPLIED,
                 otherData: Object.assign(Object.assign(Object.assign({}, params), gigDetails), { gigId: params.gigId })
             };
+            console.log("Params", params);
+            console.log("OwnerNotif", ownerNotification);
             // Notification to the owner of the Gig
             notification_1.notificationDao.addNotification(ownerNotification);
             push.sendUserRequestPush(ownerNotification);
@@ -82,8 +86,9 @@ class SavedGigController {
                 SmsManager_1.smsManager.studentApplied(owner.countryCode, owner.mobileNo, gigDetails.title, `${params.userData.firstName} ${params.userData.lastName}`);
             }
             const userNotification = {
-                senderId: gigDetails.userId,
-                receiverId: params.userData._id,
+                userId: params.userData._id.toString(),
+                senderId: gigDetails.userId.toString(),
+                receiverId: params.userData._id.toString(),
                 title: "New Gig Application",
                 message: `You have successfully applied to the gig '${gigDetails.title}'`,
                 type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
@@ -91,6 +96,7 @@ class SavedGigController {
                 notificationType: config.CONSTANT.NOTIFICATIONS.GIG_APPLIED,
                 otherData: Object.assign(Object.assign(Object.assign({}, params), gigDetails), { gigId: params.gigId })
             };
+            console.log("UserNotif", userNotification);
             // Notification to the user who is applying for Gig
             notification_1.notificationDao.addNotification(userNotification);
             push.sendUserRequestPush(userNotification);
