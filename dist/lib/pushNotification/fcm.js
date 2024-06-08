@@ -37,16 +37,13 @@ let sendPush = async function (deviceId, deviceType, payload) {
         };
     }
     return new Promise(async (resolve, reject) => {
-        var _a, _b, _c, _d, _e, _f, _g, _h, _j;
         try {
             message.data = message.data.data;
-            delete message.data.otherData.created;
-            delete message.data.otherData.body;
             // message.data.otherData.userId = message.data.otherData.userId.toString();
             // message.data.otherData.receiverId = message.data.otherData.receiverId.toString();
             // message.data.body.gigId = message.data.body.gigId.toString();
             // message.data.body.receiverId = message.data.body.receiverId[0].toString();
-            message.data = Object.assign(Object.assign(Object.assign({}, message.data), message.data.otherData), { receiverId: ((_c = (_b = (_a = message.data) === null || _a === void 0 ? void 0 : _a.body) === null || _b === void 0 ? void 0 : _b.receiverId[0]) === null || _c === void 0 ? void 0 : _c.toString()) || "", gigId: ((_f = (_e = (_d = message.data) === null || _d === void 0 ? void 0 : _d.body) === null || _e === void 0 ? void 0 : _e.gigId) === null || _f === void 0 ? void 0 : _f.toString()) || "", userId: ((_j = (_h = (_g = message.data) === null || _g === void 0 ? void 0 : _g.otherData) === null || _h === void 0 ? void 0 : _h.userId) === null || _j === void 0 ? void 0 : _j.toString()) || "" });
+            message.data = Object.assign(Object.assign(Object.assign({}, message.data), message.data.otherData), { receiverId: message.data.body.receiverId[0].toString() || "", gigId: message.data.body.gigId.toString() || "", userId: message.data.otherData.userId.toString() || "" });
             // message.data.body = message.data.body;
             delete message.data.otherData;
             delete message.data.body;
