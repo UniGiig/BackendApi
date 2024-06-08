@@ -49,6 +49,8 @@ export let sendPush = async function (deviceId, deviceType, payload) {
 			// message.data.body.gigId = message.data.body.gigId.toString();
 			// message.data.body.receiverId = message.data.body.receiverId[0].toString();
 
+			console.log("Other Data", message.data.otherData);
+			
 			message.data = { ...message.data, 
 				...message.data.otherData,
 				receiverId : message.data.body.receiverId[0] ? message.data.body.receiverId[0].toString() : "",
@@ -88,7 +90,7 @@ export let sendPush = async function (deviceId, deviceType, payload) {
 				}
 			};
 
-			console.log("Messaging", message, message.apns.payload.aps);
+			console.log("Messaging", message);
 
 			admin.messaging().send(message).then((response) => {
 				// Response is a message ID string.
