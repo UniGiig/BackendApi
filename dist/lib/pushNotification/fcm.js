@@ -43,7 +43,7 @@ let sendPush = async function (deviceId, deviceType, payload) {
             // message.data.otherData.receiverId = message.data.otherData.receiverId.toString();
             // message.data.body.gigId = message.data.body.gigId.toString();
             // message.data.body.receiverId = message.data.body.receiverId[0].toString();
-            message.data = Object.assign(Object.assign(Object.assign({}, message.data), message.data.otherData), { receiverId: message.data.body.receiverId[0].toString() || "", gigId: message.data.body.gigId.toString() || "", userId: message.data.otherData.userId.toString() || "" });
+            message.data = Object.assign(Object.assign(Object.assign({}, message.data), message.data.otherData), { receiverId: message.data.body.receiverId[0] ? message.data.body.receiverId[0].toString() : "", gigId: message.data.body.gigId ? message.data.body.gigId.toString() : "", userId: message.data.otherData.userId ? message.data.otherData.userId.toString() : "" });
             // message.data.body = message.data.body;
             delete message.data.otherData;
             delete message.data.body;
