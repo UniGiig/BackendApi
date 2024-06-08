@@ -54,9 +54,9 @@ export let sendPush = async function (deviceId, deviceType, payload) {
 
 			message.data = { ...message.data, 
 				...message.data.otherData,
-				receiverId : message.data.body.receiverId[0].toString(),
-				gigId: message.data.body.gigId.toString(),
-				userId: message.data.otherData.userId.toString()
+				receiverId : message.data?.body?.receiverId[0]?.toString(),
+				gigId: message.data?.body?.gigId?.toString(),
+				userId: message.data?.otherData?.userId?.toString()
 			};
 			// message.data.body = message.data.body;
 

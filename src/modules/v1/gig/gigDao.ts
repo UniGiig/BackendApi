@@ -42,6 +42,7 @@ export class GigDao extends BaseDao {
 
             const update: any = {};
             update.status = config.CONSTANT.GIG_STATUS.CANCELLED;
+            update.reason = params.reason;
 
             return await this.findOneAndUpdate("studentGigs", query, update, { new: true });
         } catch (err) {
