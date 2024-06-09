@@ -15,7 +15,7 @@ admin.initializeApp({
 export let sendPush = async function (deviceId, deviceType, payload) {
 	//console.log("======================>", deviceId);
 	//console.log("======================>", deviceType);
-	//console.log("========== Getting Push Payload ============>", payload );
+	console.log("========== Getting Push Payload ============>", payload );
 	let message: any = {};
 	if (deviceType === config.CONSTANT.DEVICE_TYPE.ANDROID) {
 		message = {
@@ -45,7 +45,7 @@ export let sendPush = async function (deviceId, deviceType, payload) {
 
 			// message.data.otherData.userId = message.data.otherData.userId.toString();
 			// message.data.otherData.receiverId = message.data.otherData.receiverId.toString();
-			console.log("Other Data", message, message.data);
+			console.log("Other Data", message.data);
 			
 			message.data = { ...message.data, 
 				...message.data.otherData,

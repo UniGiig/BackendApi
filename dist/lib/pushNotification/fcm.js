@@ -13,7 +13,7 @@ admin.initializeApp({
 let sendPush = async function (deviceId, deviceType, payload) {
     //console.log("======================>", deviceId);
     //console.log("======================>", deviceType);
-    //console.log("========== Getting Push Payload ============>", payload );
+    console.log("========== Getting Push Payload ============>", payload);
     let message = {};
     if (deviceType === config.CONSTANT.DEVICE_TYPE.ANDROID) {
         message = {
@@ -41,7 +41,7 @@ let sendPush = async function (deviceId, deviceType, payload) {
             message.data = message.data.data;
             // message.data.otherData.userId = message.data.otherData.userId.toString();
             // message.data.otherData.receiverId = message.data.otherData.receiverId.toString();
-            console.log("Other Data", message, message.data);
+            console.log("Other Data", message.data);
             message.data = Object.assign(Object.assign(Object.assign({}, message.data), message.data.otherData), { receiverId: message.data.body.receiverId.length > 0 ? message.data.body.receiverId[0].toString() : "", senderId: message.data.body.senderId.length > 0 ? message.data.body.senderId[0].toString() : "", gigId: message.data.body.gigId ? message.data.body.gigId.toString() : "", userId: message.data.otherData.userId ? message.data.otherData.userId.toString() : "" });
             // message.data.body = message.data.body;
             delete message.data.otherData;
