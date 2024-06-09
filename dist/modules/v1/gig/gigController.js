@@ -82,7 +82,7 @@ class GigController {
             const studentGigDetails = await gigDao_1.gigDao.getStudentScheduledGigById({ Id: params.gigId });
             if ((studentGigDetails === null || studentGigDetails === void 0 ? void 0 : studentGigDetails.status) === config.CONSTANT.GIG_STATUS.SCHEDULED) {
                 const userNotification = {
-                    senderId: params.userData.userId,
+                    senderId: params.userData._id,
                     receiverId: studentGigDetails.userId,
                     title: "Gig Rescheduled",
                     message: `Your '${gigDetail.title}' gig is rescheduled to a different time.`,
