@@ -50,7 +50,7 @@ export let sendPush = async function (deviceId, deviceType, payload) {
 			message.data = { ...message.data, 
 				...message.data.otherData,
 				receiverId : message.data.body.receiverId.length > 0 ? message.data.body.receiverId[0].toString() : "",
-				senderId: message.data.body.senderId.length > 0 ? message.data.body.senderId[0].toString() : "",
+				senderId: message.data.body.senderId ? message.data.body.senderId.toString() : "",
 				gigId: message.data.body.gigId ? message.data.body.gigId.toString() : "",
 				userId: message.data.otherData.userId ? message.data.otherData.userId.toString() : ""
 			};
@@ -81,7 +81,7 @@ export let sendPush = async function (deviceId, deviceType, payload) {
 							title: message.notification.title,
 							body: message.notification.body
 						},
-						badge: 1,
+						badge: "1",
 						sound: 'default'
 					}
 				}
