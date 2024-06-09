@@ -132,6 +132,7 @@ export class AuthToken {
 
                         console.log("UserId: ", userData._id, "Name :", userData.firstName, "Email: ", userData.email || "NA", "mobileNo", userData.mobileNo || "NA" );
 
+                        userData.userId = userData._id;
                         tokenData["userData"] = await appUtils.userLoginResponse(userData);
 
                         req.body.userData = userData;

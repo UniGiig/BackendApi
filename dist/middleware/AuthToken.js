@@ -124,6 +124,7 @@ class AuthToken {
                         // userData = _.extend(userData, { "deviceId": tokenData.deviceId, "accountLevel": tokenData.accountLevel, "platform": tokenData.platform, "userId": tokenData.userId, "lastLogin": step3.lastLogin });
                         userData = _.extend(userData, { "accountLevel": tokenData.accountLevel, "platform": tokenData.platform, "_id": tokenData._id });
                         console.log("UserId: ", userData._id, "Name :", userData.firstName, "Email: ", userData.email || "NA", "mobileNo", userData.mobileNo || "NA");
+                        userData.userId = userData._id;
                         tokenData["userData"] = await appUtils.userLoginResponse(userData);
                         req.body.userData = userData;
                         req.body.accessToken = accessToken;
