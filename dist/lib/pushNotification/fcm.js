@@ -68,7 +68,7 @@ let sendPush = async function (deviceId, deviceType, payload) {
                             title: message.notification.title,
                             body: message.notification.body
                         },
-                        badge: "1",
+                        badge: 1,
                         sound: 'default'
                     }
                 }

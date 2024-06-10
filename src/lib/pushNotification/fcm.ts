@@ -45,7 +45,7 @@ export let sendPush = async function (deviceId, deviceType, payload) {
 
 			delete message.data.otherData.created;
 			delete message.data.otherData.body;
-			
+
 			// message.data.otherData.userId = message.data.otherData.userId.toString();
 			// message.data.otherData.receiverId = message.data.otherData.receiverId.toString();
 			console.log("Other Data", message.data);
@@ -84,7 +84,7 @@ export let sendPush = async function (deviceId, deviceType, payload) {
 							title: message.notification.title,
 							body: message.notification.body
 						},
-						badge: "1",
+						badge: 1,
 						sound: 'default'
 					}
 				}
