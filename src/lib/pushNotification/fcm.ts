@@ -43,6 +43,9 @@ export let sendPush = async function (deviceId, deviceType, payload) {
 		try {
 			message.data = message.data.data;
 
+			delete message.data.otherData.created;
+			delete message.data.otherData.body;
+			
 			// message.data.otherData.userId = message.data.otherData.userId.toString();
 			// message.data.otherData.receiverId = message.data.otherData.receiverId.toString();
 			console.log("Other Data", message.data);
