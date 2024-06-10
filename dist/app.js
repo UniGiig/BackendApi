@@ -10,6 +10,7 @@ const cookieParser = require("cookie-parser");
 const expressSession = require("express-session");
 const config_1 = require("./config");
 const index_route_1 = require("./routes/v1/index.route");
+const cron_1 = require("./lib/cron");
 //import { SocketMain } from "./socket/main";
 const path = require("path");
 //var docs = require("express-mongoose-docs");
@@ -75,6 +76,7 @@ class App {
         // this.app.use(passports.initialize());
         // this.app.use(passports.session());
         this.app.use(express.static(path.join(__dirname, "../public"))); //creating public folder router
+        cron_1.cronUtils.init();
     }
     routes() {
         this.app.get("/", (req, res) => {
