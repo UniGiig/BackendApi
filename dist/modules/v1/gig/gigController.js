@@ -309,6 +309,7 @@ class GigController {
         try {
             const gigDetails = await gigDao_1.gigDao.getGigById({ Id: params.gigId }, true);
             const studentGig = await gigDao_1.gigDao.getStudentAppliedGig(params);
+            // TODO: check if user has opted for reminders and for what duration
             if (!gigDetails) {
                 return Promise.reject(gigConstant_1.MESSAGES.ERROR.INVAILID_GIG_ID);
             }
@@ -329,11 +330,23 @@ class GigController {
                 type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                 userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                 notificationType: config.CONSTANT.NOTIFICATIONS.STUDENT_HIRED,
-                otherData: Object.assign(Object.assign(Object.assign({}, params), gigDetails), { gigId: params.gigId })
+                otherData: Object.assign(Object.assign(Object.assign({}, params), gigDetails), { gigId: params.gigId, reminder: true })
             };
             // Notification to the user who is hired for Gig
             notification_1.notificationDao.addNotification(userNotification);
             push.sendUserRequestPush(userNotification);
+            // Setup Reminder
+            const reminderNotification = {
+                senderId: gigDetails.userId,
+                receiverId: studentGig.userId,
+                title: "You have a gig scheduled in an hour!",
+                message: `Be sure to reach early`,
+                type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
+                userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
+                notificationType: config.CONSTANT.NOTIFICATIONS.GIG_REMINDER,
+                otherData: Object.assign(Object.assign(Object.assign({}, params), gigDetails), { gigId: params.gigId, reminder: true })
+            };
+            push.sendUserRequestPush(reminderNotification);
             if (config.SERVER.ENVIRONMENT !== "development") {
                 const student = await user_1.userDao.findUserById({ _id: studentGig.userId });
                 SmsManager_1.smsManager.studentHired(student.countryCode, student.mobileNo, gigDetails.title, `${params.userData.firstName} ${params.userData.lastName}`);

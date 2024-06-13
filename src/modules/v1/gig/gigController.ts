@@ -357,6 +357,7 @@ export class GigController {
             const gigDetails = await gigDao.getGigById({ Id: params.gigId}, true);
             const studentGig = await gigDao.getStudentAppliedGig(params);
 
+            // TODO: check if user has opted for reminders and for what duration
 
             if (!gigDetails) {
                 return Promise.reject(MESSAGES.ERROR.INVAILID_GIG_ID);
@@ -382,12 +383,27 @@ export class GigController {
 				type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
 				userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
 				notificationType: config.CONSTANT.NOTIFICATIONS.STUDENT_HIRED,
-				otherData: { ...params, ...gigDetails, ...{gigId: params.gigId } }
+				otherData: { ...params, ...gigDetails, ...{ gigId: params.gigId, reminder: true } }
 			};
 
             // Notification to the user who is hired for Gig
             notificationDao.addNotification(userNotification);
             push.sendUserRequestPush(userNotification);
+
+            // Setup Reminder
+
+            const reminderNotification = {
+                senderId: gigDetails.userId,
+				receiverId: studentGig.userId,
+				title: "You have a gig scheduled in an hour!",
+				message: `Be sure to reach early`,
+				type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
+				userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
+				notificationType: config.CONSTANT.NOTIFICATIONS.GIG_REMINDER,
+				otherData: { ...params, ...gigDetails, ...{ gigId: params.gigId, reminder: true } }
+			};
+
+            push.sendUserRequestPush(reminderNotification);
 
             if (config.SERVER.ENVIRONMENT !== "development") {
                 const student = await userDao.findUserById({ _id: studentGig.userId });

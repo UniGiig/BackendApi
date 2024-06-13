@@ -19,7 +19,7 @@ let sendPush = async function (deviceId, deviceType, payload) {
         message = {
             "token": deviceId,
             "data": payload.data,
-            "notification": payload.notification
+            // "notification": payload.notification
         };
     }
     if (deviceType === config.CONSTANT.DEVICE_TYPE.IOS) {
@@ -27,7 +27,7 @@ let sendPush = async function (deviceId, deviceType, payload) {
         message = {
             "token": deviceId,
             "data": payload.data,
-            "notification": payload.notification
+            // "notification": payload.notification
         };
     }
     if (deviceType === config.CONSTANT.DEVICE_TYPE.WEB) {
@@ -65,8 +65,10 @@ let sendPush = async function (deviceId, deviceType, payload) {
                 payload: {
                     aps: {
                         alert: {
-                            title: message.notification.title,
-                            body: message.notification.body
+                            // title: message.notification.title,
+                            // body: message.notification.body
+                            title: payload.notification.title,
+                            body: payload.notification.body
                         },
                         badge: 1,
                         sound: 'default'

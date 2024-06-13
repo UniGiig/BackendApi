@@ -160,7 +160,8 @@ export const CONSTANT = {
         GIG_COMPLETED: "gigCompleted",
         GIG_CENCELLED: "gigCancelled",
         GIG_RESCEHDULED: "gigRescheduled",
-        GIG_RATED: "gigRated"
+        GIG_RATED: "gigRated",
+        GIG_REMINDER: "gigReminder"
     },
     GIG_ACTIONS: {
         UPDATE: "update",
