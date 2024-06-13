@@ -4,6 +4,7 @@ exports.notificationController = exports.NotificationController = void 0;
 const notificationConstant = require("./notificationConstant");
 const NotificationDao_1 = require("./NotificationDao");
 const config = require("./../../../config");
+const push = require("../../../utils/notificationManager");
 class NotificationController {
     /**
      * @function notificationList
@@ -68,6 +69,19 @@ class NotificationController {
         try {
             const unreadNotifications = await NotificationDao_1.notificationDao.unreadAdminNotificationCount();
             return notificationConstant.MESSAGES.SUCCESS.NOTIFICATION_LIST({ "unreadNotifications": unreadNotifications });
+        }
+        catch (error) {
+            throw error;
+        }
+    }
+    ;
+    async sendPushNotification(params) {
+        try {
+            params.type = config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE;
+            params.userType = config.CONSTANT.ACCOUNT_LEVEL.USER;
+            ;
+            push.sendUserRequestPush(params);
+            return notificationConstant.MESSAGES.SUCCESS.NOTIFICATION_SENT({});
         }
         catch (error) {
             throw error;
