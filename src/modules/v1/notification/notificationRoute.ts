@@ -94,7 +94,7 @@ export class NotificationRoute extends BaseRoute {
             auth.UserAuth,
             async (req: any, res: any) => {
                 try {
-                    let result = await notificationController.adminNotificationCount(req.body, req.body.adminData)
+                    let result = await notificationController.sendPushNotification(req.body)
                     return sendResp(res, result);
                 } catch (err) {
                     return handleError(res, err);
