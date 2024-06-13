@@ -82,6 +82,8 @@ export class NotificationController {
 	async sendPushNotification (params) {
 		try {
 
+			delete params.userData;
+			
 			params.type =  config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE;
 			params.userType = config.CONSTANT.ACCOUNT_LEVEL.USER;
 ;
