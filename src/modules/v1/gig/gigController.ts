@@ -8,6 +8,7 @@ import { userDao } from "../user";
 import * as push from "../../../utils/notificationManager";
 import * as appUtils from "../../../utils/appUtils";
 import { smsManager } from "./../../../lib/SmsManager";
+import { cronUtils } from "./../../../lib/cron";
 export class GigController {
 
     async getGigs(params) {
@@ -392,6 +393,21 @@ export class GigController {
 
             // Setup Reminder
 
+            const gigStartDate = gigDetails.dateTime
+            let hourBeforeGigStartDate = appUtils.get1HourBeforeDate(gigStartDate)
+
+            const currDateTime = new Date()
+
+            if(hourBeforeGigStartDate < currDateTime){
+                hourBeforeGigStartDate = currDateTime
+            }
+
+            const gigStartDateCronFormat = appUtils.dateToCron(hourBeforeGigStartDate)
+
+            // console.log("gigDate => ", gigStartDate)
+            // console.log("Reminder Scheduled Date =>", hourBeforeGigStartDate)
+            // console.log("Reminder Cron Format", gigStartDateCronFormat)
+
             const reminderNotification = {
                 senderId: gigDetails.userId,
 				receiverId: studentGig.userId,
@@ -403,7 +419,15 @@ export class GigController {
 				otherData: { ...params, ...gigDetails, ...{ gigId: params.gigId, reminder: true } }
 			};
 
-            push.sendUserRequestPush(reminderNotification);
+            const reminderTask = () => push.sendUserRequestPush(reminderNotification)
+
+            cronUtils.scheduleTask(
+                { 
+                    date: gigStartDateCronFormat, 
+                    title: "Scheduled Gig Reminder",
+                },
+                reminderTask
+            )
 
             if (config.SERVER.ENVIRONMENT !== "development") {
                 const student = await userDao.findUserById({ _id: studentGig.userId });

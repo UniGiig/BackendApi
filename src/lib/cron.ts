@@ -4,6 +4,7 @@ import * as config from "../config";
 import { BaseDao } from "../modules/v1/base";
 import { notificationDao } from "../modules/v1/notification";
 import { gigController } from "../modules/v1/gig";
+import { ScheduledTaskI } from "src/interface/cron";
 
 const baseUrl = config.SERVER.APP_URL + config.SERVER.API_BASE_URL;
 let task;
@@ -26,6 +27,27 @@ export class CronUtils extends BaseDao {
             // await gigController.cancelGigCron();
 		}, { schedule: false });
 		task1.start();
+	}
+
+	scheduleTask = async (params: ScheduledTaskI, task: any ) => {
+		try {
+
+			const { date, title  } = params
+			if(cron.validate(date)){
+				// console.log("Date Valid")
+				cron.schedule(date, async () => {
+					console.log("Cron Task Scheduled=> ", title);
+					task()
+				}, 
+				{ 
+					schedule: true,
+				});
+			}
+			else console.log("Cron Date Invalid")
+			
+		} catch (error) {
+			console.log("Error",error)
+		}
 	}
 
 }

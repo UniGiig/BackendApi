@@ -8,7 +8,9 @@ const gigHistoryDao_1 = require("./../gigHistory/gigHistoryDao");
 const notification_1 = require("../notification");
 const user_1 = require("../user");
 const push = require("../../../utils/notificationManager");
+const appUtils = require("../../../utils/appUtils");
 const SmsManager_1 = require("./../../../lib/SmsManager");
+const cron_1 = require("./../../../lib/cron");
 class GigController {
     async getGigs(params) {
         try {
@@ -336,6 +338,16 @@ class GigController {
             notification_1.notificationDao.addNotification(userNotification);
             push.sendUserRequestPush(userNotification);
             // Setup Reminder
+            const gigStartDate = gigDetails.dateTime;
+            let hourBeforeGigStartDate = appUtils.get1HourBeforeDate(gigStartDate);
+            const currDateTime = new Date();
+            if (hourBeforeGigStartDate < currDateTime) {
+                hourBeforeGigStartDate = currDateTime;
+            }
+            const gigStartDateCronFormat = appUtils.dateToCron(hourBeforeGigStartDate);
+            console.log("gigDate => ", gigStartDate);
+            console.log("Reminder Scheduled Date =>", hourBeforeGigStartDate);
+            console.log("Reminder Cron Format", gigStartDateCronFormat);
             const reminderNotification = {
                 senderId: gigDetails.userId,
                 receiverId: studentGig.userId,
@@ -346,7 +358,11 @@ class GigController {
                 notificationType: config.CONSTANT.NOTIFICATIONS.GIG_REMINDER,
                 otherData: Object.assign(Object.assign(Object.assign({}, params), gigDetails), { gigId: params.gigId, reminder: true })
             };
-            push.sendUserRequestPush(reminderNotification);
+            const reminderTask = () => push.sendUserRequestPush(reminderNotification);
+            cron_1.cronUtils.scheduleTask({
+                date: gigStartDateCronFormat,
+                title: "Scheduled Gig Reminder",
+            }, reminderTask);
             if (config.SERVER.ENVIRONMENT !== "development") {
                 const student = await user_1.userDao.findUserById({ _id: studentGig.userId });
                 SmsManager_1.smsManager.studentHired(student.countryCode, student.mobileNo, gigDetails.title, `${params.userData.firstName} ${params.userData.lastName}`);

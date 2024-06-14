@@ -22,6 +22,26 @@ class CronUtils extends base_1.BaseDao {
             }, { schedule: false });
             task1.start();
         };
+        this.scheduleTask = async (params, task) => {
+            console.log("Task Scheduled");
+            try {
+                const { date, title } = params;
+                if (cron.validate(date)) {
+                    console.log("Date Valid");
+                    cron.schedule(date, async () => {
+                        console.log("Cron Task Scheduled=> ", title);
+                        task();
+                    }, {
+                        schedule: true,
+                    });
+                }
+                else
+                    console.log("Cron Date Invalid");
+            }
+            catch (error) {
+                console.log("Error", error);
+            }
+        };
     }
 }
 exports.CronUtils = CronUtils;
