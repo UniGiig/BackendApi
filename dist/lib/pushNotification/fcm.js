@@ -13,7 +13,7 @@ admin.initializeApp({
 let sendPush = async function (deviceId, deviceType, payload) {
     //console.log("======================>", deviceId);
     //console.log("======================>", deviceType);
-    //console.log("========== Getting Push Payload ============>", payload );
+    console.log("========== Getting Push Payload ============>", payload);
     let message = {};
     if (deviceType === config.CONSTANT.DEVICE_TYPE.ANDROID) {
         message = {
@@ -41,11 +41,8 @@ let sendPush = async function (deviceId, deviceType, payload) {
             message.data = message.data.data;
             delete message.data.otherData.created;
             delete message.data.otherData.body;
-            // message.data.otherData.userId = message.data.otherData.userId.toString();
-            // message.data.otherData.receiverId = message.data.otherData.receiverId.toString();
-            // message.data.body.gigId = message.data.body.gigId.toString();
-            // message.data.body.receiverId = message.data.body.receiverId[0].toString();
-            message.data = Object.assign(Object.assign(Object.assign({}, message.data), message.data.otherData), { receiverId: message.data.body.receiverId[0].toString(), gigId: message.data.body.gigId.toString(), userId: message.data.otherData.userId.toString() });
+            console.log("Other Data", message.data);
+            message.data = Object.assign(Object.assign(Object.assign({}, message.data), message.data.otherData), { receiverId: message.data.body.receiverId.length > 0 ? message.data.body.receiverId[0].toString() : "NA", senderId: message.data.body.senderId ? message.data.body.senderId.toString() : "NA", gigId: message.data.body.gigId ? message.data.body.gigId.toString() : "NA", userId: message.data.otherData.userId ? message.data.otherData.userId.toString() : "NA" });
             // message.data.body = message.data.body;
             delete message.data.otherData;
             delete message.data.body;
@@ -66,8 +63,8 @@ let sendPush = async function (deviceId, deviceType, payload) {
                 payload: {
                     aps: {
                         alert: {
-                            title: 'Notification Title',
-                            body: 'Notification Body'
+                            title: message.notification.title,
+                            body: message.notification.body
                         },
                         badge: 1,
                         sound: 'default'

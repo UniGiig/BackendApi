@@ -467,7 +467,16 @@ export const CONSTANT = {
         TEMPLATES: {
             SEND_OTP: "Use this otp to verify your mobile number OTP_NUMBER - UniGiig",
             STUDENT_APPLIED: "UniGiig: STUDENT_NAME has applied to your GIIG_NAME gig.",
-            HIRED_STUDENT: "UniGiig: Congratulations! You are hired for GIIG_NAME by CLIENT_NAME"
+            HIRED_STUDENT: "UniGiig: Congratulations! You are hired for GIIG_NAME by CLIENT_NAME",
+            GIG_COMPLETED: "UniGiig: Congratulations for completing GIIG_NAME gig successfully!",
+
+            STUDENT_RATED: "UniGiig: CLIENT_NAME as rated you for GIIG_NAME gig.",
+            STUDENT_GIG_RESCEDULED: "UniGiig: Your GIIG_NAME gig is resceduled to a different time.",
+
+
+            STUDENT_GIG_CANCELLED: "UniGiig: Unfortunately, CLIENT_NAME as canceled your sceduled GIIG_NAME gig.",
+            CLIENT_GIIG_CANCELLED: "UniGiig: Unfortunately, STUDENT_NAME has canceled your sceduled GIIG_NAME gig."
+
         }
     }
 };

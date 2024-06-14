@@ -5,6 +5,7 @@ import { notificationDao } from "./NotificationDao";
 import * as config from "./../../../config";
 import { ListingRequest, TokenData } from "../../../interface";
 import { NotificationRequest } from "./NotificationRequest";
+import * as push from "../../../utils/notificationManager";
 
 export class NotificationController {
 
@@ -73,6 +74,22 @@ export class NotificationController {
 			const unreadNotifications = await notificationDao.unreadAdminNotificationCount();
 
 			return notificationConstant.MESSAGES.SUCCESS.NOTIFICATION_LIST({"unreadNotifications": unreadNotifications});
+		} catch (error) {
+			throw error;
+		}
+	};
+
+	async sendPushNotification (params) {
+		try {
+
+			delete params.userData;
+			
+			params.type =  config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE;
+			params.userType = config.CONSTANT.ACCOUNT_LEVEL.USER;
+;
+            push.sendUserRequestPush(params);
+
+			return notificationConstant.MESSAGES.SUCCESS.NOTIFICATION_SENT({});
 		} catch (error) {
 			throw error;
 		}

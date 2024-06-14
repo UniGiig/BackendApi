@@ -34,6 +34,7 @@ class GigDao extends base_1.BaseDao {
             query._id = params.Id;
             const update = {};
             update.status = config.CONSTANT.GIG_STATUS.CANCELLED;
+            update.reason = params.reason;
             return await this.findOneAndUpdate("studentGigs", query, update, { new: true });
         }
         catch (err) {
@@ -90,8 +91,8 @@ class GigDao extends base_1.BaseDao {
         try {
             const query = {};
             query.gigId = params.Id;
-            const update = {};
-            update.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
+            // const update: any = {};
+            // update.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
             return await this.findLean("studentGigs", query, {}, {});
         }
         catch (err) {
@@ -230,13 +231,14 @@ class GigDao extends base_1.BaseDao {
             aggPipe.push({
                 $match: match
             });
-            aggPipe.push({
-                $addFields: {
-                    endTime: {
-                        $cond: { if: { $eq: ["$isEndDate", true] }, then: "$endDateTime", else: new Date(nextDay) }
-                    }
-                }
-            });
+            // aggPipe.push({
+            //     $addFields: {
+            //         endTime:
+            //         {
+            //             $cond: { if: { $eq: ["$isEndDate", true] }, then: "$endDateTime", else: new Date(nextDay) }
+            //         }
+            //     }
+            // });
             // if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
             //     matchTwo.status = { $eq: config.CONSTANT.GIG_STATUS.SCHEDULED };
             //     matchTwo.endDateTime = { $lt: new Date(todaysDate) };
@@ -250,9 +252,9 @@ class GigDao extends base_1.BaseDao {
             // } else if (!params.gigType && params.userData.userType === config.CONSTANT.USER_TYPES.student) {
             //     matchTwo.endTime = { $gte: new Date(todaysDate) };
             // }
-            aggPipe.push({
-                $match: matchTwo
-            });
+            // aggPipe.push({
+            //     $match: matchTwo
+            // });
             aggPipe.push({
                 $lookup: {
                     from: "users",
@@ -905,6 +907,7 @@ class GigDao extends base_1.BaseDao {
                     $in: [config.CONSTANT.GIG_STATUS.UNLIST,
                         config.CONSTANT.GIG_STATUS.PAST,
                         config.CONSTANT.GIG_STATUS.COMPLETED,
+                        config.CONSTANT.GIG_STATUS.ACTIVE,
                         config.CONSTANT.GIG_STATUS.EXPIRED
                     ]
                 }
@@ -970,7 +973,7 @@ class GigDao extends base_1.BaseDao {
                                 "$expr": {
                                     "$and": [
                                         { "$eq": ["$gigId", "$$gigId"] },
-                                        { "$in": ["$status", [config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.SCHEDULED]] }
+                                        { "$in": ["$status", [config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.CANCELLED, config.CONSTANT.GIG_STATUS.SCHEDULED]] }
                                     ]
                                 }
                             }
@@ -1000,10 +1003,10 @@ class GigDao extends base_1.BaseDao {
                             }
                         },
                         {
-                            $addFields: { applicationId: "$_id" }
+                            $addFields: { applicationId: "$_id", hiringStatus: "$status" }
                         },
                         { $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$user"] } } },
-                        { $project: Object.assign({ applicationId: 1 }, this.projectUser) }
+                        { $project: Object.assign({ applicationId: 1, hiringStatus: 1 }, this.projectUser) }
                     ],
                     as: "hiredStudent"
                 }
@@ -1011,7 +1014,7 @@ class GigDao extends base_1.BaseDao {
             aggPipe.push({
                 $unwind: {
                     path: "$hiredStudent",
-                    preserveNullAndEmptyArrays: true
+                    preserveNullAndEmptyArrays: false
                 }
             });
             aggPipe.push({
