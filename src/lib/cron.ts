@@ -7,8 +7,7 @@ import { gigController } from "../modules/v1/gig";
 import { ScheduledTaskI } from "src/interface/cron";
 
 const baseUrl = config.SERVER.APP_URL + config.SERVER.API_BASE_URL;
-let task;
-let task1, task2, task3;
+let task1;
 
 export class CronUtils extends BaseDao {
 
@@ -25,7 +24,7 @@ export class CronUtils extends BaseDao {
 		task1 = cron.schedule("00 05 00 * * *", async () => {
 			console.log("Task started at every 5 min for expiring gigs. But ignored and commented as per request by Abhilasha");
             // await gigController.cancelGigCron();
-		}, { schedule: false });
+		}, { scheduled: false });
 		task1.start();
 	}
 
@@ -40,7 +39,7 @@ export class CronUtils extends BaseDao {
 					task()
 				}, 
 				{ 
-					schedule: true,
+					scheduled: true,
 				});
 			}
 			else console.log("Cron Date Invalid")

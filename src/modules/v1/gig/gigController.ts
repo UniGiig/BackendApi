@@ -9,6 +9,7 @@ import * as push from "../../../utils/notificationManager";
 import * as appUtils from "../../../utils/appUtils";
 import { smsManager } from "./../../../lib/SmsManager";
 import { cronUtils } from "./../../../lib/cron";
+import { sendReminderPushNotification } from "src/utils/cron.util";
 export class GigController {
 
     async getGigs(params) {
@@ -391,23 +392,6 @@ export class GigController {
             notificationDao.addNotification(userNotification);
             push.sendUserRequestPush(userNotification);
 
-            // Setup Reminder
-
-            const gigStartDate = gigDetails.dateTime
-            let hourBeforeGigStartDate = appUtils.get1HourBeforeDate(gigStartDate)
-
-            const currDateTime = new Date()
-
-            if(hourBeforeGigStartDate < currDateTime){
-                hourBeforeGigStartDate = currDateTime
-            }
-
-            const gigStartDateCronFormat = appUtils.dateToCron(hourBeforeGigStartDate)
-
-            // console.log("gigDate => ", gigStartDate)
-            // console.log("Reminder Scheduled Date =>", hourBeforeGigStartDate)
-            // console.log("Reminder Cron Format", gigStartDateCronFormat)
-
             const reminderNotification = {
                 senderId: gigDetails.userId,
 				receiverId: studentGig.userId,
@@ -416,17 +400,16 @@ export class GigController {
 				type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
 				userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
 				notificationType: config.CONSTANT.NOTIFICATIONS.GIG_REMINDER,
-				otherData: { ...params, ...gigDetails, ...{ gigId: params.gigId, reminder: true } }
+				otherData: { ...params, ...gigDetails, ...{ gigId: params.gigId } }
 			};
 
-            const reminderTask = () => push.sendUserRequestPush(reminderNotification)
-
-            cronUtils.scheduleTask(
-                { 
-                    date: gigStartDateCronFormat, 
-                    title: "Scheduled Gig Reminder",
-                },
-                reminderTask
+            sendReminderPushNotification(
+                'Gig Reminder',
+                config.CONSTANT.REMINDER_TYPE.ONE_HOUR_BEFORE,
+                {
+                    reminderDatetime: gigDetails.dateTime ,
+                    reminderNotification
+                }
             )
 
             if (config.SERVER.ENVIRONMENT !== "development") {

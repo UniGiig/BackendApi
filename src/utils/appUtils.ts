@@ -560,8 +560,8 @@ const dateToCron = (date: Date) => {
 	
 }
 
-const get1HourBeforeDate = (date: Date) => {
-	const adjustedDate = new Date(date.getTime() - (1 * 60 * 60 * 1000))
+const adjustDateTime = (date: Date, adjustBy: number) => {
+	const adjustedDate = new Date(date.getTime() - adjustBy)
 	return adjustedDate
 }
 
@@ -630,5 +630,5 @@ export {
 	previousThirtyDate,
 	timeWithNext24Hours,
 	dateToCron,
-	get1HourBeforeDate
+	adjustDateTime
 };
