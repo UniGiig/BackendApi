@@ -4,9 +4,9 @@ import { cronUtils } from "../lib/cron";
 import { CONSTANT } from "../config/constant";
 
 
-export const sendReminderPushNotification = (reminderTitle: string, reminderType: number, params) => {
+export const sendReminderPushNotification = (params) => {
 
-    const { reminderDatetime, reminderNotification  } = params
+    const { reminderDatetime, reminderNotification, reminderTitle, reminderType  } = params
     
     const reminderTask = () => push.sendUserRequestPush(reminderNotification)
 
@@ -15,7 +15,8 @@ export const sendReminderPushNotification = (reminderTitle: string, reminderType
     const reminderCronFormat = dateToCron(adjustedDateTime)
 
     cronUtils.scheduleTask(
-        { 
+        {
+            key: `${reminderNotification.senderId}-${reminderNotification.receiverId}-${reminderType}`, 
             date: reminderCronFormat , 
             title: reminderTitle,
         },

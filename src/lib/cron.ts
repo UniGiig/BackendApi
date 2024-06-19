@@ -4,12 +4,14 @@ import * as config from "../config";
 import { BaseDao } from "../modules/v1/base";
 import { notificationDao } from "../modules/v1/notification";
 import { gigController } from "../modules/v1/gig";
-import { ScheduledTaskI } from "src/interface/cron";
+import { ScheduledTask, ScheduledTaskI } from "src/interface/cron";
 
 const baseUrl = config.SERVER.APP_URL + config.SERVER.API_BASE_URL;
 let task1;
 
 export class CronUtils extends BaseDao {
+
+	private directory: Map<string, ScheduledTask>;
 
 	constructor() {
 		super();
@@ -17,6 +19,7 @@ export class CronUtils extends BaseDao {
 
 	init = async () => {
 		this.startTask();
+		this.directory = new Map()
 	}
 
 	startTask = async () => {
@@ -31,22 +34,30 @@ export class CronUtils extends BaseDao {
 	scheduleTask = async (params: ScheduledTaskI, task: any ) => {
 		try {
 
-			const { date, title  } = params
+			const { key, date, title  } = params
 			if(cron.validate(date)){
 				// console.log("Date Valid")
-				cron.schedule(date, async () => {
+				const scheduledCron: ScheduledTask = cron.schedule(date, async () => {
 					console.log("Cron Task Scheduled=> ", title);
 					task()
 				}, 
 				{ 
 					scheduled: true,
 				});
+
+				this.directory.set(key,scheduledCron)
+
 			}
 			else console.log("Cron Date Invalid")
 			
 		} catch (error) {
 			console.log("Error",error)
 		}
+	}
+
+	stopTask = (key: string) => {
+		const task = this.directory.get(key)
+		task.stop()
 	}
 
 }

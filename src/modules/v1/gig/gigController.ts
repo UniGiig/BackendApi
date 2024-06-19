@@ -210,6 +210,11 @@ export class GigController {
                     otherData: { ...params, ...gigDetails, ...{ gigId: gigs.gigId } }
                 };
             }
+
+
+            // Stop execution of scheduled reminder
+            const key = `${gigDetails.userId}-${params.Id}-${config.CONSTANT.REMINDER_TYPE.ONE_HOUR_BEFORE.toString()}`;
+            cronUtils.stopTask(key);
             
 
             // Notification to the user who is hired for Gig
@@ -403,10 +408,10 @@ export class GigController {
 				otherData: { ...params, ...gigDetails, ...{ gigId: params.gigId } }
 			};
 
-            sendReminderPushNotification(
-                'Gig Reminder',
-                config.CONSTANT.REMINDER_TYPE.ONE_HOUR_BEFORE,
+            sendReminderPushNotification(                
                 {
+                    reminderTitle: 'Gig Reminder',
+                    reminderType: config.CONSTANT.REMINDER_TYPE.ONE_HOUR_BEFORE.toString(),
                     reminderDatetime: gigDetails.dateTime ,
                     reminderNotification
                 }
