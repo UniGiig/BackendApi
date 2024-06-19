@@ -44,6 +44,8 @@ const validateChatPush = (0, celebrate_1.celebrate)({
         title: celebrate_1.Joi.string().required(),
         message: celebrate_1.Joi.string().required(),
         notificationType: celebrate_1.Joi.string().required(),
+        theadId: celebrate_1.Joi.string().optional(),
+        isClient: celebrate_1.Joi.string().optional(),
         otherData: celebrate_1.Joi.object().required()
     }
 });
