@@ -42,7 +42,7 @@ let sendPush = async function (deviceId, deviceType, payload) {
             delete message.data.otherData.created;
             delete message.data.otherData.body;
             console.log("Other Data", message.data);
-            message.data = Object.assign(Object.assign(Object.assign({}, message.data), message.data.otherData), { receiverId: message.data.body.receiverId.length > 0 ? message.data.body.receiverId[0].toString() : "NA", senderId: message.data.body.senderId ? message.data.body.senderId.toString() : "NA", gigId: message.data.body.gigId ? message.data.body.gigId.toString() : "NA", userId: message.data.otherData.userId ? message.data.otherData.userId.toString() : "NA" });
+            message.data = Object.assign(Object.assign(Object.assign({}, message.data), message.data.otherData), { receiverId: message.data.body.receiverId.length > 0 ? message.data.body.receiverId[0].toString() : "NA", senderId: message.data.body.senderId ? message.data.body.senderId.toString() : "NA", gigId: message.data.body.gigId ? message.data.body.gigId.toString() : "NA", userId: message.data.otherData.userId ? message.data.otherData.userId.toString() : "NA", isClient: message.data.body.isClient ? message.data.body.isClient.toString() : "NA", theadId: message.data.body.theadId ? message.data.body.theadId.toString() : "NA" });
             // message.data.body = message.data.body;
             delete message.data.otherData;
             delete message.data.body;
