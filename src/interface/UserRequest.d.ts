@@ -67,6 +67,7 @@ export declare namespace UserRequest {
 		mobileNo: string,
 		zipcode: string,
 		otp?: string
+		linkedInURL: string
 	}
 
 	interface StudentSetupOtp extends UserData {
