@@ -9,8 +9,12 @@ const sendReminderPushNotification = (params) => {
     const reminderTask = () => push.sendUserRequestPush(reminderNotification);
     const adjustedDateTime = (0, appUtils_1.adjustDateTime)(reminderDatetime, reminderType);
     const reminderCronFormat = (0, appUtils_1.dateToCron)(adjustedDateTime);
+    const { senderId, receiverId } = reminderNotification;
+    const gigId = reminderNotification.otherData.gigId;
+    const key = `${senderId}-${receiverId}-${gigId}`;
+    console.log("Key", key);
     cron_1.cronUtils.scheduleTask({
-        key: `${reminderNotification.senderId}-${reminderNotification.receiverId}-${reminderType}`,
+        key: key,
         date: reminderCronFormat,
         title: reminderTitle,
     }, reminderTask);

@@ -14,9 +14,16 @@ export const sendReminderPushNotification = (params) => {
     
     const reminderCronFormat = dateToCron(adjustedDateTime)
 
+    const { senderId, receiverId } = reminderNotification
+    const gigId = reminderNotification.otherData.gigId
+
+    const key = `${senderId}-${receiverId}-${gigId}`
+
+    console.log("Key", key)
+
     cronUtils.scheduleTask(
         {
-            key: `${reminderNotification.senderId}-${reminderNotification.receiverId}-${reminderType}`, 
+            key: key, 
             date: reminderCronFormat , 
             title: reminderTitle,
         },

@@ -9,3 +9,9 @@ export interface ScheduledTask extends EventEmitter {
     start: () => void;
     stop: () => void;
 }
+
+enum ScheduledTaskStatus {
+    ACTIVE,
+    CANCELLED
+}
+    
