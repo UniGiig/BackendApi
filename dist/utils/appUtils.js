@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.userLoginResponse = exports.generatePassword = exports.isTimeExpired = exports.generateRandomString = exports.timeConversion = exports.validateLatLong = exports.basicAuthFunction = exports.makeBaseAuth = exports.stringifyNumber = exports.deleteFiles = exports.getDynamicName = exports.excelFilter = exports.convertStringDateToTimestamp = exports.convertTimestampToLocalDate = exports.convertTimestampToUnixDate = exports.convertTimestampToDate = exports.captalizeFirstLetter = exports.convertMillisToEndOfTheDay = exports.clean = exports.smallClean = exports.isValidMobileNumber = exports.stringReplace = exports.stringToBoolean = exports.isValidEmail = exports.getRandomOtp = exports.tinyUrl = exports.decodeBase64 = exports.encodeToBase64 = exports.CryptDataMD5 = exports.convertRegExpToString = exports.convertStringToRegExp = exports.calculateAge = exports.convertISODateToTimestamp = exports.failActionFunction = exports.toObjectId = exports.verifyHash = exports.encryptHashPassword = exports.genRandomString = exports.buildToken = exports.unsetInsertObject = exports.setInsertObject = exports.verifyEmailFormat = exports.formatedTimeWithZoneSync = exports.formatedDateTimeWithZoneSync = exports.formatedDateWithZoneSync = exports.formatedTimeDateWithZoneSync = exports.financialYearWithCustomDate = exports.getCurrentFinancialYear = exports.createIOSPushPayload = exports.createAndroidPushPayload = void 0;
-exports.get1HourBeforeDate = exports.dateToCron = exports.timeWithNext24Hours = exports.previousThirtyDate = exports.todaysDate = exports.basePath = exports.formatDateForCSV = exports.dateOfBeforeOneWeek = exports.dateOfPreviousWeek = exports.previousDate = exports.nextDate = exports.currentTimeInMillisecond = exports.nowTimeInMillisecond = exports.currentDate = exports.toFixedAmount = void 0;
+exports.adjustDateTime = exports.dateToCron = exports.timeWithNext24Hours = exports.previousThirtyDate = exports.todaysDate = exports.basePath = exports.formatDateForCSV = exports.dateOfBeforeOneWeek = exports.dateOfPreviousWeek = exports.previousDate = exports.nextDate = exports.currentTimeInMillisecond = exports.nowTimeInMillisecond = exports.currentDate = exports.toFixedAmount = void 0;
 const _ = require("lodash");
 // import * as atob from "atob";
 // import * as bcrypt from "bcrypt";
@@ -548,9 +548,9 @@ const dateToCron = (date) => {
     return cronTimeWithSeconds;
 };
 exports.dateToCron = dateToCron;
-const get1HourBeforeDate = (date) => {
-    const adjustedDate = new Date(date.getTime() - (1 * 60 * 60 * 1000));
+const adjustDateTime = (date, adjustBy) => {
+    const adjustedDate = new Date(date.getTime() - adjustBy);
     return adjustedDate;
 };
-exports.get1HourBeforeDate = get1HourBeforeDate;
+exports.adjustDateTime = adjustDateTime;
 //# sourceMappingURL=appUtils.js.map

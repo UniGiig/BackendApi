@@ -9,7 +9,7 @@ import * as push from "../../../utils/notificationManager";
 import * as appUtils from "../../../utils/appUtils";
 import { smsManager } from "./../../../lib/SmsManager";
 import { cronUtils } from "./../../../lib/cron";
-import { sendReminderPushNotification } from "src/utils/cron.util";
+import { sendReminderPushNotification } from "../../../utils/cron.util";
 export class GigController {
 
     async getGigs(params) {

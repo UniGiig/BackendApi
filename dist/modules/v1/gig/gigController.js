@@ -8,9 +8,9 @@ const gigHistoryDao_1 = require("./../gigHistory/gigHistoryDao");
 const notification_1 = require("../notification");
 const user_1 = require("../user");
 const push = require("../../../utils/notificationManager");
-const appUtils = require("../../../utils/appUtils");
 const SmsManager_1 = require("./../../../lib/SmsManager");
 const cron_1 = require("./../../../lib/cron");
+const cron_util_1 = require("../../../utils/cron.util");
 class GigController {
     async getGigs(params) {
         try {
@@ -189,6 +189,9 @@ class GigController {
                     otherData: Object.assign(Object.assign(Object.assign({}, params), gigDetails), { gigId: gigs.gigId })
                 };
             }
+            // Stop execution of scheduled reminder
+            const key = `${gigDetails.userId}-${params.Id}-${config.CONSTANT.REMINDER_TYPE.ONE_HOUR_BEFORE.toString()}`;
+            cron_1.cronUtils.stopTask(key);
             // Notification to the user who is hired for Gig
             notification_1.notificationDao.addNotification(userNotification);
             push.sendUserRequestPush(userNotification);
@@ -337,17 +340,6 @@ class GigController {
             // Notification to the user who is hired for Gig
             notification_1.notificationDao.addNotification(userNotification);
             push.sendUserRequestPush(userNotification);
-            // Setup Reminder
-            const gigStartDate = gigDetails.dateTime;
-            let hourBeforeGigStartDate = appUtils.get1HourBeforeDate(gigStartDate);
-            const currDateTime = new Date();
-            if (hourBeforeGigStartDate < currDateTime) {
-                hourBeforeGigStartDate = currDateTime;
-            }
-            const gigStartDateCronFormat = appUtils.dateToCron(hourBeforeGigStartDate);
-            console.log("gigDate => ", gigStartDate);
-            console.log("Reminder Scheduled Date =>", hourBeforeGigStartDate);
-            console.log("Reminder Cron Format", gigStartDateCronFormat);
             const reminderNotification = {
                 senderId: gigDetails.userId,
                 receiverId: studentGig.userId,
@@ -356,13 +348,14 @@ class GigController {
                 type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                 userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                 notificationType: config.CONSTANT.NOTIFICATIONS.GIG_REMINDER,
-                otherData: Object.assign(Object.assign(Object.assign({}, params), gigDetails), { gigId: params.gigId, reminder: true })
+                otherData: Object.assign(Object.assign(Object.assign({}, params), gigDetails), { gigId: params.gigId })
             };
-            const reminderTask = () => push.sendUserRequestPush(reminderNotification);
-            cron_1.cronUtils.scheduleTask({
-                date: gigStartDateCronFormat,
-                title: "Scheduled Gig Reminder",
-            }, reminderTask);
+            (0, cron_util_1.sendReminderPushNotification)({
+                reminderTitle: 'Gig Reminder',
+                reminderType: config.CONSTANT.REMINDER_TYPE.ONE_HOUR_BEFORE.toString(),
+                reminderDatetime: gigDetails.dateTime,
+                reminderNotification
+            });
             if (config.SERVER.ENVIRONMENT !== "development") {
                 const student = await user_1.userDao.findUserById({ _id: studentGig.userId });
                 SmsManager_1.smsManager.studentHired(student.countryCode, student.mobileNo, gigDetails.title, `${params.userData.firstName} ${params.userData.lastName}`);
