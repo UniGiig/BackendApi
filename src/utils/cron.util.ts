@@ -10,24 +10,48 @@ export const sendReminderPushNotification = (params) => {
     
     const reminderTask = () => push.sendUserRequestPush(reminderNotification)
 
+    console.log("dateTime object", reminderDatetime, typeof(reminderDatetime))
+
     const adjustedDateTime = adjustDateTime(reminderDatetime, reminderType)
+    console.log("Adjusted date",adjustedDateTime)
     
     const reminderCronFormat = dateToCron(adjustedDateTime)
+
+    console.log("Cron Format",reminderCronFormat)
 
     const { senderId, receiverId } = reminderNotification
     const gigId = reminderNotification.otherData.gigId
 
     const key = `${senderId}-${receiverId}-${gigId}`
 
-    console.log("Key", key)
+    console.log("Cron Key", key)
 
-    cronUtils.scheduleTask(
-        {
-            key: key, 
-            date: reminderCronFormat , 
-            title: reminderTitle,
-        },
-        reminderTask
-    )
+    if(cronUtils.taskExists(key)){
+
+        console.log("Task Exists:", "Rescheduling")
+        cronUtils.reschedule(
+            {
+                key: key, 
+                date: reminderCronFormat , 
+                title: reminderTitle,
+            },
+            reminderTask
+        )
+
+    }
+    else{
+        console.log("New Task Created")
+
+        cronUtils.scheduleTask(
+            {
+                key: key, 
+                date: reminderCronFormat , 
+                title: reminderTitle,
+            },
+            reminderTask
+        )
+    }
+
+    
 
 }
