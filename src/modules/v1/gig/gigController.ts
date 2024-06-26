@@ -174,13 +174,13 @@ export class GigController {
     async cancelGigs(params) {
         try {
 
-            const gigDetails = await gigDao.getStudentGigById(params);
+            const studentGigDetails = await gigDao.getStudentGigById(params);
 
-            if (!gigDetails) {
+            if (!studentGigDetails) {
                 return MESSAGES.ERROR.INVAILID_GIG_ID;
             }
 
-            if (gigDetails?.status === config.CONSTANT.GIG_STATUS.CANCELLED) {
+            if (studentGigDetails?.status === config.CONSTANT.GIG_STATUS.CANCELLED) {
                 return MESSAGES.ERROR.GIG_ALREADY_CANCELED;
             }
 
@@ -188,40 +188,43 @@ export class GigController {
             await gigDao.updateGigAsActive(gigs);
 
             let userNotification = {};
-            const gitDetails = await gigDao.getGigDetailsById({ Id: gigs.gigId });
+            const gigDetails = await gigDao.getGigDetailsById({ Id: gigs.gigId });
+
+            console.log("Student gig details", studentGigDetails)
+            console.log("Gig Details", gigDetails)
 
             if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
                 userNotification = {
                     senderId: params.userData.userId,
                     receiverId: gigs.userId,
                     title: "Gig Cancelled",
-                    message: `Unfortunately,${params.userData.firstName} has canceled your scheduled ‘${gitDetails.title}' gig.`,
+                    message: `Unfortunately,${params.userData.firstName} has canceled your scheduled ‘${gigDetails.title}' gig.`,
                     type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                     userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                     notificationType: config.CONSTANT.NOTIFICATIONS.GIG_CENCELLED,
                     otherData: { ...params, ...gigDetails, ...{ gigId: gigs.gigId } }
                 };
 
-                if (config.SERVER.ENVIRONMENT !== "development") {
+                // if (config.SERVER.ENVIRONMENT !== "development") {
                     const student = await userDao.findUserById({ _id: gigs.userId });
                     smsManager.studentGigCancelled(student.countryCode, student.mobileNo, gigDetails.title, params.userData.firstName);
-                }
+                // }
             } else {
                 userNotification = {
                     senderId: params.userData.userId,
-                    receiverId: gitDetails.userId,
+                    receiverId: gigDetails.userId,
                     title: "Gig Cancelled",
-                    message: `Unfortunately,${params.userData.firstName} has canceled your scheduled ‘${gitDetails.title}' gig.`,
+                    message: `Unfortunately,${params.userData.firstName} has canceled your scheduled ‘${gigDetails.title}' gig.`,
                     type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                     userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                     notificationType: config.CONSTANT.NOTIFICATIONS.GIG_CENCELLED,
                     otherData: { ...params, ...gigDetails, ...{ gigId: gigs.gigId } }
                 };
 
-                if (config.SERVER.ENVIRONMENT !== "development") {
-                    const client = await userDao.findUserById({ _id: gitDetails.userId });
+                // if (config.SERVER.ENVIRONMENT !== "development") {
+                    const client = await userDao.findUserById({ _id: gigDetails.userId });
                     smsManager.clientGigCancelled(client.countryCode, client.mobileNo, gigDetails.title, params.userData.firstName);
-                }
+                // }
                 
             }
             
