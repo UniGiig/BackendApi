@@ -1,37 +1,33 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.sendReminderPushNotification = void 0;
-const appUtils_1 = require("./appUtils");
 const push = require("../utils/notificationManager");
-const cron_1 = require("../lib/cron");
-const sendReminderPushNotification = (params) => {
-    const { reminderDatetime, reminderNotification, reminderTitle, reminderType } = params;
-    const reminderTask = () => push.sendUserRequestPush(reminderNotification);
-    console.log("dateTime object", reminderDatetime, typeof (reminderDatetime));
-    const adjustedDateTime = (0, appUtils_1.adjustDateTime)(reminderDatetime, reminderType);
-    console.log("Adjusted date", adjustedDateTime);
-    const reminderCronFormat = (0, appUtils_1.dateToCron)(adjustedDateTime);
-    console.log("Cron Format", reminderCronFormat);
-    const { senderId, receiverId } = reminderNotification;
-    const gigId = reminderNotification.otherData.gigId;
-    const key = `${senderId}-${receiverId}-${gigId}`;
-    console.log("Cron Key", key);
-    if (cron_1.cronUtils.taskExists(key)) {
-        console.log("Task Exists:", "Rescheduling");
-        cron_1.cronUtils.reschedule({
-            key: key,
-            date: reminderCronFormat,
-            title: reminderTitle,
-        }, reminderTask);
-    }
-    else {
-        console.log("New Task Created");
-        cron_1.cronUtils.scheduleTask({
-            key: key,
-            date: reminderCronFormat,
-            title: reminderTitle,
-        }, reminderTask);
-    }
+const constant_1 = require("../config/constant");
+const gigDao_1 = require("../modules/v1/gig/gigDao");
+const sendReminderPushNotification = async (params) => {
+    console.log("Sending Reminders");
+    const now = new Date();
+    // Start time: 1 hour from now
+    const startTime = new Date(now.getTime() + 60 * 60 * 1000);
+    // End time: 1 hour and 5 minutes from now
+    const endTime = new Date(now.getTime() + 65 * 60 * 1000);
+    const scheduledGigs = await gigDao_1.gigDao.getOnlyScheduledGigsClientAndApplicant();
+    scheduledGigs.forEach(gig => {
+        // Check if the dateToCheck is within the period
+        if (gig.gigStartDate >= startTime && gig.gigStartDate <= endTime) {
+            const reminderNotification = {
+                senderId: gig.clientId.toString(),
+                receiverId: gig.studentId.toString(),
+                title: "You have a gig scheduled in an hour!",
+                message: `Be sure to reach early`,
+                type: constant_1.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
+                userType: constant_1.CONSTANT.ACCOUNT_LEVEL.USER,
+                notificationType: constant_1.CONSTANT.NOTIFICATIONS.GIG_REMINDER,
+                otherData: Object.assign({ gigId: gig.gigId.toString() })
+            };
+            push.sendUserRequestPush(reminderNotification);
+        }
+    });
 };
 exports.sendReminderPushNotification = sendReminderPushNotification;
 //# sourceMappingURL=cron.util.js.map

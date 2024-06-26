@@ -1813,6 +1813,39 @@ class GigDao extends base_1.BaseDao {
             return Promise.reject(err);
         }
     }
+    async getOnlyScheduledGigsClientAndApplicant() {
+        try {
+            const aggPipeline = [{
+                    $match: {
+                        status: config.CONSTANT.GIG_STATUS.SCHEDULED
+                    }
+                }];
+            aggPipeline.push({
+                $lookup: {
+                    from: "studentgigs",
+                    localField: "_id",
+                    foreignField: "gigId",
+                    as: "applicants"
+                }
+            });
+            aggPipeline.push({
+                $unwind: "$applicants"
+            });
+            aggPipeline.push({
+                $project: {
+                    _id: 0,
+                    gigId: "$_id",
+                    clientId: "$userId",
+                    studentId: "$applicants.userId",
+                    gigStartDate: "$dateTime"
+                }
+            });
+            return await this.aggregate("gigs", aggPipeline, {});
+        }
+        catch (error) {
+            throw error;
+        }
+    }
 }
 exports.GigDao = GigDao;
 exports.gigDao = new GigDao();

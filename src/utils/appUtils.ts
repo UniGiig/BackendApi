@@ -560,11 +560,6 @@ const dateToCron = (date: Date) => {
 	
 }
 
-const adjustDateTime = (date: Date, adjustBy: number) => {
-	const adjustedDate = new Date(date.getTime() - adjustBy)
-	return adjustedDate
-}
-
 export {
 	createAndroidPushPayload,
 	createIOSPushPayload,
@@ -630,5 +625,4 @@ export {
 	previousThirtyDate,
 	timeWithNext24Hours,
 	dateToCron,
-	adjustDateTime
 };

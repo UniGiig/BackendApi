@@ -113,26 +113,6 @@ export class GigController {
                 // Notification to the user who is hired for Gig
                 notificationDao.addNotification(userNotification);
                 push.sendUserRequestPush(userNotification);
-
-                const reminderNotification = {
-                    senderId: params.userData._id,
-                    receiverId: studentGigDetails.userId,
-                    title: "You have a gig scheduled in an hour!",
-                    message: `Be sure to reach early`,
-                    type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
-                    userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
-                    notificationType: config.CONSTANT.NOTIFICATIONS.GIG_REMINDER,
-                    otherData: { ...params, ...gigDetail, ...{ gigId: params.gigId } }
-                };
-    
-                sendReminderPushNotification(                
-                    {
-                        reminderTitle: 'Gig Reminder',
-                        reminderType: config.CONSTANT.REMINDER_TYPE.ONE_HOUR_BEFORE.toString(),
-                        reminderDatetime: new Date(params.dateTime) ,
-                        reminderNotification
-                    }
-                )
             }
 
             return config.MESSAGES.SUCCESS.RESPONSE(gigUpdate);
@@ -222,9 +202,6 @@ export class GigController {
                     notificationType: config.CONSTANT.NOTIFICATIONS.GIG_CENCELLED,
                     otherData: { ...params, ...gigDetails, ...{ gigId: gigs.gigId } }
                 };
-
-                key = `${params.userData.userId}-${gigs.userId}-${gigs.gigId}`
-
             } else {
                 userNotification = {
                     senderId: params.userData.userId,
@@ -236,16 +213,8 @@ export class GigController {
                     notificationType: config.CONSTANT.NOTIFICATIONS.GIG_CENCELLED,
                     otherData: { ...params, ...gigDetails, ...{ gigId: gigs.gigId } }
                 };
-
-                key = `${gigDetails.userId}-${params.userData.userId}-${gigs.gigId}`
             }
-
-
-            // Stop execution of scheduled reminder
-
-            console.log("Cron Key",key)
            
-            cronUtils.stopTask(key);
             
 
             // Notification to the user who is hired for Gig
@@ -428,27 +397,6 @@ export class GigController {
             notificationDao.addNotification(userNotification);
             push.sendUserRequestPush(userNotification);
 
-            const reminderNotification = {
-                senderId: gigDetails.userId,
-				receiverId: studentGig.userId,
-				title: "You have a gig scheduled in an hour!",
-				message: `Be sure to reach early`,
-				type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
-				userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
-				notificationType: config.CONSTANT.NOTIFICATIONS.GIG_REMINDER,
-				otherData: { ...params, ...gigDetails, ...{ gigId: params.gigId } }
-			};
-
-            console.log("Scheduled Time", gigDetails.dateTime, typeof(gigDetails.dateTime))
-
-            sendReminderPushNotification(                
-                {
-                    reminderTitle: 'Gig Reminder',
-                    reminderType: config.CONSTANT.REMINDER_TYPE.ONE_HOUR_BEFORE.toString(),
-                    reminderDatetime: gigDetails.dateTime ,
-                    reminderNotification
-                }
-            )
 
             if (config.SERVER.ENVIRONMENT !== "development") {
                 const student = await userDao.findUserById({ _id: studentGig.userId });

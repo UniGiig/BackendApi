@@ -456,15 +456,6 @@ export const CONSTANT = {
         Demo_PANEL_LOGIN: "Demo_PANEL_LOGIN",
         CHANGE_PASSWORD: 'CHANGE_PASSWORD'
     },
-    REMINDER_TYPE: {
-        ONTIME : 0,
-        ONE_HOUR_BEFORE : 1 * 60 * 60 * 1000,
-        THREE_HOURS_BEFORE : 3 * 60 * 60 * 1000,
-        SIX_HOURS_BEFORE : 6 * 60 * 60 * 1000,
-        TWELVE_HOURS_BEFORE : 12 * 60 * 60 * 1000,
-        ONE_DAY_BEFORE : 24 * 60 * 60 * 1000,
-        THREE_DAYS_BEFORE : 72 * 60 * 60 * 1000
-    },
     ADMIN_TYPE: {
         ADMIN: "admin",
         SUBADMIN: "subadmin"

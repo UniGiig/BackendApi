@@ -1,57 +1,42 @@
-import { adjustDateTime, dateToCron } from "./appUtils"
 import * as push from "../utils/notificationManager";
-import { cronUtils } from "../lib/cron";
 import { CONSTANT } from "../config/constant";
+import { gigDao } from "../modules/v1/gig/gigDao";
 
 
-export const sendReminderPushNotification = (params) => {
+export const sendReminderPushNotification = async (params) => {
 
-    const { reminderDatetime, reminderNotification, reminderTitle, reminderType  } = params
+    console.log("Sending Reminders")
+
+    const now = new Date();
     
-    const reminderTask = () => push.sendUserRequestPush(reminderNotification)
-
-    console.log("dateTime object", reminderDatetime, typeof(reminderDatetime))
-
-    const adjustedDateTime = adjustDateTime(reminderDatetime, reminderType)
-    console.log("Adjusted date",adjustedDateTime)
+        // Start time: 1 hour from now
+    const startTime = new Date(now.getTime() + 60 * 60 * 1000);
     
-    const reminderCronFormat = dateToCron(adjustedDateTime)
+    // End time: 1 hour and 5 minutes from now
+    const endTime = new Date(now.getTime() + 65 * 60 * 1000);
 
-    console.log("Cron Format",reminderCronFormat)
+    const scheduledGigs = await gigDao.getOnlyScheduledGigsClientAndApplicant()
+    scheduledGigs.forEach(gig => {
 
-    const { senderId, receiverId } = reminderNotification
-    const gigId = reminderNotification.otherData.gigId
+        // Check if the dateToCheck is within the period
+        if( gig.gigStartDate >= startTime && gig.gigStartDate <= endTime){
 
-    const key = `${senderId}-${receiverId}-${gigId}`
+            const reminderNotification = {
+                senderId: gig.clientId.toString(),
+                receiverId: gig.studentId.toString(),
+                title: "You have a gig scheduled in an hour!",
+                message: `Be sure to reach early`,
+                type: CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
+                userType: CONSTANT.ACCOUNT_LEVEL.USER,
+                notificationType: CONSTANT.NOTIFICATIONS.GIG_REMINDER,
+                otherData: { ...{ gigId: gig.gigId.toString() } }
+            };
+        
+            push.sendUserRequestPush(reminderNotification)
+        }
 
-    console.log("Cron Key", key)
 
-    if(cronUtils.taskExists(key)){
+    });
 
-        console.log("Task Exists:", "Rescheduling")
-        cronUtils.reschedule(
-            {
-                key: key, 
-                date: reminderCronFormat , 
-                title: reminderTitle,
-            },
-            reminderTask
-        )
-
-    }
-    else{
-        console.log("New Task Created")
-
-        cronUtils.scheduleTask(
-            {
-                key: key, 
-                date: reminderCronFormat , 
-                title: reminderTitle,
-            },
-            reminderTask
-        )
-    }
-
-    
 
 }
