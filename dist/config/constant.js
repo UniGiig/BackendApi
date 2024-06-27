@@ -457,6 +457,16 @@ exports.CONSTANT = {
         Demo_PANEL_LOGIN: "Demo_PANEL_LOGIN",
         CHANGE_PASSWORD: 'CHANGE_PASSWORD'
     },
+    REMINDER_TYPE: {
+        ONTIME: "onTime",
+        ONE_HOUR_BEFORE: "oneHourBefore",
+        THREE_HOURS_BEFORE: "threeHourBefore",
+        SIX_HOURS_BEFORE: "sixHourBefore",
+        TWELVE_HOURS_BEFORE: "twelveHourBefore",
+        ONE_DAY_BEFORE: "oneDayBefore",
+        THREE_DAYS_BEFORE: "threeDaysBefore",
+        ONE_WEEK_BEFORE: "oneWeekBefore"
+    },
     ADMIN_TYPE: {
         ADMIN: "admin",
         SUBADMIN: "subadmin"

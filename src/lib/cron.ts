@@ -1,5 +1,5 @@
 const cron = require("node-cron");
-import { sendReminderPushNotification } from "../utils/cron.util";
+import { sendReminderForScheduledGig } from "../utils/cron.util";
 import * as config from "../config";
 import { BaseDao } from "../modules/v1/base";
 
@@ -22,7 +22,10 @@ export class CronUtils extends BaseDao {
 		task1 = cron.schedule("*/5 * * * *", async () => {
 			console.log("Task started at every 5 min for expiring gigs. But ignored and commented as per request by Abhilasha");
             // await gigController.cancelGigCron();
-			sendReminderPushNotification({})
+			sendReminderForScheduledGig(config.CONSTANT.REMINDER_TYPE.ONE_HOUR_BEFORE)
+			sendReminderForScheduledGig(config.CONSTANT.REMINDER_TYPE.ONE_DAY_BEFORE)
+			sendReminderForScheduledGig(config.CONSTANT.REMINDER_TYPE.THREE_DAYS_BEFORE)
+			sendReminderForScheduledGig(config.CONSTANT.REMINDER_TYPE.ONE_WEEK_BEFORE)
 
 		}, { scheduled: false });
 		task1.start();
