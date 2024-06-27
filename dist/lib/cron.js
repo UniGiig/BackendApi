@@ -22,6 +22,7 @@ class CronUtils extends base_1.BaseDao {
                 (0, cron_util_1.sendReminderForScheduledGig)(config.CONSTANT.REMINDER_TYPE.ONE_DAY_BEFORE);
                 (0, cron_util_1.sendReminderForScheduledGig)(config.CONSTANT.REMINDER_TYPE.THREE_DAYS_BEFORE);
                 (0, cron_util_1.sendReminderForScheduledGig)(config.CONSTANT.REMINDER_TYPE.ONE_WEEK_BEFORE);
+                (0, cron_util_1.sendReminderToClientForHiring)();
             }, { scheduled: false });
             task1.start();
         };

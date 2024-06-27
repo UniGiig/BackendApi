@@ -43,7 +43,7 @@ export const sendReminderForScheduledGig = async (reminderType: string) => {
 
     
 
-    const scheduledGigs = await gigDao.getOnlyScheduledGigsClientAndApplicant()
+    const scheduledGigs = await gigDao.getAllScheduledGigsClientAndApplicant()
     scheduledGigs.forEach(gig => {
 
         // Check if the dateToCheck is within the period
@@ -67,4 +67,48 @@ export const sendReminderForScheduledGig = async (reminderType: string) => {
             push.sendUserRequestPush(reminderNotification)
         }
     });
+}
+
+export const sendReminderToClientForHiring = async () => {
+
+    const activeGigs = await gigDao.getLatestApplicantForAllUnscheduledGig()
+    console.log("Latest Applicant", activeGigs)
+
+    const now = new Date()
+    const startTime = new Date(now.getTime() - 72 * 60 * 60 * 1000)
+    const endTime = new Date(startTime.getTime() + 5 * 60 * 1000)
+
+    activeGigs.forEach( gig => {
+
+
+        const latestApplicantDate = gig.latestApplicant.createdAt
+
+        // console.log("Start time", startTime)
+        // console.log("end time", endTime)
+        // console.log("gig start",latestApplicantDate )
+
+        if(latestApplicantDate >= startTime && latestApplicantDate <= endTime){
+            
+
+            const reminderNotification = {
+                senderId: gig.latestApplicant.userId.toString(),
+                receiverId: gig.clientId.toString(),
+                title: "You have a few applicants for your gig!",
+                message: `Be sure to reach out to them!`,
+                type: CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
+                userType: CONSTANT.ACCOUNT_LEVEL.USER,
+                notificationType: CONSTANT.NOTIFICATIONS.GIG_REMINDER,
+                otherData: { ...{ gigId: gig.gigId.toString() } }
+            };
+        
+            push.sendUserRequestPush(reminderNotification)
+        }
+    })
+
+
+
+
+
+
+
 }
