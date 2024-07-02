@@ -18,11 +18,12 @@ class CronUtils extends base_1.BaseDao {
             task1 = cron.schedule("*/1 * * * *", async () => {
                 console.log("Task started at every 5 min for expiring gigs. But ignored and commented as per request by Abhilasha");
                 // await gigController.cancelGigCron();
-                (0, cron_util_1.sendReminderForScheduledGig)(config.CONSTANT.REMINDER_TYPE.ONE_HOUR_BEFORE);
-                (0, cron_util_1.sendReminderForScheduledGig)(config.CONSTANT.REMINDER_TYPE.ONE_DAY_BEFORE);
-                (0, cron_util_1.sendReminderForScheduledGig)(config.CONSTANT.REMINDER_TYPE.THREE_DAYS_BEFORE);
-                (0, cron_util_1.sendReminderForScheduledGig)(config.CONSTANT.REMINDER_TYPE.ONE_WEEK_BEFORE);
-                (0, cron_util_1.sendReminderToClientForHiring)();
+                // sendReminderForScheduledGig(config.CONSTANT.REMINDER_TYPE.ONE_HOUR_BEFORE)
+                // sendReminderForScheduledGig(config.CONSTANT.REMINDER_TYPE.ONE_DAY_BEFORE)
+                // sendReminderForScheduledGig(config.CONSTANT.REMINDER_TYPE.THREE_DAYS_BEFORE)
+                // sendReminderForScheduledGig(config.CONSTANT.REMINDER_TYPE.ONE_WEEK_BEFORE)
+                // sendReminderToClientForHiring()
+                (0, cron_util_1.sendReminderToClientForGigCompletion)();
             }, { scheduled: false });
             task1.start();
         };

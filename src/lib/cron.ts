@@ -1,5 +1,5 @@
 const cron = require("node-cron");
-import { sendReminderForScheduledGig, sendReminderToClientForHiring } from "../utils/cron.util";
+import { sendReminderForScheduledGig, sendReminderToClientForGigCompletion, sendReminderToClientForHiring } from "../utils/cron.util";
 import * as config from "../config";
 import { BaseDao } from "../modules/v1/base";
 
@@ -27,6 +27,7 @@ export class CronUtils extends BaseDao {
 			sendReminderForScheduledGig(config.CONSTANT.REMINDER_TYPE.THREE_DAYS_BEFORE)
 			sendReminderForScheduledGig(config.CONSTANT.REMINDER_TYPE.ONE_WEEK_BEFORE)
 			sendReminderToClientForHiring()
+			sendReminderToClientForGigCompletion()
 
 		}, { scheduled: false });
 		task1.start();

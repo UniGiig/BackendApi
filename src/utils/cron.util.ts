@@ -105,8 +105,154 @@ export const sendReminderToClientForHiring = async () => {
         }
     })
 
+}
 
+export const sendReminderToClientForGigCompletion = async () => {
 
+    let startTime: Date, endTime: Date;
+
+    // Send reminders for time bounded scheduled gigs
+
+    let aggPipeline: any = [{
+        $match: {
+            isDateTimeFlexible: false,
+            status: CONSTANT.GIG_STATUS.SCHEDULED
+        }
+    }];
+
+    aggPipeline.push({
+        $lookup: {
+            from: "studentgigs",
+            localField: "_id",
+            foreignField: "gigId",
+            as: "hiredApplicant",
+            pipeline: [
+                { $match: { $expr: { $eq: ["$status", CONSTANT.GIG_STATUS.SCHEDULED] } } },
+                { $sort: { createdAt: -1 } },
+                { $limit: 1 }
+              ]
+        }
+    })
+
+    aggPipeline.push({
+        $unwind: "$hiredApplicant"
+    })
+
+    aggPipeline.push({
+        $project: {
+            _id: 0,
+            gigId: "$_id",
+            title: 1,
+            gigStartDate: "$dateTime",
+            clientId: "$userId",
+            hiredApplicant: 1
+        }
+    })
+
+    const boundedGigs = await gigDao.aggregate("gigs",aggPipeline, {})
+
+    // console.log("Bounded gigs", boundedGigs)
+    
+
+    const now = new Date()
+    startTime = new Date(now.getTime() - 24 * 60 * 60 * 1000)
+    endTime = new Date(startTime.getTime() + 5 * 60 * 1000)
+
+    boundedGigs.forEach( gig => {
+
+        // console.log("Start time", startTime)
+        // console.log("end time", endTime)
+        // console.log("gig start",gig.dateTime )
+
+        if(gig.dateTime >= startTime && gig.dateTime <= endTime){
+
+            const reminderNotification = {
+                senderId: gig.hiredApplicant.userId.toString(),
+                receiverId: gig.clientId.toString(),
+                title: `${gig.title}`,
+                message: `Be sure to mark the gig complete and rate the student!`,
+                type: CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
+                userType: CONSTANT.ACCOUNT_LEVEL.USER,
+                notificationType: CONSTANT.NOTIFICATIONS.GIG_REMINDER,
+                otherData: { ...{ gigId: gig.gigId.toString() } }
+            };
+        
+            push.sendUserRequestPush(reminderNotification)
+
+        }
+
+    })
+
+    // Send reminders for time unbounded scheduled gigs
+
+    aggPipeline = [{
+        $match: {
+            isDateTimeFlexible: true,
+            status: CONSTANT.GIG_STATUS.SCHEDULED
+        }
+    }];
+
+    aggPipeline.push({
+        $lookup: {
+            from: "studentgigs",
+            localField: "_id",
+            foreignField: "gigId",
+            as: "hiredApplicant",
+            pipeline: [
+                { $match: { $expr: { $eq: ["$status", CONSTANT.GIG_STATUS.SCHEDULED] } } },
+                { $sort: { createdAt: -1 } },
+                { $limit: 1 }
+                ]
+        }
+    })
+
+    aggPipeline.push({
+        $unwind: "$hiredApplicant"
+    })
+
+    aggPipeline.push({
+        $project: {
+            _id: 0,
+            gigId: "$_id",
+            title: 1,
+            clientId: "$userId",
+            hiredApplicant: 1
+        }
+    })
+
+    const unboundedGigs = await gigDao.aggregate("gigs",aggPipeline, {})
+
+    // console.log("unbounded Gigs", unboundedGigs)
+
+    startTime = new Date(now.getTime() - 336 * 60 * 60 * 1000)
+    endTime = new Date(startTime.getTime() + 5 * 60 * 1000)
+        
+
+    unboundedGigs.forEach( gig => {
+
+        const gigStartTime = gig.hiredApplicant.updatedAt
+        // console.log("Start time", startTime)
+        // console.log("end time", endTime)
+        // console.log("gig start",gigStartTime )
+
+        if(gigStartTime >= startTime && gigStartTime <= endTime){
+
+            const reminderNotification = {
+                senderId: gig.hiredApplicant.userId.toString(),
+                receiverId: gig.clientId.toString(),
+                title: `${gig.title}`,
+                message: `Be sure to mark the gig complete and rate the student!`,
+                type: CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
+                userType: CONSTANT.ACCOUNT_LEVEL.USER,
+                notificationType: CONSTANT.NOTIFICATIONS.GIG_REMINDER,
+                otherData: { ...{ gigId: gig.gigId.toString() } }
+            };
+        
+            push.sendUserRequestPush(reminderNotification)
+
+        }
+
+    })
 
 
 
