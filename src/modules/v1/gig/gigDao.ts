@@ -1381,8 +1381,14 @@ export class GigDao extends BaseDao {
                  userId: new mongoose.Types.ObjectId(params.userData._id),
                  status: { $nin: [config.CONSTANT.GIG_STATUS.APPLIED, config.CONSTANT.GIG_STATUS.SCHEDULED]} 
                 } });
+
+            let result = await this.aggregate("studentGigs", aggPipe, {})
+            console.log("Stage 1", result)
             
             aggPipe.push({ $project: { applyStatus: "$status", studentUserId: "$userId", gigId: 1 } });
+
+            result = await this.aggregate("studentGigs", aggPipe, {})
+            console.log("Stage 2", result)
 
             aggPipe.push({
                 $lookup: {
@@ -1402,20 +1408,34 @@ export class GigDao extends BaseDao {
                 }
             });
 
+            result = await this.aggregate("studentGigs", aggPipe, {})
+            console.log("Stage 3", result)
+
             aggPipe.push({
                 $unwind: {
                     path: "$gigs",
                     preserveNullAndEmptyArrays: true
                 }
             });
+            result = await this.aggregate("studentGigs", aggPipe, {})
+            console.log("Stage 4", result)
 
             aggPipe.push({ $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$gigs"] } } });
 
-            match.status = { $in: [ config.CONSTANT.GIG_STATUS.EXPIRED, config.CONSTANT.GIG_STATUS.CLOSED, config.CONSTANT.GIG_STATUS.COMPLETED]}
+            result = await this.aggregate("studentGigs", aggPipe, {})
+            console.log("Stage 5", result)
+
+            match['$or'] = [
+                { status: { $in: [ config.CONSTANT.GIG_STATUS.EXPIRED, config.CONSTANT.GIG_STATUS.CLOSED, config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.CANCELLED ] } },
+                { applyStatus: { $in: [ config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.CANCELLED ] } }
+            ]
 
             aggPipe.push({
                 $match: match
             });
+
+            result = await this.aggregate("studentGigs", aggPipe, {})
+            console.log("Stage 6", result)
 
             aggPipe.push({
                 $lookup: {
@@ -1438,12 +1458,18 @@ export class GigDao extends BaseDao {
                 }
             });
 
+            result = await this.aggregate("studentGigs", aggPipe, {})
+            console.log("Stage 7", result)
+
             aggPipe.push({
                 $unwind: {
                     path: "$client",
                     preserveNullAndEmptyArrays: true
                 }
             });
+
+            result = await this.aggregate("studentGigs", aggPipe, {})
+            console.log("Stage 8", result)
 
             if (params.search) {
                 aggPipe.push({
@@ -1498,6 +1524,9 @@ export class GigDao extends BaseDao {
                 }
             });
 
+            result = await this.aggregate("studentGigs", aggPipe, {})
+            console.log("Stage 9", result)
+
             aggPipe.push({
                 $unwind: {
                     path: "$students",
@@ -1505,13 +1534,22 @@ export class GigDao extends BaseDao {
                 }
             });
 
+            result = await this.aggregate("studentGigs", aggPipe, {})
+            console.log("Stage 10", result)
+
             aggPipe.push({
                 $sort: {
                     createdAt: -1
                 }
             });
 
+            result = await this.aggregate("studentGigs", aggPipe, {})
+            console.log("Stage 11", result)
+
             aggPipe.push({ $project: { gigs: 0 } });
+
+            result = await this.aggregate("studentGigs", aggPipe, {})
+            console.log("Stage 12", result)
             return await this.paginate("studentGigs", aggPipe, params.limit, params.pageNo)
         } catch (err) {
             throw err;

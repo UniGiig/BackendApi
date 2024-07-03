@@ -123,14 +123,14 @@ const sendReminderToClientForGigCompletion = async () => {
         }
     });
     const boundedGigs = await gigDao_1.gigDao.aggregate("gigs", aggPipeline, {});
-    console.log("Bounded gigs", boundedGigs);
+    // console.log("Bounded gigs", boundedGigs)
     const now = new Date();
     startTime = new Date(now.getTime() - 24 * 60 * 60 * 1000);
     endTime = new Date(startTime.getTime() + 5 * 60 * 1000);
     boundedGigs.forEach(gig => {
-        console.log("Start time", startTime);
-        console.log("end time", endTime);
-        console.log("gig start", gig.dateTime);
+        // console.log("Start time", startTime)
+        // console.log("end time", endTime)
+        // console.log("gig start",gig.dateTime )
         if (gig.dateTime >= startTime && gig.dateTime <= endTime) {
             const reminderNotification = {
                 senderId: gig.hiredApplicant.userId.toString(),
@@ -178,14 +178,14 @@ const sendReminderToClientForGigCompletion = async () => {
         }
     });
     const unboundedGigs = await gigDao_1.gigDao.aggregate("gigs", aggPipeline, {});
-    console.log("unbounded Gigs", unboundedGigs);
+    // console.log("unbounded Gigs", unboundedGigs)
     startTime = new Date(now.getTime() - 336 * 60 * 60 * 1000);
     endTime = new Date(startTime.getTime() + 5 * 60 * 1000);
     unboundedGigs.forEach(gig => {
         const gigStartTime = gig.hiredApplicant.updatedAt;
-        console.log("Start time", startTime);
-        console.log("end time", endTime);
-        console.log("gig start", gigStartTime);
+        // console.log("Start time", startTime)
+        // console.log("end time", endTime)
+        // console.log("gig start",gigStartTime )
         if (gigStartTime >= startTime && gigStartTime <= endTime) {
             const reminderNotification = {
                 senderId: gig.hiredApplicant.userId.toString(),
