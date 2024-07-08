@@ -45,7 +45,7 @@ export class ReviewController {
                     senderId: gigDetails.userId,
                     receiverId: params.studentId,
                     title: "Gig Rating",
-                    message: `UniGiig: ${params.userData.firstName} has rated you for ‘${gigDetails.title}’ gig.`,
+                    message: `UniGig: ${params.userData.firstName} has rated you for ‘${gigDetails.title}’ gig.`,
                     type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                     userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                     notificationType: config.CONSTANT.NOTIFICATIONS.GIG_RATED,

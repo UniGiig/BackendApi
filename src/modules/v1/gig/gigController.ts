@@ -250,7 +250,7 @@ export class GigController {
                     senderId: gigDetails.userId,
                     receiverId: element.userId,
                     title: "You have completed the gig successfully",
-                    message: `UniGiig: Congratulations for completing ‘${gigDetails.title}’ gig successfully!`,
+                    message: `UniGig: Congratulations for completing ‘${gigDetails.title}’ gig successfully!`,
                     type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                     userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                     notificationType: config.CONSTANT.NOTIFICATIONS.GIG_COMPLETED,
