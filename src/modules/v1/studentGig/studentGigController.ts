@@ -65,10 +65,11 @@ export class SavedGigController {
                 return Promise.reject(MESSAGES.ERROR.GIG_IS_NOT_EXIST);
             }
 
-            const applicationDetails = await studentGigDao.findStudentGig(params);
-            if (applicationDetails) {
+            const applicationDetails = await studentGigDao.findOne("studentGigs",{ userId: params.userId, gigId: params.gigId }, {}, {}, {})
+
+            if(applicationDetails.status==config.CONSTANT.GIG_STATUS.APPLIED){
                 return Promise.reject(MESSAGES.ERROR.STUDENT_ALREADY_APPLIED)
-            }
+            }      
 
             params.userId = params.userData._id;
 

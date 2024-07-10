@@ -57,10 +57,20 @@ export class StudentGigDao extends BaseDao {
                 userId: params.userData,
                 whyHireMe: params?.whyHireMe
             }
-            console.log("gig save data =>", data);
-            await this.save('studentGigs', data)
-            await this.findOneAndUpdate('users', { _id: params.userData._id }, {$inc: {'jobsApplied': 1}}, {})
-            await this.findOneAndUpdate('gigs', { _id: params.gigId }, {$inc : {'appliedUsers' : 1}}, {})
+
+            const applicationDetails = await this.findOne("studentGigs",{ userId: params.userId, gigId: params.gigId }, {}, {}, {})
+
+            if(applicationDetails){
+                await studentGigDao.findOneAndUpdate("studentGigs",{ userId: params.userId, gigId: params.gigId },{ status: config.CONSTANT.GIG_STATUS.APPLIED }, {})
+            }
+            else{
+                console.log("gig save data =>", data);
+                await this.save('studentGigs', data)
+                await this.findOneAndUpdate('users', { _id: params.userData._id }, {$inc: {'jobsApplied': 1}}, {})
+                await this.findOneAndUpdate('gigs', { _id: params.gigId }, {$inc : {'appliedUsers' : 1}}, {})
+            }
+
+            
         } catch (error) {
             return Promise.reject(error)
         }
