@@ -158,6 +158,56 @@ export class SmsManager {
 			return Promise.reject(error);
 		}
 	};
+
+	async studentGigCompleted(countryCode, mobileNo, giigName) {
+		try {
+			const sms = config.CONSTANT.SMS.TEMPLATES.GIG_COMPLETED.replace("GIIG_NAME", giigName);
+			console.log(sms);
+			return await this._sendMessage(countryCode, mobileNo, sms);
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	};
+
+	async studentGigRated(countryCode, mobileNo, giigName, clientName) {
+		try {
+			const sms = config.CONSTANT.SMS.TEMPLATES.STUDENT_RATED.replace("CLIENT_NAME", clientName).replace("GIIG_NAME", giigName);
+			console.log(sms);
+			return await this._sendMessage(countryCode, mobileNo, sms);
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	};
+
+	async studentGigCancelled(countryCode, mobileNo, giigName, clientName) {
+		try {
+			const sms = config.CONSTANT.SMS.TEMPLATES.STUDENT_GIG_CANCELLED.replace("CLIENT_NAME", clientName).replace("GIIG_NAME", giigName);
+			console.log(sms);
+			return await this._sendMessage(countryCode, mobileNo, sms);
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	};
+
+	async studentGigRescheduled(countryCode, mobileNo, giigName) {
+		try {
+			const sms = config.CONSTANT.SMS.TEMPLATES.STUDENT_GIG_RESCEDULED.replace("GIIG_NAME", giigName);
+			console.log(sms);
+			return await this._sendMessage(countryCode, mobileNo, sms);
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	};
+
+	async clientGigCancelled(countryCode, mobileNo, giigName, studentName) {
+		try {
+			const sms = config.CONSTANT.SMS.TEMPLATES.CLIENT_GIIG_CANCELLED.replace("STUDENT_NAME", studentName).replace("GIIG_NAME", giigName);
+			console.log(sms);
+			return await this._sendMessage(countryCode, mobileNo, sms);
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	};
 }
 
 export const smsManager = new SmsManager();

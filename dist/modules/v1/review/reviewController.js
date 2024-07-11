@@ -7,6 +7,8 @@ const reviewConstant_1 = require("./reviewConstant");
 const config = require("./../../../config");
 const notification_1 = require("../notification");
 const push = require("../../../utils/notificationManager");
+const user_1 = require("../user");
+const SmsManager_1 = require("./../../../lib/SmsManager");
 class ReviewController {
     async getAllReviews(params) {
         try {
@@ -52,6 +54,10 @@ class ReviewController {
                 // Notification to the user who is hired for Gig
                 notification_1.notificationDao.addNotification(userNotification);
                 push.sendUserRequestPush(userNotification);
+                if (config.SERVER.ENVIRONMENT !== "development" && params.userData.userType === config.CONSTANT.USER_TYPES.client) {
+                    const student = await user_1.userDao.findUserById({ _id: params.studentId });
+                    SmsManager_1.smsManager.studentGigRated(student.countryCode, student.mobileNo, gigDetails.title, params.userData.firstName);
+                }
                 await reviewDao_1.reviewDao.saveRating(params);
                 if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
                     await reviewDao_1.reviewDao.applyRatingToStudent({

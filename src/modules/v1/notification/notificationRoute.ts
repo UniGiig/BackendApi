@@ -89,5 +89,17 @@ export class NotificationRoute extends BaseRoute {
                 }
             });
 
+        this.router.post("/chat-push",
+            notificationValidator.validateChatPush,
+            auth.UserAuth,
+            async (req: any, res: any) => {
+                try {
+                    let result = await notificationController.sendPushNotification(req.body)
+                    return sendResp(res, result);
+                } catch (err) {
+                    return handleError(res, err);
+                }
+            });
+
     }
 }
