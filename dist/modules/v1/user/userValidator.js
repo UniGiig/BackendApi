@@ -145,6 +145,7 @@ exports.validateStudentSetup = (0, celebrate_1.celebrate)({
         lastName: celebrate_1.Joi.string().required(),
         countryCode: utils_1.fieldsValidator.countryCode['required'],
         mobileNo: utils_1.fieldsValidator.mobileNo["required"],
+        linkedInURL: celebrate_1.Joi.string().regex(/http(s)?:\/\/([\w]+\.)?linkedin\.com\/in\/[A-z0-9_-]+\/?/).message("LinkedIn URL incorrect").required(),
         // zipcode: Joi.number().min(10 ** 4).max(10 ** 5 - 1).required()
         // New examples that now work 01867 and 01867-3665
         zipcode: celebrate_1.Joi.string().regex(/^[0-9]{5}(-[0-9]{4})?$/)
