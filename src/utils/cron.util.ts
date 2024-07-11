@@ -72,7 +72,7 @@ export const sendReminderForScheduledGig = async (reminderType: string) => {
 export const sendReminderToClientForHiring = async () => {
 
     const activeGigs = await gigDao.getLatestApplicantForAllUnscheduledGig()
-    console.log("Latest Applicant", activeGigs)
+    // console.log("Latest Applicant", activeGigs)
 
     const now = new Date()
     const startTime = new Date(now.getTime() - 72 * 60 * 60 * 1000)
