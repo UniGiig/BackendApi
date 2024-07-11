@@ -112,6 +112,11 @@ export class GigController {
                 // Notification to the user who is hired for Gig
                 notificationDao.addNotification(userNotification);
                 push.sendUserRequestPush(userNotification);
+
+                if (config.SERVER.ENVIRONMENT !== "development" && params.userData.userType === config.CONSTANT.USER_TYPES.client) {
+                    const student = await userDao.findUserById({ _id: studentGigDetails.userId });
+                    smsManager.studentGigRescheduled(student.countryCode, student.mobileNo, gigDetail.title);
+                }
             }
 
             return config.MESSAGES.SUCCESS.RESPONSE(gigUpdate);
@@ -201,6 +206,11 @@ export class GigController {
                     notificationType: config.CONSTANT.NOTIFICATIONS.GIG_CENCELLED,
                     otherData: { ...params, ...gigDetails, ...{ gigId: gigs.gigId } }
                 };
+
+                if (config.SERVER.ENVIRONMENT !== "development") {
+                    const student = await userDao.findUserById({ _id: gigs.userId });
+                    smsManager.studentGigCancelled(student.countryCode, student.mobileNo, gigDetails.title, params.userData.firstName);
+                }
             } else {
                 userNotification = {
                     senderId: params.userData.userId,
@@ -212,6 +222,12 @@ export class GigController {
                     notificationType: config.CONSTANT.NOTIFICATIONS.GIG_CENCELLED,
                     otherData: { ...params, ...gigDetails, ...{ gigId: gigs.gigId } }
                 };
+
+                if (config.SERVER.ENVIRONMENT !== "development") {
+                    const client = await userDao.findUserById({ _id: gitDetails.userId });
+                    smsManager.clientGigCancelled(client.countryCode, client.mobileNo, gigDetails.title, params.userData.firstName);
+                }
+                
             }
            
             
@@ -243,14 +259,14 @@ export class GigController {
 
             const scheduledGigs = await gigDao.findScheduledGigsForStudent(params);
 
-            scheduledGigs.forEach(element => {
+            scheduledGigs.forEach(async element => {
                 gigDao.updateStudentSchduledGigsAsCompleted({Id: element._id});
 
                 const userNotification = {
                     senderId: gigDetails.userId,
                     receiverId: element.userId,
                     title: "You have completed the gig successfully",
-                    message: `UniGiig: Congratulations for completing ‘${gigDetails.title}’ gig successfully!`,
+                    message: `UniGig: Congratulations for completing ‘${gigDetails.title}’ gig successfully!`,
                     type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                     userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                     notificationType: config.CONSTANT.NOTIFICATIONS.GIG_COMPLETED,
@@ -260,6 +276,17 @@ export class GigController {
                 // Notification to the user who is hired for Gig
                 notificationDao.addNotification(userNotification);
                 push.sendUserRequestPush(userNotification);
+
+                if (config.SERVER.ENVIRONMENT !== "development") {
+                    if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
+                        const student = await userDao.findUserById({ _id: element.userId });
+                        smsManager.studentGigCompleted(student.countryCode, student.mobileNo, gigDetails.title);
+                    } else {
+                        const client = await userDao.findUserById({ _id: element.userId });
+                        smsManager.studentGigCompleted(client.countryCode, client.mobileNo, gigDetails.title);
+                    }
+                }
+
             });
             
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);

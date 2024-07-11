@@ -108,8 +108,8 @@ export class GigDao extends BaseDao {
             const query: any = {};
             query.gigId = params.Id;
 
-            const update: any = {};
-            update.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
+            // const update: any = {};
+            // update.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
 
             return await this.findLean("studentGigs", query, {}, {});
         } catch (err) {
