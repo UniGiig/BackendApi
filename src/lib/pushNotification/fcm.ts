@@ -52,7 +52,10 @@ export let sendPush = async function (deviceId, deviceType, payload) {
 				receiverId : message.data.body.receiverId.length > 0 ? message.data.body.receiverId[0].toString() : "NA",
 				senderId: message.data.body.senderId ? message.data.body.senderId.toString() : "NA",
 				gigId: message.data.body.gigId ? message.data.body.gigId.toString() : "NA",
-				userId: message.data.otherData.userId ? message.data.otherData.userId.toString() : "NA"
+				userId: message.data.otherData.userId ? message.data.otherData.userId.toString() : "NA",
+
+				isClient: message.data.body.isClient ? message.data.body.isClient.toString() : "NA",
+				theadId: message.data.body.theadId ? message.data.body.theadId.toString() : "NA",
 			};
 			// message.data.body = message.data.body;
 

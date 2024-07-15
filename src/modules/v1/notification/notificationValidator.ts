@@ -45,6 +45,8 @@ const validateChatPush = celebrate({
 		title: Joi.string().required(),
 		message: Joi.string().required(),
 		notificationType: Joi.string().required(),
+		theadId: Joi.string().optional(),
+		isClient: Joi.string().optional(),
 		otherData: Joi.object().required()
 	}
 
