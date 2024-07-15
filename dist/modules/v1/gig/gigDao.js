@@ -1277,7 +1277,10 @@ class GigDao extends base_1.BaseDao {
                 }
             });
             aggPipe.push({ $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$gigs"] } } });
-            match.status = { $in: [config.CONSTANT.GIG_STATUS.EXPIRED, config.CONSTANT.GIG_STATUS.CLOSED, config.CONSTANT.GIG_STATUS.COMPLETED] };
+            match['$or'] = [
+                { status: { $in: [config.CONSTANT.GIG_STATUS.EXPIRED, config.CONSTANT.GIG_STATUS.CLOSED, config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.CANCELLED] } },
+                { applyStatus: { $in: [config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.CANCELLED] } }
+            ];
             aggPipe.push({
                 $match: match
             });
