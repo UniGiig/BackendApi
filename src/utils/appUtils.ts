@@ -546,6 +546,20 @@ const createIOSPushPayload = function (data) {
 
 };
 
+const dateToCron = (date: Date) => {
+	const seconds = date.getSeconds();
+	const minutes = date.getMinutes();
+	const hours = date.getHours();
+	const dayOfMonth = date.getDate();
+	const month = date.getMonth() + 1; // getMonth() returns 0-11, so we add 1
+	const dayOfWeek = date.getDay();
+
+	const cronTimeWithSeconds = `${seconds} ${minutes} ${hours} ${dayOfMonth} ${month} * ${dayOfWeek}`;
+
+	return cronTimeWithSeconds
+	
+}
+
 export {
 	createAndroidPushPayload,
 	createIOSPushPayload,
@@ -609,5 +623,6 @@ export {
 	basePath,
 	todaysDate,
 	previousThirtyDate,
-	timeWithNext24Hours
+	timeWithNext24Hours,
+	dateToCron,
 };
