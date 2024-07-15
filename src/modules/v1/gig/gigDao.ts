@@ -1411,7 +1411,10 @@ export class GigDao extends BaseDao {
 
             aggPipe.push({ $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$gigs"] } } });
 
-            match.status = { $in: [ config.CONSTANT.GIG_STATUS.EXPIRED, config.CONSTANT.GIG_STATUS.CLOSED, config.CONSTANT.GIG_STATUS.COMPLETED]}
+            match['$or'] = [
+                { status: { $in: [ config.CONSTANT.GIG_STATUS.EXPIRED, config.CONSTANT.GIG_STATUS.CLOSED, config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.CANCELLED ] } },
+                { applyStatus: { $in: [ config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.CANCELLED ] } }
+            ]
 
             aggPipe.push({
                 $match: match
@@ -1512,6 +1515,7 @@ export class GigDao extends BaseDao {
             });
 
             aggPipe.push({ $project: { gigs: 0 } });
+
             return await this.paginate("studentGigs", aggPipe, params.limit, params.pageNo)
         } catch (err) {
             throw err;

@@ -51,11 +51,19 @@ export const CONSTANT = {
         INACTIVE: "inactive",
         DELETED: "deleted",
         APPLIED: "applied",
+        INTERESTED: "interested",
         HIRED:"hired",
         UNLIST: "unlist",
         CLOSED: "closed",
         COMPLETED: "completed",
         EXPIRED: "expired"
+    },
+    // Chat Status Valid Values
+    GIG_CHAT_STATUS: {
+        NO_COMMUNICATION:"noCommunication",
+        CLIENT_MESSAGED:"clientMessagedStudentDidNotReply",
+        STUDENT_MESSAGED:"studentMessagedClientDidNotReply",
+        ONGOING_COMMUNICATION:"ongoingCommunication"
     },
     RECURRING_TYPE: {
         ONETIME: 'onetime',

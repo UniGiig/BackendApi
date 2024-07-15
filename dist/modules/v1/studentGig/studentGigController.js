@@ -53,6 +53,18 @@ class SavedGigController {
             return Promise.reject(error);
         }
     }
+    async showInterestInGig(params) {
+        try {
+            const gigDetails = await gig_1.gigDao.getGigById({ Id: params.gigId });
+            if (!gigDetails) {
+                return Promise.reject(studentGigConstant_1.MESSAGES.ERROR.GIG_IS_NOT_EXIST);
+            }
+            return await studentGigDao_1.studentGigDao.showInterestInGig(params);
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
     async applyToGig(params) {
         try {
             const gigDetails = await gig_1.gigDao.getGigById({ Id: params.gigId });
@@ -60,7 +72,7 @@ class SavedGigController {
                 return Promise.reject(studentGigConstant_1.MESSAGES.ERROR.GIG_IS_NOT_EXIST);
             }
             const applicationDetails = await studentGigDao_1.studentGigDao.findStudentGig(params);
-            if (applicationDetails) {
+            if (applicationDetails.status === config.CONSTANT.GIG_STATUS.APPLIED) {
                 return Promise.reject(studentGigConstant_1.MESSAGES.ERROR.STUDENT_ALREADY_APPLIED);
             }
             params.userId = params.userData._id;
@@ -112,6 +124,29 @@ class SavedGigController {
     async getMyStudentGigs(params) {
         try {
             return await studentGigDao_1.studentGigDao.getMyStudentGigs(params);
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
+    // Update chat status of a student applied gig; uses studentId and gigId to retrieve and update
+    async updateChatStatus(params) {
+        try {
+            const { gigId, userId, isClient } = params;
+            const result = await studentGigDao_1.studentGigDao.findStudentGig({ gigId: gigId, userData: { _id: userId } });
+            if (!result) {
+                return Promise.reject(studentGigConstant_1.MESSAGES.ERROR.STUDENT_DID_NOT_APPLY_OR_SHOW_INTEREST);
+            }
+            let chatStatus = result.chatStatus;
+            if (chatStatus === config.CONSTANT.GIG_CHAT_STATUS.NO_COMMUNICATION) {
+                if (isClient)
+                    chatStatus = config.CONSTANT.GIG_CHAT_STATUS.CLIENT_MESSAGED;
+                else
+                    chatStatus = config.CONSTANT.GIG_CHAT_STATUS.STUDENT_MESSAGED;
+            }
+            else if ((isClient && chatStatus === config.CONSTANT.GIG_CHAT_STATUS.STUDENT_MESSAGED) || (!isClient && chatStatus === config.CONSTANT.GIG_CHAT_STATUS.CLIENT_MESSAGED))
+                chatStatus = config.CONSTANT.GIG_CHAT_STATUS.ONGOING_COMMUNICATION;
+            return await studentGigDao_1.studentGigDao.updateMyStudentGigs({ userId: userId, gigId: gigId }, { chatStatus: chatStatus });
         }
         catch (error) {
             return Promise.reject(error);

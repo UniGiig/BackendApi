@@ -72,6 +72,29 @@ class StudentGigRoute extends routes_1.BaseRoute {
                 (0, response_1.handleError)(res, error);
             }
         });
+        // route to show interest and create a studentGig
+        this.router.post("/show-interest", studentGigValidator.validateShowInterest, AuthToken_1.auth.UserAuth, userAccess_1.userAccess.activeUserType(models_1.UserType.student), async (req, res) => {
+            try {
+                const result = await studentGigController_1.studentGigController.showInterestInGig(req.body);
+                return (0, response_1.sendResp)(res, result);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
+        // route to update chat status of a student applied gig
+        this.router.put('/chat-status', studentGigValidator.validateUpdateChatStatus, AuthToken_1.auth.UserAuth, 
+        // userAccess.activeUserType(UserType.student || UserType.client),
+        async (req, res) => {
+            try {
+                const result = await studentGigController_1.studentGigController.updateChatStatus(req.body);
+                console.log("Result:", result);
+                return (0, response_1.sendResp)(res, result);
+            }
+            catch (error) {
+                (0, response_1.handleError)(res, error);
+            }
+        });
     }
 }
 exports.StudentGigRoute = StudentGigRoute;

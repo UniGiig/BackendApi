@@ -10,9 +10,9 @@ const studentGigSchema = new Schema({
     _id: { type: mongoose.Schema.Types.ObjectId, required: true, auto: true },
     userId: { type: mongoose.Schema.Types.ObjectId, required: true, index: true, ref: config.CONSTANT.DB_MODEL_REF.USERS },
     gigId: { type: mongoose.Schema.Types.ObjectId, required: true, index: true, ref: config.CONSTANT.DB_MODEL_REF.GIGS },
-    whyHireMe: { type: String, required: true },
-    reason: { type: String, default: "" },
-    status: { type: String, enum: Object.values(config.CONSTANT.GIG_STATUS), default: config.CONSTANT.GIG_STATUS.APPLIED }
+    whyHireMe: { type: String, default: "" },
+    status: { type: String, enum: Object.values(config.CONSTANT.GIG_STATUS), default: config.CONSTANT.GIG_STATUS.INTERESTED },
+    chatStatus: { type: String, enum: Object.values(config.CONSTANT.GIG_CHAT_STATUS), default: config.CONSTANT.GIG_CHAT_STATUS.NO_COMMUNICATION }
 }, {
     versionKey: false,
     timestamps: true

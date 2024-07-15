@@ -44,15 +44,42 @@ class StudentGigDao extends base_1.BaseDao {
             throw err;
         }
     }
-    async applyToGig(params) {
+    async showInterestInGig(params) {
         try {
             const data = {
                 gigId: params.gigId,
-                userId: params.userData,
-                whyHireMe: params === null || params === void 0 ? void 0 : params.whyHireMe
+                userId: params.userData._id,
             };
-            console.log("gig save data =>", data);
-            await this.save('studentGigs', data);
+            const result = await this.findOneLean('studentGigs', data, {}, {});
+            if (!result) {
+                console.log("gig save data =>", data);
+                return await this.save('studentGigs', data);
+            }
+            else
+                return studentGigConstant_1.MESSAGES.ERROR.STUDENT_ALREADY_INTERESTED;
+        }
+        catch (error) {
+            return Promise.reject(error);
+        }
+    }
+    async applyToGig(params) {
+        try {
+            let updates = {
+                whyHireMe: params === null || params === void 0 ? void 0 : params.whyHireMe,
+                status: config.CONSTANT.GIG_STATUS.APPLIED
+            };
+            const result = await this.findOneAndUpdate('studentGigs', { gigId: params.gigId, userData: { _id: params.userId } }, updates, {});
+            // If StudentGig doesn't exist, then create new entry
+            if (!result) {
+                let data = {
+                    gigId: params.gigId,
+                    userId: params.userData,
+                    whyHireMe: params === null || params === void 0 ? void 0 : params.whyHireMe,
+                    status: config.CONSTANT.GIG_STATUS.APPLIED
+                };
+                console.log("gig save data =>", data);
+                await this.save('studentGigs', data);
+            }
             await this.findOneAndUpdate('users', { _id: params.userData._id }, { $inc: { 'jobsApplied': 1 } }, {});
             await this.findOneAndUpdate('gigs', { _id: params.gigId }, { $inc: { 'appliedUsers': 1 } }, {});
         }
@@ -137,6 +164,10 @@ class StudentGigDao extends base_1.BaseDao {
             }
         });
         return gigs;
+    }
+    async updateMyStudentGigs(params, update) {
+        const { userId, gigId } = params;
+        return await this.findOneAndUpdate('studentGigs', { userId: userId, gigId: gigId }, update, {});
     }
 }
 exports.StudentGigDao = StudentGigDao;
