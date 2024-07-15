@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.validateReadNotification = exports.validateNotificationList = void 0;
+exports.validateChatPush = exports.validateReadNotification = exports.validateNotificationList = void 0;
 const constant_1 = require("../../../config/constant");
 const celebrate_1 = require("celebrate");
 const validateNotificationList = (0, celebrate_1.celebrate)({
@@ -37,4 +37,17 @@ const validateReadNotification = (0, celebrate_1.celebrate)({
     }
 });
 exports.validateReadNotification = validateReadNotification;
+const validateChatPush = (0, celebrate_1.celebrate)({
+    body: {
+        senderId: celebrate_1.Joi.string().required(),
+        receiverId: celebrate_1.Joi.string().required(),
+        title: celebrate_1.Joi.string().required(),
+        message: celebrate_1.Joi.string().required(),
+        notificationType: celebrate_1.Joi.string().required(),
+        theadId: celebrate_1.Joi.string().optional(),
+        isClient: celebrate_1.Joi.string().optional(),
+        otherData: celebrate_1.Joi.object().required()
+    }
+});
+exports.validateChatPush = validateChatPush;
 //# sourceMappingURL=notificationValidator.js.map

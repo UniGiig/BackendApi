@@ -168,7 +168,8 @@ export const CONSTANT = {
         GIG_COMPLETED: "gigCompleted",
         GIG_CENCELLED: "gigCancelled",
         GIG_RESCEHDULED: "gigRescheduled",
-        GIG_RATED: "gigRated"
+        GIG_RATED: "gigRated",
+        GIG_REMINDER: "gigReminder"
     },
     GIG_ACTIONS: {
         UPDATE: "update",
@@ -423,8 +424,8 @@ export const CONSTANT = {
             FORGOT_PWD_EMAIL: "Reset Password Request",
             RESET_PASSWORD: "Reset password link",
             VERIFY_EMAIL: "Verify e-mail address",
-            WELCOME: "Complete Your UniGiig Registration - Verify Your Email",
-            STUDENT_RESET_PASSWORD: 'Reset Your UniGiig Password - Confirm Your Email',
+            WELCOME: "Complete Your UniGig Registration - Verify Your Email",
+            STUDENT_RESET_PASSWORD: 'Reset Your UniGig Password - Confirm Your Email',
             CARSH_EMAIL: "Demo App Crash Email",
             IMPORT_SHEET_FAILURE: "Import Sheet Failure",
             CONTACT_US: "Contact Us"
@@ -463,6 +464,16 @@ export const CONSTANT = {
         Demo_PANEL_LOGIN: "Demo_PANEL_LOGIN",
         CHANGE_PASSWORD: 'CHANGE_PASSWORD'
     },
+    REMINDER_TYPE: {
+        ONTIME : "onTime",
+        ONE_HOUR_BEFORE : "oneHourBefore",
+        THREE_HOURS_BEFORE : "threeHourBefore",
+        SIX_HOURS_BEFORE : "sixHourBefore",
+        TWELVE_HOURS_BEFORE : "twelveHourBefore",
+        ONE_DAY_BEFORE : "oneDayBefore",
+        THREE_DAYS_BEFORE : "threeDaysBefore",
+        ONE_WEEK_BEFORE : "oneWeekBefore"
+    },
     ADMIN_TYPE: {
         ADMIN: "admin",
         SUBADMIN: "subadmin"
@@ -475,7 +486,16 @@ export const CONSTANT = {
         TEMPLATES: {
             SEND_OTP: "Use this otp to verify your mobile number OTP_NUMBER - UniGiig",
             STUDENT_APPLIED: "UniGiig: STUDENT_NAME has applied to your GIIG_NAME gig.",
-            HIRED_STUDENT: "UniGiig: Congratulations! You are hired for GIIG_NAME by CLIENT_NAME"
+            HIRED_STUDENT: "UniGiig: Congratulations! You are hired for GIIG_NAME by CLIENT_NAME",
+            GIG_COMPLETED: "UniGiig: Congratulations for completing GIIG_NAME gig successfully!",
+
+            STUDENT_RATED: "UniGiig: CLIENT_NAME as rated you for GIIG_NAME gig.",
+            STUDENT_GIG_RESCEDULED: "UniGiig: Your GIIG_NAME gig is resceduled to a different time.",
+
+
+            STUDENT_GIG_CANCELLED: "UniGiig: Unfortunately, CLIENT_NAME as canceled your sceduled GIIG_NAME gig.",
+            CLIENT_GIIG_CANCELLED: "UniGiig: Unfortunately, STUDENT_NAME has canceled your sceduled GIIG_NAME gig."
+
         }
     }
 };

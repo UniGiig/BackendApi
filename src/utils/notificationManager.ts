@@ -97,7 +97,9 @@ export const sendUserRequestPush = async (params) => {
 			"userType": config.CONSTANT.ACCOUNT_LEVEL.USER,
 			"otherData" : params,
 			"notificationType": params.notificationType,
-			"gigId": params.otherData?.gigId || ""
+			"gigId": params.otherData?.gigId || "",
+			"isClient": params.otherData?.isClient || "",
+			"theadId": params.otherData?.theadId || ""
 		};
 		// let step2 = await notificationDao.addNotification(noticiationData);
 

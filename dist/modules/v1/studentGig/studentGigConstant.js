@@ -33,6 +33,11 @@ exports.MESSAGES = {
             statusCode: config_1.CONSTANT.HTTP_STATUS_CODE.NO_CONTENT,
             message: "Sorry, No such gig exists",
             type: "GIG_IS_NOT_EXIST"
+        },
+        STUDENT_DID_NOT_APPLY_OR_SHOW_INTEREST: {
+            statusCode: config_1.CONSTANT.HTTP_STATUS_CODE.NO_CONTENT,
+            message: "Student did not apply or show interest",
+            type: "STUDENT_DID_NOT_APPLY_OR_SHOW_INTEREST"
         }
     }
 };

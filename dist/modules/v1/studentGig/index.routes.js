@@ -87,9 +87,8 @@ class StudentGigRoute extends routes_1.BaseRoute {
         // userAccess.activeUserType(UserType.student || UserType.client),
         async (req, res) => {
             try {
-                const { gigId, userId, chatStatus } = req.body;
-                const result = await studentGigController_1.studentGigController.updateChatStatus({ gigId, userId, chatStatus });
-                // console.log("Result:",result)
+                const result = await studentGigController_1.studentGigController.updateChatStatus(req.body);
+                console.log("Result:", result);
                 return (0, response_1.sendResp)(res, result);
             }
             catch (error) {

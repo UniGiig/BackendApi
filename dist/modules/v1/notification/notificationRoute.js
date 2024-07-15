@@ -68,6 +68,15 @@ class NotificationRoute extends routes_1.BaseRoute {
                 return (0, response_1.handleError)(res, err);
             }
         });
+        this.router.post("/chat-push", notificationValidator.validateChatPush, AuthToken_1.auth.UserAuth, async (req, res) => {
+            try {
+                let result = await notificationController_1.notificationController.sendPushNotification(req.body);
+                return (0, response_1.sendResp)(res, result);
+            }
+            catch (err) {
+                return (0, response_1.handleError)(res, err);
+            }
+        });
     }
 }
 exports.NotificationRoute = NotificationRoute;

@@ -117,6 +117,7 @@ export const SERVER: Server = {
 		NAME: "",
 	},
     FCM_SERVER_KEY: process.env["FCM_SERVER_KEY"] || '',
+    FCM_DATABASE_URL: process.env["DATABASE_URL"] || '',
     FIRESTORE: {
         PROJECT_ID : process.env["FIRESTORE_PROJECT_ID"],
         KEY_FILE_NAME: process.env["FIRESTORE_FILE_NAME"]

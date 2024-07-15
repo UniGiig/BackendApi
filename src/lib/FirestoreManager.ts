@@ -7,6 +7,7 @@ import * as config from "../config";
 export class FirestoreDb {
 
 	db: any;
+	public connection: any;
 	constructor() { }
 
 	connectDb = () => {
@@ -16,6 +17,7 @@ export class FirestoreDb {
 			admin.initializeApp({
 				credential: admin.credential.cert(serviceAccount)
 			});
+			this.connection = admin;
 
 			this.db = admin.firestore();
 			console.log("Firestore Connected");
@@ -24,6 +26,10 @@ export class FirestoreDb {
 			console.log("Firestore Error", err);
 			return err;
 		}
+	}
+
+	fcm = () => {
+		return this.connection;
 	}
 
 	listenObserver = async () => {

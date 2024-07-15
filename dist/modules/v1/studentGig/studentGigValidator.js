@@ -42,7 +42,7 @@ exports.validateUpdateChatStatus = (0, celebrate_1.celebrate)({
     body: {
         gigId: celebrate_1.Joi.string().required(),
         userId: celebrate_1.Joi.string().required(),
-        chatStatus: celebrate_1.Joi.string().valid(config_1.CONSTANT.GIG_CHAT_STATUS.NO_COMMUNICATION, config_1.CONSTANT.GIG_CHAT_STATUS.CLIENT_MESSAGED, config_1.CONSTANT.GIG_CHAT_STATUS.STUDENT_MESSAGED, config_1.CONSTANT.GIG_CHAT_STATUS.ONGOING_COMMUNICATION).required()
+        isClient: celebrate_1.Joi.boolean().required()
     }
 });
 //# sourceMappingURL=studentGigValidator.js.map

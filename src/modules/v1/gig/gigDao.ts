@@ -42,6 +42,7 @@ export class GigDao extends BaseDao {
 
             const update: any = {};
             update.status = config.CONSTANT.GIG_STATUS.CANCELLED;
+            update.reason = params.reason;
 
             return await this.findOneAndUpdate("studentGigs", query, update, { new: true });
         } catch (err) {
@@ -107,8 +108,8 @@ export class GigDao extends BaseDao {
             const query: any = {};
             query.gigId = params.Id;
 
-            const update: any = {};
-            update.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
+            // const update: any = {};
+            // update.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
 
             return await this.findLean("studentGigs", query, {}, {});
         } catch (err) {
@@ -172,6 +173,18 @@ export class GigDao extends BaseDao {
         try {
             const query: any = {};
             query._id = params.Id;
+            return await this.findOneLean("studentGigs", query, {}, {});
+        } catch (err) {
+            throw err
+        }
+    }
+
+    async getStudentScheduledGigById(params, isActive = false) {
+        try {
+            const query: any = {};
+            query.gigId = params.Id;
+            query.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
+            
             return await this.findOneLean("studentGigs", query, {}, {});
         } catch (err) {
             throw err
@@ -247,14 +260,14 @@ export class GigDao extends BaseDao {
                 $match: match
             });
 
-            aggPipe.push({
-                $addFields: {
-                    endTime:
-                    {
-                        $cond: { if: { $eq: ["$isEndDate", true] }, then: "$endDateTime", else: new Date(nextDay) }
-                    }
-                }
-            });
+            // aggPipe.push({
+            //     $addFields: {
+            //         endTime:
+            //         {
+            //             $cond: { if: { $eq: ["$isEndDate", true] }, then: "$endDateTime", else: new Date(nextDay) }
+            //         }
+            //     }
+            // });
 
             // if (params.gigType == config.CONSTANT.GIG_LIST_TYPE.PAST) {
             //     matchTwo.status = { $eq: config.CONSTANT.GIG_STATUS.SCHEDULED };
@@ -270,9 +283,9 @@ export class GigDao extends BaseDao {
             //     matchTwo.endTime = { $gte: new Date(todaysDate) };
             // }
 
-            aggPipe.push({
-                $match: matchTwo
-            });
+            // aggPipe.push({
+            //     $match: matchTwo
+            // });
 
             aggPipe.push({
                 $lookup: {
@@ -997,6 +1010,7 @@ export class GigDao extends BaseDao {
                     $in: [config.CONSTANT.GIG_STATUS.UNLIST,
                     config.CONSTANT.GIG_STATUS.PAST,
                     config.CONSTANT.GIG_STATUS.COMPLETED,
+                    config.CONSTANT.GIG_STATUS.ACTIVE,
                     config.CONSTANT.GIG_STATUS.EXPIRED
                     ]
                 }
@@ -1068,7 +1082,7 @@ export class GigDao extends BaseDao {
                                 "$expr": {
                                     "$and": [
                                         { "$eq": ["$gigId", "$$gigId"] },
-                                        { "$in": ["$status", [config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.SCHEDULED]] }
+                                        { "$in": ["$status", [config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.CANCELLED, config.CONSTANT.GIG_STATUS.SCHEDULED]] }
                                     ]
                                 }
                             }
@@ -1098,10 +1112,10 @@ export class GigDao extends BaseDao {
                             }
                         },
                         {
-                            $addFields: { applicationId: "$_id" }
+                            $addFields: { applicationId: "$_id", hiringStatus: "$status" }
                         },
                         { $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$user"] } } },
-                        { $project: { applicationId: 1, ...this.projectUser }}
+                        { $project: { applicationId: 1, hiringStatus: 1, ...this.projectUser }}
                     ],
                     as: "hiredStudent"
                 }
@@ -1110,7 +1124,7 @@ export class GigDao extends BaseDao {
             aggPipe.push({
                 $unwind: {
                     path: "$hiredStudent",
-                    preserveNullAndEmptyArrays: true
+                    preserveNullAndEmptyArrays: false
                 }
             });
 
@@ -1397,7 +1411,10 @@ export class GigDao extends BaseDao {
 
             aggPipe.push({ $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$gigs"] } } });
 
-            match.status = { $in: [ config.CONSTANT.GIG_STATUS.EXPIRED, config.CONSTANT.GIG_STATUS.CLOSED, config.CONSTANT.GIG_STATUS.COMPLETED]}
+            match['$or'] = [
+                { status: { $in: [ config.CONSTANT.GIG_STATUS.EXPIRED, config.CONSTANT.GIG_STATUS.CLOSED, config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.CANCELLED ] } },
+                { applyStatus: { $in: [ config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.CANCELLED ] } }
+            ]
 
             aggPipe.push({
                 $match: match
@@ -1498,6 +1515,7 @@ export class GigDao extends BaseDao {
             });
 
             aggPipe.push({ $project: { gigs: 0 } });
+
             return await this.paginate("studentGigs", aggPipe, params.limit, params.pageNo)
         } catch (err) {
             throw err;
@@ -1997,6 +2015,88 @@ export class GigDao extends BaseDao {
         } catch (err) {
             return Promise.reject(err);
         }
+    }
+
+    async getAllScheduledGigsClientAndApplicant(){
+        try {
+            const aggPipeline: any = [{
+                $match: {
+                    status: config.CONSTANT.GIG_STATUS.SCHEDULED
+                }
+            }];
+
+            aggPipeline.push({
+                $lookup: {
+                    from: "studentgigs",
+                    localField: "_id",
+                    foreignField: "gigId",
+                    as: "applicants"
+                }
+            })
+
+            aggPipeline.push({
+                $unwind: "$applicants"
+            })
+
+            aggPipeline.push({
+                $project: {
+                    _id: 0,
+                    gigId: "$_id",
+                    clientId: "$userId",
+                    studentId: "$applicants.userId",
+                    gigStartDate: "$dateTime"
+                  }
+            })
+
+            return await this.aggregate("gigs",aggPipeline, {})
+            
+        } catch (error) {
+            throw error
+        }
+    }
+
+    async getLatestApplicantForAllUnscheduledGig(){
+        try {
+
+            const aggPipeline: any = [{
+                $match: {
+                    status: config.CONSTANT.GIG_STATUS.ACTIVE
+                }
+            }];
+
+            aggPipeline.push({
+                $lookup: {
+                    from: "studentgigs",
+                    localField: "_id",
+                    foreignField: "gigId",
+                    as: "latestApplicant",
+                    pipeline: [
+                        { $match: { $expr: { $eq: ["$status", config.CONSTANT.GIG_STATUS.APPLIED] } } },
+                        { $sort: { createdAt: -1 } },
+                        { $limit: 1 }
+                      ]
+                }
+            })
+
+            aggPipeline.push({
+                $unwind: "$latestApplicant"
+            })
+
+            aggPipeline.push({
+                $project: {
+                    _id: 0,
+                    gigId: "$_id",
+                    clientId: "$userId",
+                    latestApplicant: 1
+                }
+            })
+
+            return await this.aggregate("gigs",aggPipeline, {})
+            
+        } catch (error) {
+            throw error
+        }
+
     }
 }
 

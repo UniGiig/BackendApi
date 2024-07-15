@@ -38,7 +38,24 @@ const validateReadNotification = celebrate({
 	}
 })
 
+const validateChatPush = celebrate({
+    body: {
+		senderId: Joi.string().required(),
+		receiverId: Joi.string().required(),
+		title: Joi.string().required(),
+		message: Joi.string().required(),
+		notificationType: Joi.string().required(),
+		theadId: Joi.string().optional(),
+		isClient: Joi.string().optional(),
+		otherData: Joi.object().required()
+	}
+
+
+	
+})
+
 export {
 	validateNotificationList,
-	validateReadNotification
+	validateReadNotification,
+	validateChatPush
 };

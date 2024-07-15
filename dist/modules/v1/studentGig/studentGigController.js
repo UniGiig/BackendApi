@@ -131,8 +131,21 @@ class SavedGigController {
     }
     // Update chat status of a student applied gig; uses studentId and gigId to retrieve and update
     async updateChatStatus(params) {
-        const { gigId, userId, chatStatus } = params;
         try {
+            const { gigId, userId, isClient } = params;
+            const result = await studentGigDao_1.studentGigDao.findStudentGig({ gigId: gigId, userData: { _id: userId } });
+            if (!result) {
+                return Promise.reject(studentGigConstant_1.MESSAGES.ERROR.STUDENT_DID_NOT_APPLY_OR_SHOW_INTEREST);
+            }
+            let chatStatus = result.chatStatus;
+            if (chatStatus === config.CONSTANT.GIG_CHAT_STATUS.NO_COMMUNICATION) {
+                if (isClient)
+                    chatStatus = config.CONSTANT.GIG_CHAT_STATUS.CLIENT_MESSAGED;
+                else
+                    chatStatus = config.CONSTANT.GIG_CHAT_STATUS.STUDENT_MESSAGED;
+            }
+            else if ((isClient && chatStatus === config.CONSTANT.GIG_CHAT_STATUS.STUDENT_MESSAGED) || (!isClient && chatStatus === config.CONSTANT.GIG_CHAT_STATUS.CLIENT_MESSAGED))
+                chatStatus = config.CONSTANT.GIG_CHAT_STATUS.ONGOING_COMMUNICATION;
             return await studentGigDao_1.studentGigDao.updateMyStudentGigs({ userId: userId, gigId: gigId }, { chatStatus: chatStatus });
         }
         catch (error) {

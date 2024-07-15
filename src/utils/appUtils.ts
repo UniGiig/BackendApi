@@ -525,7 +525,7 @@ const createIOSPushPayload = function (data) {
 	// data.image = data.image ? data.image : "https://s3.amazonaws.com/appinventiv-development/ustandby/15644684745409Ri3K.png";
 	data.contentType = data.image ? "image" : "text"; // video, audio, gif, text
 	data.category = "action"; // to show buttons
-	data.mutableContent = 1;
+	data.mutableContent = "1";
 	data.threadId = "RichPush";
 	set = this.setInsertObject(data, set, fieldsToFill);
 	if (set.otherData.otherData) {
@@ -545,6 +545,20 @@ const createIOSPushPayload = function (data) {
 	};
 
 };
+
+const dateToCron = (date: Date) => {
+	const seconds = date.getSeconds();
+	const minutes = date.getMinutes();
+	const hours = date.getHours();
+	const dayOfMonth = date.getDate();
+	const month = date.getMonth() + 1; // getMonth() returns 0-11, so we add 1
+	const dayOfWeek = date.getDay();
+
+	const cronTimeWithSeconds = `${seconds} ${minutes} ${hours} ${dayOfMonth} ${month} * ${dayOfWeek}`;
+
+	return cronTimeWithSeconds
+	
+}
 
 export {
 	createAndroidPushPayload,
@@ -609,5 +623,6 @@ export {
 	basePath,
 	todaysDate,
 	previousThirtyDate,
-	timeWithNext24Hours
+	timeWithNext24Hours,
+	dateToCron,
 };

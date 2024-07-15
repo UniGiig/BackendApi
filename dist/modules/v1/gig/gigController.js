@@ -79,10 +79,11 @@ class GigController {
             const reschedule = Object.assign(Object.assign(Object.assign({}, gigDetail), params), { gigId, action: config.CONSTANT.GIG_ACTIONS.RESCHEDULE });
             gigHistoryDao_1.gigHistoryDao.addGigHistory(reschedule);
             const gigUpdate = await gigDao_1.gigDao.rescheduleGig(params);
-            const studentGigDetails = await gigDao_1.gigDao.getStudentGigById({ Id: params.gigId });
-            if (studentGigDetails.status === config.CONSTANT.GIG_STATUS.SCHEDULED) {
+            const studentGigDetails = await gigDao_1.gigDao.getStudentScheduledGigById({ Id: params.gigId });
+            console.log("Reschedule Time", params.dateTime, typeof (params.dateTime));
+            if ((studentGigDetails === null || studentGigDetails === void 0 ? void 0 : studentGigDetails.status) === config.CONSTANT.GIG_STATUS.SCHEDULED) {
                 const userNotification = {
-                    senderId: params.userData.userId,
+                    senderId: params.userData._id,
                     receiverId: studentGigDetails.userId,
                     title: "Gig Rescheduled",
                     message: `Your '${gigDetail.title}' gig is rescheduled to a different time.`,
@@ -94,6 +95,10 @@ class GigController {
                 // Notification to the user who is hired for Gig
                 notification_1.notificationDao.addNotification(userNotification);
                 push.sendUserRequestPush(userNotification);
+                if (config.SERVER.ENVIRONMENT !== "development" && params.userData.userType === config.CONSTANT.USER_TYPES.client) {
+                    const student = await user_1.userDao.findUserById({ _id: studentGigDetails.userId });
+                    SmsManager_1.smsManager.studentGigRescheduled(student.countryCode, student.mobileNo, gigDetail.title);
+                }
             }
             return config.MESSAGES.SUCCESS.RESPONSE(gigUpdate);
         }
@@ -162,6 +167,7 @@ class GigController {
             const gigs = await gigDao_1.gigDao.cancelGig(params);
             await gigDao_1.gigDao.updateGigAsActive(gigs);
             let userNotification = {};
+            let key = "";
             const gitDetails = await gigDao_1.gigDao.getGigDetailsById({ Id: gigs.gigId });
             if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
                 userNotification = {
@@ -174,6 +180,10 @@ class GigController {
                     notificationType: config.CONSTANT.NOTIFICATIONS.GIG_CENCELLED,
                     otherData: Object.assign(Object.assign(Object.assign({}, params), gigDetails), { gigId: gigs.gigId })
                 };
+                if (config.SERVER.ENVIRONMENT !== "development") {
+                    const student = await user_1.userDao.findUserById({ _id: gigs.userId });
+                    SmsManager_1.smsManager.studentGigCancelled(student.countryCode, student.mobileNo, gigDetails.title, params.userData.firstName);
+                }
             }
             else {
                 userNotification = {
@@ -186,6 +196,10 @@ class GigController {
                     notificationType: config.CONSTANT.NOTIFICATIONS.GIG_CENCELLED,
                     otherData: Object.assign(Object.assign(Object.assign({}, params), gigDetails), { gigId: gigs.gigId })
                 };
+                if (config.SERVER.ENVIRONMENT !== "development") {
+                    const client = await user_1.userDao.findUserById({ _id: gitDetails.userId });
+                    SmsManager_1.smsManager.clientGigCancelled(client.countryCode, client.mobileNo, gigDetails.title, params.userData.firstName);
+                }
             }
             // Notification to the user who is hired for Gig
             notification_1.notificationDao.addNotification(userNotification);
@@ -207,13 +221,13 @@ class GigController {
             }
             const gigs = await gigDao_1.gigDao.updateGigAsComplete(params);
             const scheduledGigs = await gigDao_1.gigDao.findScheduledGigsForStudent(params);
-            scheduledGigs.forEach(element => {
+            scheduledGigs.forEach(async (element) => {
                 gigDao_1.gigDao.updateStudentSchduledGigsAsCompleted({ Id: element._id });
                 const userNotification = {
                     senderId: gigDetails.userId,
                     receiverId: element.userId,
                     title: "You have completed the gig successfully",
-                    message: `UniGiig: Congratulations for completing ‘${gigDetails.title}’ gig successfully!`,
+                    message: `UniGig: Congratulations for completing ‘${gigDetails.title}’ gig successfully!`,
                     type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                     userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                     notificationType: config.CONSTANT.NOTIFICATIONS.GIG_COMPLETED,
@@ -222,6 +236,16 @@ class GigController {
                 // Notification to the user who is hired for Gig
                 notification_1.notificationDao.addNotification(userNotification);
                 push.sendUserRequestPush(userNotification);
+                if (config.SERVER.ENVIRONMENT !== "development") {
+                    if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
+                        const student = await user_1.userDao.findUserById({ _id: element.userId });
+                        SmsManager_1.smsManager.studentGigCompleted(student.countryCode, student.mobileNo, gigDetails.title);
+                    }
+                    else {
+                        const client = await user_1.userDao.findUserById({ _id: element.userId });
+                        SmsManager_1.smsManager.studentGigCompleted(client.countryCode, client.mobileNo, gigDetails.title);
+                    }
+                }
             });
             return config.MESSAGES.SUCCESS.RESPONSE(gigs);
         }
@@ -309,6 +333,7 @@ class GigController {
         try {
             const gigDetails = await gigDao_1.gigDao.getGigById({ Id: params.gigId }, true);
             const studentGig = await gigDao_1.gigDao.getStudentAppliedGig(params);
+            // TODO: check if user has opted for reminders and for what duration
             if (!gigDetails) {
                 return Promise.reject(gigConstant_1.MESSAGES.ERROR.INVAILID_GIG_ID);
             }
@@ -329,7 +354,7 @@ class GigController {
                 type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                 userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                 notificationType: config.CONSTANT.NOTIFICATIONS.STUDENT_HIRED,
-                otherData: Object.assign(Object.assign(Object.assign({}, params), gigDetails), { gigId: params.gigId })
+                otherData: Object.assign(Object.assign(Object.assign({}, params), gigDetails), { gigId: params.gigId, reminder: true })
             };
             // Notification to the user who is hired for Gig
             notification_1.notificationDao.addNotification(userNotification);

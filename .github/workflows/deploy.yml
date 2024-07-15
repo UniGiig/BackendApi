@@ -17,7 +17,9 @@ jobs:
       uses: actions/setup-node@v4
       with:
         node-version: '18'
-    
+    - name: Install pm2
+      run: npm install -g pm2
+      
     - name: Install dependencies
       run: npm install
     
@@ -28,8 +30,16 @@ jobs:
         username: ${{ secrets.EC2_USERNAME }}
         key: ${{ secrets.SSH_PRIVATE_KEY }}
         script: |
+          sudo apt-get update
+          sudo apt-get install -y curl
+        
+          # Install Node.js and npm
+          curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+          sudo apt-get install -y nodejs
+          
           cd ../../var/www/html/backend
           git pull https://${{ secrets.GIT_USER }}:${{ secrets.GIT_PASS }}@github.com/UniGiig/BackendApi.git
-    - name: Install pm2
-      run: |
-        sudo su && npm install -g pm2 && pm2 reload 0
+          npm install
+
+          sudo npm i -g pm2
+          pm2 restart Unigiig

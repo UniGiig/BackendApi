@@ -268,6 +268,7 @@ export class UserController {
                 lastName: params.lastName,
                 otpCreated: new Date(),
                 otp: otp,
+                linkedInURL: params.linkedInURL,
                 countryCode: params.countryCode,
                 mobileNo: params.mobileNo,
                 zipcode: params.zipcode

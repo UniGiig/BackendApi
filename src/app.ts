@@ -11,6 +11,8 @@ import { Request, Response, NextFunction } from "express";
 import { mongoDb, CONSTANT } from "./config"
 import { ApiRoutes } from "./routes/v1/index.route";
 import { firestoreDb  } from "./lib/FirestoreManager";
+
+import { cronUtils } from "./lib/cron";
 //import { SocketMain } from "./socket/main";
 
 import * as path from "path";
@@ -30,8 +32,8 @@ class App {
     this.initConfig();
     
     // new Elasticsearch().createConnection();
-    firestoreDb.connectDb();
-    firestoreDb.listenObserver();
+    // firestoreDb.connectDb();
+    // firestoreDb.listenObserver();
   }
 
   public app: express.Application;
@@ -92,6 +94,8 @@ class App {
     // this.app.use(passports.initialize());
     // this.app.use(passports.session());
     this.app.use(express.static(path.join(__dirname, "../public"))); //creating public folder router
+
+    cronUtils.init();
   }
 
   private routes(): void {
