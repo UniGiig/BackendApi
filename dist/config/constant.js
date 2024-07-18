@@ -417,8 +417,8 @@ exports.CONSTANT = {
             FORGOT_PWD_EMAIL: "Reset Password Request",
             RESET_PASSWORD: "Reset password link",
             VERIFY_EMAIL: "Verify e-mail address",
-            WELCOME: "Complete Your UniGiig Registration - Verify Your Email",
-            STUDENT_RESET_PASSWORD: 'Reset Your UniGiig Password - Confirm Your Email',
+            WELCOME: "Complete Your UniGig Registration - Verify Your Email",
+            STUDENT_RESET_PASSWORD: 'Reset Your UniGig Password - Confirm Your Email',
             CARSH_EMAIL: "Demo App Crash Email",
             IMPORT_SHEET_FAILURE: "Import Sheet Failure",
             CONTACT_US: "Contact Us"
@@ -466,14 +466,14 @@ exports.CONSTANT = {
     SMS: {
         TOKEN: "[TOKEN]",
         TEMPLATES: {
-            SEND_OTP: "Use this otp to verify your mobile number OTP_NUMBER - UniGiig",
-            STUDENT_APPLIED: "UniGiig: STUDENT_NAME has applied to your GIIG_NAME gig.",
-            HIRED_STUDENT: "UniGiig: Congratulations! You are hired for GIIG_NAME by CLIENT_NAME",
-            GIG_COMPLETED: "UniGiig: Congratulations for completing GIIG_NAME gig successfully!",
-            STUDENT_RATED: "UniGiig: CLIENT_NAME as rated you for GIIG_NAME gig.",
-            STUDENT_GIG_RESCEDULED: "UniGiig: Your GIIG_NAME gig is resceduled to a different time.",
-            STUDENT_GIG_CANCELLED: "UniGiig: Unfortunately, CLIENT_NAME as canceled your sceduled GIIG_NAME gig.",
-            CLIENT_GIIG_CANCELLED: "UniGiig: Unfortunately, STUDENT_NAME has canceled your sceduled GIIG_NAME gig."
+            SEND_OTP: "Use this otp to verify your mobile number OTP_NUMBER - UniGig",
+            STUDENT_APPLIED: "UniGig: STUDENT_NAME has applied to your GIIG_NAME gig.",
+            HIRED_STUDENT: "UniGig: Congratulations! You are hired for GIIG_NAME by CLIENT_NAME",
+            GIG_COMPLETED: "UniGig: Congratulations for completing GIIG_NAME gig successfully!",
+            STUDENT_RATED: "UniGig: CLIENT_NAME as rated you for GIIG_NAME gig.",
+            STUDENT_GIG_RESCEDULED: "UniGig: Your GIIG_NAME gig is resceduled to a different time.",
+            STUDENT_GIG_CANCELLED: "UniGig: Unfortunately, CLIENT_NAME as canceled your sceduled GIIG_NAME gig.",
+            CLIENT_GIIG_CANCELLED: "UniGig: Unfortunately, STUDENT_NAME has canceled your sceduled GIIG_NAME gig."
         }
     }
 };

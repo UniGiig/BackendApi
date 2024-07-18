@@ -52,7 +52,6 @@ class StudentGigDao extends base_1.BaseDao {
                 whyHireMe: params === null || params === void 0 ? void 0 : params.whyHireMe
             };
             const applicationDetails = await this.findOne("studentGigs", { userId: params.userId, gigId: params.gigId }, {}, {}, {});
-            console.log("Application details", applicationDetails);
             if (applicationDetails) {
                 await exports.studentGigDao.findOneAndUpdate("studentGigs", { userId: params.userId, gigId: params.gigId }, { status: config.CONSTANT.GIG_STATUS.APPLIED }, {});
             }
