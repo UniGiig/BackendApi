@@ -160,7 +160,8 @@ export const CONSTANT = {
         GIG_COMPLETED: "gigCompleted",
         GIG_CENCELLED: "gigCancelled",
         GIG_RESCEHDULED: "gigRescheduled",
-        GIG_RATED: "gigRated"
+        GIG_RATED: "gigRated",
+        GIG_REMINDER: "gigReminder"
     },
     GIG_ACTIONS: {
         UPDATE: "update",
@@ -454,6 +455,16 @@ export const CONSTANT = {
         ADMIN_LOGIN: "ADMIN_LOGIN",
         Demo_PANEL_LOGIN: "Demo_PANEL_LOGIN",
         CHANGE_PASSWORD: 'CHANGE_PASSWORD'
+    },
+    REMINDER_TYPE: {
+        ONTIME : "onTime",
+        ONE_HOUR_BEFORE : "oneHourBefore",
+        THREE_HOURS_BEFORE : "threeHourBefore",
+        SIX_HOURS_BEFORE : "sixHourBefore",
+        TWELVE_HOURS_BEFORE : "twelveHourBefore",
+        ONE_DAY_BEFORE : "oneDayBefore",
+        THREE_DAYS_BEFORE : "threeDaysBefore",
+        ONE_WEEK_BEFORE : "oneWeekBefore"
     },
     ADMIN_TYPE: {
         ADMIN: "admin",

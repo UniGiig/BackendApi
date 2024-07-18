@@ -1440,7 +1440,10 @@ export class GigDao extends BaseDao {
 
             aggPipe.push({ $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$gigs"] } } });
 
-            match.status = { $in: [ config.CONSTANT.GIG_STATUS.EXPIRED, config.CONSTANT.GIG_STATUS.CLOSED, config.CONSTANT.GIG_STATUS.COMPLETED]}
+            match['$or'] = [
+                { status: { $in: [ config.CONSTANT.GIG_STATUS.EXPIRED, config.CONSTANT.GIG_STATUS.CLOSED, config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.CANCELLED ] } },
+                { applyStatus: { $in: [ config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.CANCELLED ] } }
+            ]
 
             aggPipe.push({
                 $match: match
@@ -1541,6 +1544,7 @@ export class GigDao extends BaseDao {
             });
 
             aggPipe.push({ $project: { gigs: 0 } });
+
             return await this.paginate("studentGigs", aggPipe, params.limit, params.pageNo)
         } catch (err) {
             throw err;
@@ -2040,6 +2044,88 @@ export class GigDao extends BaseDao {
         } catch (err) {
             return Promise.reject(err);
         }
+    }
+
+    async getAllScheduledGigsClientAndApplicant(){
+        try {
+            const aggPipeline: any = [{
+                $match: {
+                    status: config.CONSTANT.GIG_STATUS.SCHEDULED
+                }
+            }];
+
+            aggPipeline.push({
+                $lookup: {
+                    from: "studentgigs",
+                    localField: "_id",
+                    foreignField: "gigId",
+                    as: "applicants"
+                }
+            })
+
+            aggPipeline.push({
+                $unwind: "$applicants"
+            })
+
+            aggPipeline.push({
+                $project: {
+                    _id: 0,
+                    gigId: "$_id",
+                    clientId: "$userId",
+                    studentId: "$applicants.userId",
+                    gigStartDate: "$dateTime"
+                  }
+            })
+
+            return await this.aggregate("gigs",aggPipeline, {})
+            
+        } catch (error) {
+            throw error
+        }
+    }
+
+    async getLatestApplicantForAllUnscheduledGig(){
+        try {
+
+            const aggPipeline: any = [{
+                $match: {
+                    status: config.CONSTANT.GIG_STATUS.ACTIVE
+                }
+            }];
+
+            aggPipeline.push({
+                $lookup: {
+                    from: "studentgigs",
+                    localField: "_id",
+                    foreignField: "gigId",
+                    as: "latestApplicant",
+                    pipeline: [
+                        { $match: { $expr: { $eq: ["$status", config.CONSTANT.GIG_STATUS.APPLIED] } } },
+                        { $sort: { createdAt: -1 } },
+                        { $limit: 1 }
+                      ]
+                }
+            })
+
+            aggPipeline.push({
+                $unwind: "$latestApplicant"
+            })
+
+            aggPipeline.push({
+                $project: {
+                    _id: 0,
+                    gigId: "$_id",
+                    clientId: "$userId",
+                    latestApplicant: 1
+                }
+            })
+
+            return await this.aggregate("gigs",aggPipeline, {})
+            
+        } catch (error) {
+            throw error
+        }
+
     }
 }
 
