@@ -9,7 +9,7 @@ class StudentGigDao extends base_1.BaseDao {
     async getApplicants(params, userData) {
         return await this.find('studentGigs', { gigId: params.gigId }, {}, {}, {}, {}, {
             path: 'userId',
-            select: 'firstName lastName profilePicture aboutYourSelf jobsCompleted userType zipcode pushNotificationKey isPushNotification'
+            select: 'firstName lastName profilePicture aboutYourSelf jobsCompleted userType zipcode pushNotificationKey isPushNotification linkedInURL'
         });
     }
     async getApplicant(params, userData) {

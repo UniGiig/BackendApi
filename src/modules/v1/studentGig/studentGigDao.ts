@@ -10,7 +10,7 @@ export class StudentGigDao extends BaseDao {
         
         return await this.find('studentGigs', {gigId: params.gigId}, {}, {}, {}, {}, {
             path: 'userId',
-            select: 'firstName lastName profilePicture aboutYourSelf jobsCompleted userType zipcode pushNotificationKey isPushNotification'
+            select: 'firstName lastName profilePicture aboutYourSelf jobsCompleted userType zipcode pushNotificationKey isPushNotification linkedInURL'
          })
     }
 
