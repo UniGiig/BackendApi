@@ -371,9 +371,38 @@ export class GigDao extends BaseDao {
             });
 
             aggPipe.push({
+                $lookup: {
+                    from: "studentgigs",
+                    let: { gigId: "$_id", userId: new mongoose.Types.ObjectId(params.userData._id)},
+                    pipeline: [
+                        {
+                            "$match": {
+                                "$expr": {
+                                    "$and": [
+                                        { "$eq": ["$gigId", "$$gigId"] },
+                                        { "$eq": ["$userId", "$$userId"] },
+                                        { "$eq": ["$status", config.CONSTANT.GIG_STATUS.CANCELLED] },
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    as: "userCancelledGigs"
+                }
+            })
+
+            aggPipe.push({
+                $addFields: {
+                    isUserCancelled: { $cond: { if: { $isArray: "$userCancelledGigs" }, then: { $size: "$userCancelledGigs" }, else: 0 } }
+                }
+            });
+
+
+            aggPipe.push({
                 $project: {
                     appliedGigs: 0,
-                    userAppliedGigs: 0
+                    userAppliedGigs: 0,
+                    userCancelledGigs: 0
                 }
             });
 

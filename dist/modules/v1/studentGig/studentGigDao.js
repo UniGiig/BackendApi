@@ -9,7 +9,7 @@ class StudentGigDao extends base_1.BaseDao {
     async getApplicants(params, userData) {
         return await this.find('studentGigs', { gigId: params.gigId }, {}, {}, {}, {}, {
             path: 'userId',
-            select: 'firstName lastName profilePicture aboutYourSelf jobsCompleted userType zipcode pushNotificationKey isPushNotification'
+            select: 'firstName lastName profilePicture aboutYourSelf jobsCompleted userType zipcode pushNotificationKey isPushNotification linkedInURL'
         });
     }
     async getApplicant(params, userData) {
@@ -51,10 +51,16 @@ class StudentGigDao extends base_1.BaseDao {
                 userId: params.userData,
                 whyHireMe: params === null || params === void 0 ? void 0 : params.whyHireMe
             };
-            console.log("gig save data =>", data);
-            await this.save('studentGigs', data);
-            await this.findOneAndUpdate('users', { _id: params.userData._id }, { $inc: { 'jobsApplied': 1 } }, {});
-            await this.findOneAndUpdate('gigs', { _id: params.gigId }, { $inc: { 'appliedUsers': 1 } }, {});
+            const applicationDetails = await this.findOne("studentGigs", { userId: params.userId, gigId: params.gigId }, {}, {}, {});
+            if (applicationDetails) {
+                await exports.studentGigDao.findOneAndUpdate("studentGigs", { userId: params.userId, gigId: params.gigId }, { status: config.CONSTANT.GIG_STATUS.APPLIED }, {});
+            }
+            else {
+                console.log("gig save data =>", data);
+                await this.save('studentGigs', data);
+                await this.findOneAndUpdate('users', { _id: params.userData._id }, { $inc: { 'jobsApplied': 1 } }, {});
+                await this.findOneAndUpdate('gigs', { _id: params.gigId }, { $inc: { 'appliedUsers': 1 } }, {});
+            }
         }
         catch (error) {
             return Promise.reject(error);
