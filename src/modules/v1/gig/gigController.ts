@@ -8,7 +8,6 @@ import { userDao } from "../user";
 import * as push from "../../../utils/notificationManager";
 import * as appUtils from "../../../utils/appUtils";
 import { smsManager } from "./../../../lib/SmsManager";
-import { cronUtils } from "./../../../lib/cron";
 export class GigController {
 
     async getGigs(params) {
@@ -91,7 +90,6 @@ export class GigController {
             gigHistoryDao.addGigHistory(reschedule);
 
             const gigUpdate = await gigDao.rescheduleGig(params);
-
 
             const studentGigDetails = await gigDao.getStudentScheduledGigById({ Id: params.gigId });
 
@@ -226,7 +224,6 @@ export class GigController {
                 // }
                 
             }
-           
             
 
             // Notification to the user who is hired for Gig
@@ -387,7 +384,6 @@ export class GigController {
             const gigDetails = await gigDao.getGigById({ Id: params.gigId}, true);
             const studentGig = await gigDao.getStudentAppliedGig(params);
 
-            // TODO: check if user has opted for reminders and for what duration
 
             if (!gigDetails) {
                 return Promise.reject(MESSAGES.ERROR.INVAILID_GIG_ID);
@@ -413,13 +409,12 @@ export class GigController {
 				type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
 				userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
 				notificationType: config.CONSTANT.NOTIFICATIONS.STUDENT_HIRED,
-				otherData: { ...params, ...gigDetails, ...{ gigId: params.gigId, reminder: true } }
+				otherData: { ...params, ...gigDetails, ...{gigId: params.gigId } }
 			};
 
             // Notification to the user who is hired for Gig
             notificationDao.addNotification(userNotification);
             push.sendUserRequestPush(userNotification);
-
 
             if (config.SERVER.ENVIRONMENT !== "development") {
                 const student = await userDao.findUserById({ _id: studentGig.userId });

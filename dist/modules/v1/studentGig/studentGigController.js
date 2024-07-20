@@ -55,15 +55,16 @@ class SavedGigController {
     }
     async applyToGig(params) {
         try {
-            const gigDetails = await gig_1.gigDao.getGigById({ Id: params.gigId });
+            // Check if gig exists and is active
+            const gigDetails = await gig_1.gigDao.getGigById({ Id: params.gigId }, true);
             if (!gigDetails) {
                 return Promise.reject(studentGigConstant_1.MESSAGES.ERROR.GIG_IS_NOT_EXIST);
             }
-            const applicationDetails = await studentGigDao_1.studentGigDao.findStudentGig(params);
-            if (applicationDetails) {
+            params.userId = params.userData._id;
+            const applicationDetails = await studentGigDao_1.studentGigDao.findOne("studentGigs", { userId: params.userId, gigId: params.gigId }, {}, {}, {});
+            if ((applicationDetails === null || applicationDetails === void 0 ? void 0 : applicationDetails.status) == config.CONSTANT.GIG_STATUS.APPLIED) {
                 return Promise.reject(studentGigConstant_1.MESSAGES.ERROR.STUDENT_ALREADY_APPLIED);
             }
-            params.userId = params.userData._id;
             const ownerNotification = {
                 senderId: params.userId,
                 receiverId: gigDetails.userId,

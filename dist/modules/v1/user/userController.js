@@ -33,12 +33,12 @@ class UserController {
                 user = await userDao_1.userDao.createUser(Object.assign(Object.assign({}, params), { otp }));
                 params.userId = user._id;
             }
-            if (config.SERVER.ENVIRONMENT !== "development") {
-                MailManager_1.mailManager.sendStudentSignup({
-                    email: params.email,
-                    otp
-                });
-            }
+            //if (config.SERVER.ENVIRONMENT !== "development") {
+            MailManager_1.mailManager.sendStudentSignup({
+                email: params.email,
+                otp
+            });
+            //}
             const jwt = tokenManger.generateUserToken({
                 type: config.CONSTANT.TOKEN_TYPE.USER_SIGNUP,
                 object: {

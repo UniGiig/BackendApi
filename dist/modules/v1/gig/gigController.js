@@ -80,7 +80,6 @@ class GigController {
             gigHistoryDao_1.gigHistoryDao.addGigHistory(reschedule);
             const gigUpdate = await gigDao_1.gigDao.rescheduleGig(params);
             const studentGigDetails = await gigDao_1.gigDao.getStudentScheduledGigById({ Id: params.gigId });
-            console.log("Reschedule Time", params.dateTime, typeof (params.dateTime));
             if ((studentGigDetails === null || studentGigDetails === void 0 ? void 0 : studentGigDetails.status) === config.CONSTANT.GIG_STATUS.SCHEDULED) {
                 const userNotification = {
                     senderId: params.userData._id,
@@ -168,8 +167,6 @@ class GigController {
             await gigDao_1.gigDao.updateGigAsActive(gigs);
             let userNotification = {};
             const gigDetails = await gigDao_1.gigDao.getGigDetailsById({ Id: gigs.gigId });
-            console.log("Student gig details", studentGigDetails);
-            console.log("Gig Details", gigDetails);
             if (params.userData.userType === config.CONSTANT.USER_TYPES.client) {
                 userNotification = {
                     senderId: params.userData.userId,
@@ -334,7 +331,6 @@ class GigController {
         try {
             const gigDetails = await gigDao_1.gigDao.getGigById({ Id: params.gigId }, true);
             const studentGig = await gigDao_1.gigDao.getStudentAppliedGig(params);
-            // TODO: check if user has opted for reminders and for what duration
             if (!gigDetails) {
                 return Promise.reject(gigConstant_1.MESSAGES.ERROR.INVAILID_GIG_ID);
             }
@@ -355,7 +351,7 @@ class GigController {
                 type: config.CONSTANT.NOTIFICATION_TYPE.ONE_TO_ONE,
                 userType: config.CONSTANT.ACCOUNT_LEVEL.USER,
                 notificationType: config.CONSTANT.NOTIFICATIONS.STUDENT_HIRED,
-                otherData: Object.assign(Object.assign(Object.assign({}, params), gigDetails), { gigId: params.gigId, reminder: true })
+                otherData: Object.assign(Object.assign(Object.assign({}, params), gigDetails), { gigId: params.gigId })
             };
             // Notification to the user who is hired for Gig
             notification_1.notificationDao.addNotification(userNotification);
