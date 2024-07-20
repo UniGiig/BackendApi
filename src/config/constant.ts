@@ -486,7 +486,7 @@ export const CONSTANT = {
 
 
             STUDENT_GIG_CANCELLED: "UniGig: Unfortunately, CLIENT_NAME as canceled your sceduled GIIG_NAME gig.",
-            CLIENT_GIIG_CANCELLED: "UniGig: Unfortunately, STUDENT_NAME has canceled your sceduled GIIG_NAME gig."
+            CLIENT_GIIG_CANCELLED: "UniGig: Unfortunately, STUDENT_NAME has canceled your scheduled GIIG_NAME gig."
 
         }
     }
