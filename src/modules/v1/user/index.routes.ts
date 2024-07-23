@@ -7,6 +7,10 @@ import { userAccess } from '../../../middleware/userAccess';
 import { UserType } from './userModel';
 import { CONSTANT } from '../../../config';
 import { MESSAGES } from '../../../config/message.constant'
+import { CustomException } from '../../../config/customException';
+let customException = new CustomException();
+
+
 export class UserRoute extends BaseRoute {
 
     public static path = '/user';
@@ -175,6 +179,13 @@ export class UserRoute extends BaseRoute {
                         userId: req.query.userId
                     }
                     const result = await userController.userData(reqData)
+
+                    // Piyush 
+                    // console.log("RESULT", result);
+                    if (!result) {
+                        throw customException.userNotFoundException();
+                    }
+
                     sendResp(res, result)
                 } catch (error) {
                     handleError(res, error)
