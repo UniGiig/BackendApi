@@ -107,6 +107,7 @@ export class GigDao extends BaseDao {
         try {
             const query: any = {};
             query.gigId = params.Id;
+            query.status = config.CONSTANT.GIG_STATUS.SCHEDULED
 
             // const update: any = {};
             // update.status = config.CONSTANT.GIG_STATUS.SCHEDULED;
@@ -1111,7 +1112,12 @@ export class GigDao extends BaseDao {
                                 "$expr": {
                                     "$and": [
                                         { "$eq": ["$gigId", "$$gigId"] },
-                                        { "$in": ["$status", [config.CONSTANT.GIG_STATUS.COMPLETED, config.CONSTANT.GIG_STATUS.CANCELLED, config.CONSTANT.GIG_STATUS.SCHEDULED]] }
+                                        { "$in": ["$status", [
+                                            config.CONSTANT.GIG_STATUS.COMPLETED,
+                                            // TODO: Any reason we want to show cancelled gigs in client past section? 
+                                            config.CONSTANT.GIG_STATUS.CANCELLED, 
+                                            // config.CONSTANT.GIG_STATUS.SCHEDULED
+                                        ]] }
                                     ]
                                 }
                             }
@@ -1496,7 +1502,9 @@ export class GigDao extends BaseDao {
                             "$match": {
                                 "$expr": {
                                     "$and": [
-                                        { "$eq": ["$gigId", "$$gigId"] }]
+                                        { "$eq": ["$gigId", "$$gigId"] },
+                                        { "$eq": ["$studentUserId", "$userId"] }
+                                    ]
                                 }
                             }
                         },
@@ -1700,10 +1708,13 @@ export class GigDao extends BaseDao {
     async getStudentAppliedGigsList(params) {
         try {
             const aggPipe: any = [];
-            const todaysDate = await appUtils.todaysDate();
+            // const todaysDate = await appUtils.todaysDate();
             const match: any = {};
 
-            aggPipe.push({ $match: { userId: new mongoose.Types.ObjectId(params.userData._id), status: { $in: [config.CONSTANT.GIG_STATUS.APPLIED, config.CONSTANT.GIG_STATUS.SCHEDULED] } } });
+            aggPipe.push({ $match: { userId: new mongoose.Types.ObjectId(params.userData._id), status: { $in: [
+                config.CONSTANT.GIG_STATUS.APPLIED, 
+                // config.CONSTANT.GIG_STATUS.SCHEDULED
+            ] } } });
 
             aggPipe.push({ $project: { applyStatus: "$status", studentUserId: "$userId", gigId: 1 } });
 
@@ -1734,11 +1745,11 @@ export class GigDao extends BaseDao {
 
             aggPipe.push({ $replaceRoot: { newRoot: { $mergeObjects: ["$$ROOT", "$gigs"] } } });
 
-            match.endDateTime = { $gte: new Date(todaysDate) }
+            // match.endDateTime = { $gte: new Date(todaysDate) }
 
-            aggPipe.push({
-                $match: match
-            });
+            // aggPipe.push({
+            //     $match: match
+            // });
 
             aggPipe.push({
                 $lookup: {
