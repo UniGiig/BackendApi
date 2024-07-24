@@ -1496,14 +1496,14 @@ export class GigDao extends BaseDao {
             aggPipe.push({
                 $lookup: {
                     from: "studentgigs",
-                    let: { gigId: "$_id" },
+                    let: { gigId: "$_id", studentUserId: "$studentUserId" },
                     pipeline: [
                         {
                             "$match": {
                                 "$expr": {
                                     "$and": [
                                         { "$eq": ["$gigId", "$$gigId"] },
-                                        { "$eq": ["$studentUserId", "$userId"] }
+                                        { "$eq": ["$userId", "$$studentUserId"] }
                                     ]
                                 }
                             }
