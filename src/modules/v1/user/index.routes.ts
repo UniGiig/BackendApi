@@ -180,12 +180,6 @@ export class UserRoute extends BaseRoute {
                     }
                     const result = await userController.userData(reqData)
 
-                    // Piyush 
-                    // console.log("RESULT", result);
-                    if (!result) {
-                        throw customException.userNotFoundException();
-                    }
-
                     sendResp(res, result)
                 } catch (error) {
                     handleError(res, error)

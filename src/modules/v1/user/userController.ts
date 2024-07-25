@@ -327,9 +327,13 @@ export class UserController {
             if (!params.userId) {
                 params.userId = params.userData._id
             }
-            return await userDao.userDetails(params)
+            const res = await userDao.userDetails(params);
+            if (res === null){
+                return Promise.reject(MESSAGES.ERROR.USER_NOT_FOUND);
+            }
+            return res;
         } catch (error) {
-            return Promise.reject(error)
+            return Promise.reject(MESSAGES.ERROR.USER_NOT_EXISTS)
         }
     }
 
