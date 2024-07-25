@@ -78,6 +78,11 @@ export const MESSAGES = {
 			message: "Sorry, this email id does exist at UniGig.",
 			type: "USER_NOT_EXISTS"
 		},
+		USER_NOT_FOUND: {
+			statusCode: config.CONSTANT.HTTP_STATUS_CODE.BAD_REQUEST,
+			message: "User not found.",
+			type: "USER_NOT_FOUND"
+		},
 		EMAIL_IS_REQUIRED: {
 			statusCode: config.CONSTANT.HTTP_STATUS_CODE.BAD_REQUEST,
 			message: "Sorry, Email Id is not avalable to send link.",

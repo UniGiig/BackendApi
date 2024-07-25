@@ -288,7 +288,7 @@ class UserController {
             return await userDao_1.userDao.userDetails(params);
         }
         catch (error) {
-            return Promise.reject(error);
+            return Promise.reject(userConstant_1.MESSAGES.ERROR.USER_NOT_EXISTS);
         }
     }
     async updateUserProfile(params) {

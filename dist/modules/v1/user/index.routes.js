@@ -9,6 +9,8 @@ const AuthToken_1 = require("../../../middleware/AuthToken");
 const userAccess_1 = require("../../../middleware/userAccess");
 const config_1 = require("../../../config");
 const message_constant_1 = require("../../../config/message.constant");
+const customException_1 = require("../../../config/customException");
+let customException = new customException_1.CustomException();
 class UserRoute extends routes_1.BaseRoute {
     constructor() {
         super();
